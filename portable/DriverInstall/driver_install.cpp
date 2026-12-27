@@ -231,6 +231,65 @@ static int do_remove(const std::wstring& hwid)
     return 0;
 }
 
+// Removes every MEDIA class device that looks like the FxSound virtual device -
+// used by the leftover cleanup script, where the hardware id may come from the
+// official installer (ROOT\MEDIA) as well as from ours (Root\FXVAD).
+static int do_remove_all()
+{
+    HDEVINFO set = SetupDiGetClassDevsW(&kMediaClass, NULL, NULL, DIGCF_PRESENT);
+    if (set == INVALID_HANDLE_VALUE)
+    {
+        say(L"error: cannot enumerate the MEDIA class (%lu)", GetLastError());
+        return 3;
+    }
+
+    int removed = 0;
+    SP_DEVINFO_DATA did = { sizeof(SP_DEVINFO_DATA) };
+    for (DWORD i = 0; SetupDiEnumDeviceInfo(set, i, &did); ++i)
+    {
+        std::wstring name;
+        std::wstring ids;
+        read_property(set, &did, SPDRP_FRIENDLYNAME, name);
+        read_property(set, &did, SPDRP_HARDWAREID, ids);
+
+        std::wstring haystack = name + L" " + ids;
+        for (auto& ch : haystack)
+        {
+            ch = (wchar_t)towlower(ch);
+        }
+
+        if (haystack.find(L"fxsound") == std::wstring::npos && haystack.find(L"fxvad") == std::wstring::npos && haystack.find(L"dfx") == std::wstring::npos)
+        {
+            continue;
+        }
+
+        SP_REMOVEDEVICE_PARAMS params = { 0 };
+        params.ClassInstallHeader.cbSize = sizeof(SP_CLASSINSTALL_HEADER);
+        params.ClassInstallHeader.InstallFunction = DIF_REMOVE;
+        params.Scope = DI_REMOVEDEVICE_GLOBAL;
+
+        if (SetupDiSetClassInstallParamsW(set, &did, &params.ClassInstallHeader, sizeof(params)) &&
+            SetupDiCallClassInstaller(DIF_REMOVE, set, &did))
+        {
+            ++removed;
+            say(L"removed device: %s", name.c_str());
+        }
+        else
+        {
+            say(L"warning: cannot remove %s (%lu)", name.c_str(), GetLastError());
+        }
+    }
+
+    SetupDiDestroyDeviceInfoList(set);
+
+    if (removed == 0)
+    {
+        say(L"no FxSound device was found");
+    }
+
+    return 0;
+}
+
 // Removes the driver package that Windows published as oemNN.inf, matching it by
 // the INF file name inside it. Deleting the package keeps a later reinstall from
 // picking a stale copy out of the driver store.
@@ -305,9 +364,9 @@ static int do_remove_driver(const std::wstring& inf_file_name)
 
 int wmain(int argc, wchar_t** argv)
 {
-    if (argc < 3)
+    if (argc < 2)
     {
-        say(L"usage: DriverInstall.exe install <inf> <hwid> | remove <hwid> | status <hwid>");
+        say(L"usage: DriverInstall.exe install <inf> <hwid> | remove <hwid> | status <hwid> | removeall | removedriver <inf>");
         return 2;
     }
 
@@ -324,16 +383,36 @@ int wmain(int argc, wchar_t** argv)
 
     if (action == L"remove")
     {
+        if (argc < 3)
+        {
+            say(L"usage: DriverInstall.exe remove <hwid>");
+            return 2;
+        }
         return do_remove(argv[2]);
+    }
+
+    if (action == L"removeall")
+    {
+        return do_remove_all();
     }
 
     if (action == L"removedriver")
     {
+        if (argc < 3)
+        {
+            say(L"usage: DriverInstall.exe removedriver <inf file name>");
+            return 2;
+        }
         return do_remove_driver(argv[2]);
     }
 
     if (action == L"status")
     {
+        if (argc < 3)
+        {
+            say(L"usage: DriverInstall.exe status <hwid>");
+            return 2;
+        }
         const int present = count_devices(argv[2], true);
         say(L"%s present devices: %d", argv[2], present);
         return present > 0 ? 0 : 1;
