@@ -20,10 +20,9 @@ jobs:
       - name: Download JUCE
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://api.juce.com/api/v1/download/juce/latest/windows" -OutFile juce.zip
-          Write-Host ("size=" + (Get-Item juce.zip).Length)
-          Expand-Archive juce.zip -DestinationPath C:\ -Force
+          git clone --depth 1 https://github.com/juce-framework/JUCE.git C:\JUCE
           Get-ChildItem C:\JUCE | Select-Object Name | Format-Table
+          (Get-Content C:\JUCE\CMakeLists.txt -TotalCount 5) -join "`n"
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
