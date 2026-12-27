@@ -1052,18 +1052,29 @@ String FxController::translatePresetName(const String& preset_name)
 		return preset_name;
 	}
 
-	if (preset_name == "General")               return String::fromUTF8("\xe9\x80\x9a\xe7\x94\xa8");
-	if (preset_name == "Music")                 return String::fromUTF8("\xe9\x9f\xb3\xe4\xb9\x90");
-	if (preset_name == "Voice")                 return String::fromUTF8("\xe4\xba\xba\xe5\xa3\xb0");
-	if (preset_name == "Volume Boost")          return String::fromUTF8("\xe9\x9f\xb3\xe9\x87\x8f\xe6\x8f\x90\xe5\x8d\x87");
-	if (preset_name == "Gaming")                return String::fromUTF8("\xe6\xb8\xb8\xe6\x88\x8f");
-	if (preset_name == "Classic Processing")    return String::fromUTF8("\xe7\xbb\x8f\xe5\x85\xb8\xe5\xa4\x84\xe7\x90\x86");
-	if (preset_name == "Light Processing")      return String::fromUTF8("\xe8\xbd\xbb\xe5\xba\xa6\xe5\xa4\x84\xe7\x90\x86");
-	if (preset_name == "Bass Boost")            return String::fromUTF8("\xe4\xbd\x8e\xe9\x9f\xb3\xe5\xa2\x9e\xe5\xbc\xba");
-	if (preset_name == "Streaming Video")       return String::fromUTF8("\xe6\xb5\x81\xe5\xaa\x92\xe4\xbd\x93\xe8\xa7\x86\xe9\xa2\x91");
-	if (preset_name == "Movies")                return String::fromUTF8("\xe7\x94\xb5\xe5\xbd\xb1");
-	if (preset_name == "TV")                    return String::fromUTF8("\xe7\x94\xb5\xe8\xa7\x86");
-	if (preset_name == "Transcription")         return String::fromUTF8("\xe8\xaf\xad\xe9\x9f\xb3\xe8\xbd\xac\xe5\x86\x99");
+	if (preset_name == "General")             return String::fromUTF8("\xe5\xb8\xb8\xe8\xa7\x84");
+	if (preset_name == "General-Headphones")  return String::fromUTF8("\xe5\xb8\xb8\xe8\xa7\x84\x2d\xe8\x80\xb3\xe6\x9c\xba");
+	if (preset_name == "General-Speakers")    return String::fromUTF8("\xe5\xb8\xb8\xe8\xa7\x84\x2d\xe6\x89\xac\xe5\xa3\xb0\xe5\x99\xa8");
+	if (preset_name == "Music")               return String::fromUTF8("\xe9\x9f\xb3\xe4\xb9\x90");
+	if (preset_name == "Voice")               return String::fromUTF8("\xe4\xba\xba\xe5\xa3\xb0");
+	if (preset_name == "Volume Boost")        return String::fromUTF8("\xe9\x9f\xb3\xe9\x87\x8f\xe5\xa2\x9e\xe5\xbc\xba");
+	if (preset_name == "Gaming")              return String::fromUTF8("\xe6\xb8\xb8\xe6\x88\x8f");
+	if (preset_name == "Classic Processing")  return String::fromUTF8("\xe7\xbb\x8f\xe5\x85\xb8\xe9\x94\x90\xe8\x88\x9e");
+	if (preset_name == "Light Processing")    return String::fromUTF8("\xe8\xbd\xbb\xe5\xa4\x84\xe7\x90\x86");
+	if (preset_name == "Bass Boost")          return String::fromUTF8("\xe4\xbd\x8e\xe9\x9f\xb3\xe5\xa2\x9e\xe5\xbc\xba");
+	if (preset_name == "Streaming Video")     return String::fromUTF8("\xe6\xb5\x81\xe5\xaa\x92\xe4\xbd\x93\xe8\xa7\x86\xe9\xa2\x91");
+	if (preset_name == "Movies")              return String::fromUTF8("\xe5\xbd\xb1\xe9\x99\xa2");
+	if (preset_name == "TV")                  return String::fromUTF8("\xe7\x94\xb5\xe8\xa7\x86");
+	if (preset_name == "Transcription")       return String::fromUTF8("\xe8\xbd\xac\xe5\xbd\x95");
+	if (preset_name == "Classic Rock")        return String::fromUTF8("\xe7\xbb\x8f\xe5\x85\xb8\xe6\x91\x87\xe6\xbb\x9a");
+	if (preset_name == "Classical")           return String::fromUTF8("\xe5\x8f\xa4\xe5\x85\xb8");
+	if (preset_name == "Jazz")                return String::fromUTF8("\xe7\x88\xb5\xe5\xa3\xab\xe4\xb9\x90");
+	if (preset_name == "Metal")               return String::fromUTF8("\xe9\x87\x91\xe5\xb1\x9e\xe4\xb9\x90");
+	if (preset_name == "Modern Country")      return String::fromUTF8("\xe7\x8e\xb0\xe4\xbb\xa3\xe4\xb9\xa1\xe6\x9d\x91");
+	if (preset_name == "Modern Rock")         return String::fromUTF8("\xe7\x8e\xb0\xe4\xbb\xa3\xe6\x91\x87\xe6\xbb\x9a");
+	if (preset_name == "Pop")                 return String::fromUTF8("\xe6\xb5\x81\xe8\xa1\x8c\xe9\x9f\xb3\xe4\xb9\x90");
+	if (preset_name == "R&B")                 return String::fromUTF8("\xe8\x8a\x82\xe5\xa5\x8f\xe8\x93\x9d\xe8\xb0\x83");
+	if (preset_name == "Trap")                return String::fromUTF8("\xe7\x87\x83\xe7\x88\x86");
 
 	return preset_name;
 }
