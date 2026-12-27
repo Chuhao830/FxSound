@@ -94,14 +94,15 @@ del /f /q "%ProgramData%\Microsoft\Windows\Start Menu\Programs\FxSound*.lnk" >nu
 del /f /q "%USERPROFILE%\Desktop\FxSound*.lnk" >nul 2>&1
 del /f /q "%PUBLIC%\Desktop\FxSound*.lnk" >nul 2>&1
 
-rd /s /q "%TMPD%" >nul 2>&1
-
 echo.
 echo ---- 清理结果 ----
 pnputil /enum-drivers > "%TMPD%\drv2.txt" 2>nul
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$t = Get-Content -Raw '%TMPD%\drv2.txt'; $m = [regex]::Matches($t, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf'); if ($m.Count -eq 0) { '驱动包：已清除' } else { '驱动包：仍有 ' + $m.Count + ' 个（若重启后仍在，请再跑一次本脚本）' }"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$d = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' }; if ($d) { '虚拟声卡设备：仍存在 - ' + ($d.FriendlyName -join ', ') } else { '虚拟声卡设备：已清除' }; if (Test-Path 'C:\Program Files\FxSound') { '程序目录：仍存在' } else { '程序目录：已清除' }; if (Test-Path \"$env:APPDATA\FxSound\") { '配置目录：仍存在' } else { '配置目录：已清除' }"
+echo ---- 删除过程日志 ----
+if exist "%TMPD%\del.log" type "%TMPD%\del.log"
 echo.
+rd /s /q "%TMPD%" >nul 2>&1
 echo 清理完成。
 echo.
 pause
