@@ -364,5 +364,5 @@ void FxOutputPreference::resized()
 void FxOutputPreference::paint(Graphics& g)
 {
     g.setFillType(FillType(Colour(FXCOLOR(WidgetBackground)).withAlpha(1.0f)));
-    g.fillRoundedRectangle(getLocalBounds().toFloat(), FxTheme::cornerRadius(8.0f));
+    g.fillRoundedRectangle(getLocalBounds().toFloat(), FxTheme::cornerRadius(FxTheme::PANEL_CORNER_RADIUS));
 }

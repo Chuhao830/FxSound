@@ -153,7 +153,7 @@ void FxTheme::positionComboBoxText(ComboBox& box, Label& label)
 void FxTheme::drawComboBox(Graphics& g, int width, int height, bool,
 							int, int, int, int, ComboBox& box)
 {
-	auto cornerSize = cornerRadius((float) height / 5.0f);
+	auto cornerSize = cornerRadius(CONTROL_CORNER_RADIUS);
 	Rectangle<int> boxBounds(0, 0, width, height);
 
 	g.setColour(box.findColour(ComboBox::backgroundColourId));
@@ -256,7 +256,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
         }
 
 		g.setFillType(colour);
-		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), static_cast<float>(width), 3.0f, cornerRadius(5.6f));
+		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), static_cast<float>(width), 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
 
         colour = Colour(FXCOLOR(SliderTrack)).withAlpha(1.0f);
         if (!slider.isEnabled())
@@ -265,7 +265,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
         }
 
 		g.setFillType(colour);
-		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), sliderPos, 3.0f, cornerRadius(5.6f));
+		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), sliderPos, 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
 
         if (slider.isEnabled())
 		    slider_thumb_->drawWithin(g, Rectangle<float>(sliderPos - radius, static_cast<float>(y + height / 2) - radius, radius * 2.0f, radius * 2.0f), { RectanglePlacement::centred }, 1.0f);
@@ -547,7 +547,7 @@ Rectangle<int> FxTheme::getTooltipBounds(const String& tipText, Point<int> scree
 void FxTheme::drawTooltip(Graphics& g, const String& text, int width, int height)
 {
     Rectangle<int> bounds(width, height);
-    auto cornerSize = cornerRadius(5.0f);
+    auto cornerSize = cornerRadius(CHIP_CORNER_RADIUS);
 
     g.setColour(findColour(TooltipWindow::backgroundColourId));
     g.fillRoundedRectangle(bounds.toFloat(), cornerSize);
@@ -562,7 +562,7 @@ void FxTheme::drawTooltip(Graphics& g, const String& text, int width, int height
 void FxTheme::drawButtonBackground(Graphics& g, Button& button, const Colour& background_colour,
 								   bool should_draw_button_as_highlighted, bool should_draw_button_as_down)
 {
-	auto cornerSize = cornerRadius(6.0f);
+	auto cornerSize = cornerRadius(FxTheme::CONTROL_CORNER_RADIUS);
 	auto bounds = button.getLocalBounds().toFloat().reduced(0.5f, 0.5f);
 
 	auto base_colour = background_colour.withMultipliedSaturation(button.hasKeyboardFocus(true) ? 1.3f : 0.9f)

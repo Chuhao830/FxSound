@@ -52,7 +52,7 @@ void FxLiteView::paint(Graphics& g)
 	g.fillAll();
 
 	g.setFillType(FillType(Colour(FXCOLOR(DefaultFill)).withAlpha(0.2f)));
-	g.fillRoundedRectangle(20, 22, BACKGROUND_WIDTH, BACKGROUND_HEIGHT, FxTheme::cornerRadius(10.0f));
+	g.fillRoundedRectangle(20, 22, BACKGROUND_WIDTH, BACKGROUND_HEIGHT, FxTheme::cornerRadius(FxTheme::PANEL_CORNER_RADIUS + 2.0f));
 
     auto power_state = FxModel::getModel().getPowerState();
     preset_list_.setEnabled(power_state);

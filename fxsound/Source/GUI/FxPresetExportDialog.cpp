@@ -68,7 +68,7 @@ void FxPresetExportDialog::PresetExportProgress::paint(Graphics& g)
 
     g.setFillType(FillType(gradient));
     auto area = getLocalBounds().toFloat();
-    g.fillRoundedRectangle(area, FxTheme::cornerRadius((float)getHeight() / 2.0f));
+    g.fillRoundedRectangle(area, FxTheme::cornerRadius(FxTheme::NAV_CORNER_RADIUS));
 }
 
 FxPresetExportDialog::PresetExportComponent::PresetExportComponent() : export_button_(TRANS("Export"))

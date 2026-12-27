@@ -89,7 +89,7 @@ void FxBalanceSlider::paint(Graphics& g)
 	ColourGradient gradient = ColourGradient::horizontal(left_colour, x, right_colour, width);
 
 	g.setGradientFill(gradient);
-	g.fillRoundedRectangle(x, y + (height - 3.0f) / 2.0f, width, 3.0f, FxTheme::cornerRadius(5.6f));
+	g.fillRoundedRectangle(x, y + (height - 3.0f) / 2.0f, width, 3.0f, FxTheme::cornerRadius(FxTheme::CHIP_CORNER_RADIUS));
 
 	if (isEnabled())
 		slider_thumb_->drawWithin(g, juce::Rectangle<float>(pos - radius, y + height / 2.0f - radius, radius * 2.0f, radius * 2.0f), { RectanglePlacement::centred }, 1.0f);

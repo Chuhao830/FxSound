@@ -221,13 +221,13 @@ void FxNotification::paint(Graphics& g)
 {
 	DropShadow shadow;
 	Path path;
-	path.addRoundedRectangle(0, 0, (float)getWidth(), (float)getHeight(), FxTheme::cornerRadius(16.0f));
+	path.addRoundedRectangle(0, 0, (float)getWidth(), (float)getHeight(), FxTheme::cornerRadius(FxTheme::NOTIFICATION_CORNER_RADIUS));
 	shadow.radius = 5;
 	shadow.drawForPath(g, path);
 
     g.setFillType(FillType(Colour(FXCOLOR(DefaultFill)).withAlpha(1.0f)));
         
-    g.fillRoundedRectangle(0, 0, (float)getWidth(), (float)getHeight(), FxTheme::cornerRadius(16.0f));
+    g.fillRoundedRectangle(0, 0, (float)getWidth(), (float)getHeight(), FxTheme::cornerRadius(FxTheme::NOTIFICATION_CORNER_RADIUS));
 }
 
 void FxNotification::timerCallback()

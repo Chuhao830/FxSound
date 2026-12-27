@@ -40,7 +40,13 @@ enum FxImage : int { DefaultLogo, HighlightedLogo, IconLogo,
 class FxTheme : public LookAndFeel_V4
 {
 public:
-    static constexpr int WINDOW_CORNER_RADIUS = 21;
+    static constexpr int WINDOW_CORNER_RADIUS = 21;          // layout padding, unchanged by the draw radius
+    static constexpr float WINDOW_CORNER_RADIUS_DRAW = 12.0f; // visible window corner radius
+    static constexpr float PANEL_CORNER_RADIUS = 4.0f;        // cards and panels
+    static constexpr float CONTROL_CORNER_RADIUS = 4.0f;      // combo boxes, inputs
+    static constexpr float NAV_CORNER_RADIUS = 6.0f;          // settings navigation tiles
+    static constexpr float CHIP_CORNER_RADIUS = 3.0f;         // hotkey chips, tooltips
+    static constexpr float NOTIFICATION_CORNER_RADIUS = 10.0f;// notification banner
 	static constexpr int TITLE_BAR_HEIGHT = 57;
 	static constexpr int SLIDER_THUMB_RADIUS = 8;
     static constexpr int ROTARY_SLIDER_THUMB_RADIUS = 5;

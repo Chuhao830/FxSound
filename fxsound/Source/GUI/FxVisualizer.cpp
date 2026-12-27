@@ -133,7 +133,7 @@ void FxVisualizer::paint(Graphics& g)
     auto bounds = getLocalBounds();
 
     g.setFillType(FillType(Colour(FXCOLOR(ControlBackground)).withAlpha(1.0f)));
-    g.fillRoundedRectangle(bounds.toFloat(), FxTheme::cornerRadius(8.0f));
+    g.fillRoundedRectangle(bounds.toFloat(), FxTheme::cornerRadius(FxTheme::PANEL_CORNER_RADIUS));
 
     g.setGradientFill(gradient_);
 

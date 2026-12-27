@@ -68,7 +68,7 @@ void FxSettingsDialog::SettingsButton::paint(Graphics& g)
 		g.setColour(Colour(FXCOLOR(MenuBackground)).withAlpha(1.0f));
 	}
 	auto rect = juce::Rectangle<float>(0, 0, (float)bounds.getHeight(), (float)bounds.getHeight());
-	g.fillRoundedRectangle(rect, FxTheme::cornerRadius((float)bounds.getHeight()/4));
+	g.fillRoundedRectangle(rect, FxTheme::cornerRadius(FxTheme::NAV_CORNER_RADIUS));
 
 	image_->drawWithin(g, rect.reduced(10, 10), RectanglePlacement::centred, 1.0f);
 
@@ -278,7 +278,7 @@ void FxSettingsDialog::AudioSettingsPane::paint(Graphics& g)
 	g.fillAll(getLookAndFeel().findColour(ResizableWindow::backgroundColourId));
 
 	g.setFillType(FillType(Colour(FXCOLOR(DefaultFill)).withAlpha(0.2f)));
-	g.fillRoundedRectangle(output_preference_bounds_, FxTheme::cornerRadius(8.0f));
+	g.fillRoundedRectangle(output_preference_bounds_, FxTheme::cornerRadius(FxTheme::PANEL_CORNER_RADIUS));
 
 	setText();
 

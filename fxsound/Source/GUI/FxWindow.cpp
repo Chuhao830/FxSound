@@ -142,7 +142,7 @@ void FxWindow::paint(Graphics& g)
     {
         DropShadow shadow;
         Path path;
-        path.addRoundedRectangle(juce::Rectangle<int>(shadow_width_, shadow_width_, getWidth() - shadow_width_ * 2, getHeight() - shadow_width_ * 2), FxTheme::cornerRadius((float)FxTheme::WINDOW_CORNER_RADIUS));
+        path.addRoundedRectangle(juce::Rectangle<int>(shadow_width_, shadow_width_, getWidth() - shadow_width_ * 2, getHeight() - shadow_width_ * 2), FxTheme::cornerRadius(FxTheme::WINDOW_CORNER_RADIUS_DRAW));
         shadow.radius = shadow_width_;
         shadow.drawForPath(g, path);
     }
@@ -154,7 +154,7 @@ void FxWindow::paint(Graphics& g)
     }
     else
     {
-        g.fillRoundedRectangle((float)shadow_width_, (float)shadow_width_, (float)getWidth() - shadow_width_ * 2, (float)getHeight() - shadow_width_ * 2, FxTheme::cornerRadius((float)FxTheme::WINDOW_CORNER_RADIUS));        
+        g.fillRoundedRectangle((float)shadow_width_, (float)shadow_width_, (float)getWidth() - shadow_width_ * 2, (float)getHeight() - shadow_width_ * 2, FxTheme::cornerRadius(FxTheme::WINDOW_CORNER_RADIUS_DRAW));        
     }
 
 	g.setColour(Colour(FXCOLOR(ControlBackground)).withAlpha(1.0f));

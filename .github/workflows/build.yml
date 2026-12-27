@@ -59,6 +59,11 @@ jobs:
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix settings-zh-light-rounded -Corner rounded -Theme light -Lang zh-CN -Pane general -Settings
           Get-ChildItem $dir | Format-Table Name,Length
 
+      - name: Close behavior test
+        shell: pwsh
+        run: |
+          ./tools/ci/test-close.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\shots"
+
       - name: Zip portable
         shell: pwsh
         run: |
