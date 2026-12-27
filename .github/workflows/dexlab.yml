@@ -1,0 +1,36 @@
+name: dexlab
+
+on: workflow_dispatch
+
+jobs:
+  lab:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build the tool
+        shell: pwsh
+        run: |
+          cl /nologo /EHsc /O2 /W3 portable\DriverInstall\driver_install.cpp /Fe:DriverInstall.exe
+          (Get-Item DriverInstall.exe).Length
+
+      - name: Try the tool first
+        shell: pwsh
+        run: |
+          .\DriverInstall.exe install portable\Driver\fxvad.inf 'Root\FXVAD'
+          "exit=$LASTEXITCODE"
+          Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'FXVAD' } | Format-Table FriendlyName, Status, InstanceId -AutoSize
+
+      - name: Then pnputil alone
+        shell: pwsh
+        run: |
+          pnputil /add-driver portable\Driver\fxvad.inf /install
+          "exit=$LASTEXITCODE"
+          Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'FXVAD' } | Format-Table FriendlyName, Status, InstanceId -AutoSize
+          Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Format-Table FriendlyName, Status, InstanceId -AutoSize
+        continue-on-error: true

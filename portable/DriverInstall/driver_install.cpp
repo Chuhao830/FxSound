@@ -111,6 +111,8 @@ static int do_install(const std::wstring& inf, const std::wstring& hwid)
 
     SP_DEVINFO_DATA did = { sizeof(SP_DEVINFO_DATA) };
     bool created = SetupDiCreateDeviceInfoW(set, hwid.c_str(), &class_guid, NULL, NULL, DICD_GENERATE_ID, &did) != FALSE;
+    const DWORD create_error = GetLastError();
+    say(L"create device node %s: %s (%lu)", hwid.c_str(), created ? L"ok" : L"failed", create_error);
     if (created)
     {
         if (!write_hardware_ids(set, &did, hwid))
@@ -129,9 +131,14 @@ static int do_install(const std::wstring& inf, const std::wstring& hwid)
 
         say(L"device node %s created", hwid.c_str());
     }
-    else
+    else if (create_error == ERROR_DEVINST_ALREADY_EXISTS || create_error == ERROR_OBJECT_ALREADY_EXISTS)
     {
         say(L"device node %s already exists, refreshing its driver", hwid.c_str());
+    }
+    else
+    {
+        say(L"error: cannot create the device node %s (%lu)", hwid.c_str(), create_error);
+        say(L"present devices with that hardware id: %d", count_devices(hwid, false));
     }
 
     SetupDiDestroyDeviceInfoList(set);
@@ -139,7 +146,8 @@ static int do_install(const std::wstring& inf, const std::wstring& hwid)
     BOOL reboot = FALSE;
     if (!UpdateDriverForPlugAndPlayDevicesW(NULL, hwid.c_str(), inf.c_str(), INSTALLFLAG_FORCE, &reboot))
     {
-        say(L"error: driver installation failed (%lu)", GetLastError());
+        const DWORD error = GetLastError();
+        say(L"error: UpdateDriverForPlugAndPlayDevices failed (%lu), devices found: %d", error, count_devices(hwid, false));
         return 6;
     }
 
