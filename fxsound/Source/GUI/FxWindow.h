@@ -91,7 +91,9 @@ protected:
 
 		// Uniform grid for the top-right icon cluster. The insets are measured
 		// from the visible window edge, so the shadow is compensated below.
-		static constexpr int ICON_GAP = 16;
+		// 28 px hit areas with a 6 px gap put a uniform 16 px of air between the
+		// 18 px glyphs, exactly like the approved mock-up.
+		static constexpr int ICON_GAP = 6;
 		static constexpr int ICON_RIGHT_INSET = 16;
 		static constexpr int ICON_LEFT_INSET = FxTheme::WINDOW_CORNER_RADIUS - SHADOW_WIDTH;
 

@@ -23,9 +23,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 //==============================================================================
 /*
-	Plain title bar icons: every glyph is a 1.5px monoline vector drawn inside a
-	28 x 28 hit area, so the whole top-right cluster shares one weight, one grid
-	and one set of hover / pressed / active states.
+	Plain title bar icons: every glyph is a 1.5px monoline vector drawn inside an
+	18 x 18 box, so the whole top-right cluster shares one weight, one grid and
+	one set of hover / pressed / active states.
 */
 namespace FxTitleBarIcon
 {
@@ -40,6 +40,7 @@ namespace FxTitleBarIcon
 	};
 
 	static constexpr int BUTTON_SIZE = 28;
+	static constexpr float GLYPH_SIZE = 18.0f;
 	static constexpr float STROKE_WIDTH = 1.5f;
 	static constexpr float ACTIVE_STROKE_WIDTH = 1.7f;
 
@@ -67,7 +68,7 @@ namespace FxTitleBarIcon
 			}
 			else
 			{
-				colors.glyph = Colour(0xff5f6368);
+				colors.glyph = Colour(0xff4a4f55);
 				colors.hover_background = Colour(0xffedf0f2);
 				colors.pressed_background = Colour(0xffe3e7ea);
 				colors.active = Colour(0xff23b6eb);
@@ -85,65 +86,63 @@ namespace FxTitleBarIcon
 		path.lineTo(x2, y2);
 	}
 
+	// All glyphs are authored in an 18 x 18 box (the size they are drawn at).
 	inline Path createGlyphPath(Glyph glyph, juce::Rectangle<float> area)
 	{
-		// Every glyph is authored inside a 28 x 28 grid and then scaled into the
-		// target rectangle, so all of them keep the same optical size.
-		const auto design_size = 28.0f;
 		Path path;
 
 		switch (glyph)
 		{
 		case Glyph::Heart:
-			path.startNewSubPath(14.0f, 20.4f);
-			path.cubicTo(9.7f, 17.3f, 7.1f, 14.9f, 7.1f, 12.0f);
-			path.cubicTo(7.1f, 9.5f, 8.6f, 7.7f, 11.2f, 7.7f);
-			path.cubicTo(12.9f, 7.7f, 13.7f, 8.9f, 14.0f, 9.6f);
-			path.cubicTo(14.3f, 8.9f, 15.1f, 7.7f, 16.8f, 7.7f);
-			path.cubicTo(19.4f, 7.7f, 20.9f, 9.5f, 20.9f, 12.0f);
-			path.cubicTo(20.9f, 14.9f, 18.3f, 17.3f, 14.0f, 20.4f);
+			path.startNewSubPath(9.0f, 15.6f);
+			path.cubicTo(4.2f, 12.2f, 2.0f, 9.7f, 2.0f, 6.9f);
+			path.cubicTo(2.0f, 4.3f, 3.8f, 2.4f, 6.3f, 2.4f);
+			path.cubicTo(7.9f, 2.4f, 8.7f, 3.5f, 9.0f, 4.3f);
+			path.cubicTo(9.3f, 3.5f, 10.1f, 2.4f, 11.7f, 2.4f);
+			path.cubicTo(14.2f, 2.4f, 16.0f, 4.3f, 16.0f, 6.9f);
+			path.cubicTo(16.0f, 9.7f, 13.8f, 12.2f, 9.0f, 15.6f);
 			path.closeSubPath();
 			break;
 
 		case Glyph::Power:
 			// Open ring with a short stem, the usual power symbol.
-			path.addCentredArc(14.0f, 14.1f, 5.5f, 5.5f, 0.0f,
-				-MathConstants<float>::pi * 0.39f,
-				MathConstants<float>::pi * 1.39f,
+			path.addCentredArc(9.0f, 10.1f, 5.0f, 5.0f, 0.0f,
+				-MathConstants<float>::pi * 0.225f,
+				MathConstants<float>::pi * 1.225f,
 				true);
-			addLine(path, 14.0f, 7.3f, 14.0f, 12.5f);
+			addLine(path, 9.0f, 1.9f, 9.0f, 8.0f);
 			break;
 
 		case Glyph::Expand:
 			// Two arrows pointing away from each other.
-			addLine(path, 10.6f, 10.6f, 17.4f, 17.4f);
-			addLine(path, 17.4f, 17.4f, 17.4f, 14.4f);
-			addLine(path, 17.4f, 17.4f, 14.4f, 17.4f);
-			addLine(path, 10.6f, 10.6f, 10.6f, 13.6f);
-			addLine(path, 10.6f, 10.6f, 13.6f, 10.6f);
+			addLine(path, 4.0f, 4.0f, 14.0f, 14.0f);
+			addLine(path, 14.0f, 14.0f, 14.0f, 9.4f);
+			addLine(path, 14.0f, 14.0f, 9.4f, 14.0f);
+			addLine(path, 4.0f, 4.0f, 4.0f, 8.6f);
+			addLine(path, 4.0f, 4.0f, 8.6f, 4.0f);
 			break;
 
 		case Glyph::Shrink:
 			// Two arrows pointing towards each other.
-			addLine(path, 8.6f, 8.6f, 13.5f, 13.5f);
-			addLine(path, 13.5f, 13.5f, 13.5f, 11.2f);
-			addLine(path, 13.5f, 13.5f, 11.2f, 13.5f);
-			addLine(path, 19.4f, 19.4f, 14.5f, 14.5f);
-			addLine(path, 14.5f, 14.5f, 14.5f, 16.8f);
-			addLine(path, 14.5f, 14.5f, 16.8f, 14.5f);
+			addLine(path, 2.2f, 2.2f, 8.4f, 8.4f);
+			addLine(path, 8.4f, 8.4f, 8.4f, 4.6f);
+			addLine(path, 8.4f, 8.4f, 4.6f, 8.4f);
+			addLine(path, 15.8f, 15.8f, 9.6f, 9.6f);
+			addLine(path, 9.6f, 9.6f, 9.6f, 13.4f);
+			addLine(path, 9.6f, 9.6f, 13.4f, 9.6f);
 			break;
 
 		case Glyph::Minimize:
-			addLine(path, 9.6f, 14.0f, 18.4f, 14.0f);
+			addLine(path, 3.4f, 9.0f, 14.6f, 9.0f);
 			break;
 
 		case Glyph::Close:
-			addLine(path, 10.2f, 10.2f, 17.8f, 17.8f);
-			addLine(path, 17.8f, 10.2f, 10.2f, 17.8f);
+			addLine(path, 4.6f, 4.6f, 13.4f, 13.4f);
+			addLine(path, 13.4f, 4.6f, 4.6f, 13.4f);
 			break;
 		}
 
-		path.applyTransform(AffineTransform::scale(area.getWidth() / design_size, area.getHeight() / design_size)
+		path.applyTransform(AffineTransform::scale(area.getWidth() / GLYPH_SIZE, area.getHeight() / GLYPH_SIZE)
 			.translated(area.getX(), area.getY()));
 
 		return path;
@@ -151,8 +150,10 @@ namespace FxTitleBarIcon
 
 	inline juce::Rectangle<float> glyphArea(juce::Rectangle<float> button_area)
 	{
-		return button_area.reduced(juce::jmax(0.0f, (button_area.getWidth() - 18.0f) * 0.5f),
-			juce::jmax(0.0f, (button_area.getHeight() - 18.0f) * 0.5f));
+		const auto inset_x = juce::jmax(0.0f, (button_area.getWidth() - GLYPH_SIZE) * 0.5f);
+		const auto inset_y = juce::jmax(0.0f, (button_area.getHeight() - GLYPH_SIZE) * 0.5f);
+
+		return button_area.reduced(inset_x, inset_y);
 	}
 
 	inline void paintGlyph(Graphics& g, juce::Rectangle<float> area, Glyph glyph, Colour colour, float stroke_width)
