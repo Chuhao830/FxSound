@@ -8,7 +8,9 @@ param(
     [string]$Pane = "",
     [switch]$Settings,
     [switch]$Presets,
-    [switch]$Hover
+    [switch]$Hover,
+    [switch]$PowerOn,
+    [switch]$Lite
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -60,6 +62,8 @@ $env:FXSOUND_UI_PREVIEW_CORNER = $Corner
 $env:FXSOUND_UI_PREVIEW_THEME = $Theme
 $env:FXSOUND_UI_PREVIEW_LANG = $Lang
 $env:FXSOUND_UI_PREVIEW_PANE = $Pane
+if ($PowerOn) { $env:FXSOUND_UI_PREVIEW_POWER = "1" } else { $env:FXSOUND_UI_PREVIEW_POWER = "0" }
+if ($Lite) { $env:FXSOUND_UI_PREVIEW_VIEW = "lite" } else { $env:FXSOUND_UI_PREVIEW_VIEW = "" }
 if ($Settings) { $env:FXSOUND_UI_PREVIEW_SETTINGS = "1" } else { $env:FXSOUND_UI_PREVIEW_SETTINGS = "0" }
 if ($Presets) {
     $env:FXSOUND_UI_PREVIEW_PRESETS = "1"

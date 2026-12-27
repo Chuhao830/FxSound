@@ -770,7 +770,19 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 				}
 			}
 
+			// Lets the screenshot job show the active states (power on, lite view).
+			if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_POWER", "0") == "1")
+			{
+				setPowerState(true);
+			}
+
 			showView();
+
+			if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_VIEW", "") == "lite")
+			{
+				main_window_->showLiteView();
+			}
+
 			main_window_->show();
 
 			if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_SETTINGS", "0") == "1")
