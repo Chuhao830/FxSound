@@ -109,16 +109,26 @@ foreach ($hwnd in $windows) {
     if ($Hover) {
         # Hover states: park the real cursor on the power button and on the close
         # button so JUCE repaints its over state, then capture again.
-        foreach ($spot in @(@('power', $rect.Right - 176), @('close', $rect.Right - 30))) {
-            [FxWin]::SetCursorPos($spot[1], $rect.Top + 33) | Out-Null
-            Start-Sleep -Milliseconds 700
+        $rightEdge = [int]$rect.Right
+        $topEdge = [int]$rect.Top
+        $hoverY = $topEdge + 33
+        $powerX = $rightEdge - 176
+        $closeX = $rightEdge - 30
+
+        foreach ($name in @('power', 'close')) {
+            if ($name -eq 'power') { $cursorX = $powerX } else { $cursorX = $closeX }
+
+            [FxWin]::SetCursorPos($cursorX, $hoverY) | Out-Null
+            Start-Sleep -Milliseconds 800
+
             $hoverBitmap = New-Object System.Drawing.Bitmap $w, $h
             $hoverGraphics = [System.Drawing.Graphics]::FromImage($hoverBitmap)
             $hoverHdc = $hoverGraphics.GetHdc()
             [FxWin]::PrintWindow($hwnd, $hoverHdc, 2) | Out-Null
             $hoverGraphics.ReleaseHdc($hoverHdc)
             $hoverGraphics.Dispose()
-            $hoverFile = Join-Path $OutDir ("{0}-{1}-hover-{2}-{3}x{4}.png" -f $Prefix, $index, $spot[0], $w, $h)
+
+            $hoverFile = Join-Path $OutDir ("{0}-{1}-hover-{2}-{3}x{4}.png" -f $Prefix, $index, $name, $w, $h)
             $hoverBitmap.Save($hoverFile, [System.Drawing.Imaging.ImageFormat]::Png)
             $hoverBitmap.Dispose()
             Write-Host "saved hover state $hoverFile"
