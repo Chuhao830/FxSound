@@ -48,11 +48,16 @@ jobs:
         shell: pwsh
         run: |
           $exe = "$PWD\out\FxSound.exe"
-          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir "$PWD\out\shots" -Prefix main-square -Corner square
-          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir "$PWD\out\shots" -Prefix main-rounded -Corner rounded
-          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir "$PWD\out\shots" -Prefix settings-square -Corner square -Settings
-          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir "$PWD\out\shots" -Prefix settings-rounded -Corner rounded -Settings
-          Get-ChildItem out\shots | Format-Table Name,Length
+          $dir = "$PWD\out\shots"
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-dark-square   -Corner square  -Theme dark
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-dark-rounded  -Corner rounded -Theme dark
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-light-square  -Corner square  -Theme light
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-light-rounded -Corner rounded -Theme light
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix settings-zh-dark-square   -Corner square  -Theme dark  -Lang zh-CN -Pane general -Settings
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix settings-zh-dark-rounded  -Corner rounded -Theme dark  -Lang zh-CN -Pane general -Settings
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix settings-zh-light-square  -Corner square  -Theme light -Lang zh-CN -Pane general -Settings
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix settings-zh-light-rounded -Corner rounded -Theme light -Lang zh-CN -Pane general -Settings
+          Get-ChildItem $dir | Format-Table Name,Length
 
       - name: Zip portable
         shell: pwsh

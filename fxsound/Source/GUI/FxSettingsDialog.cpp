@@ -28,6 +28,17 @@ FxSettingsDialog::FxSettingsDialog() : FxWindow("Settings"), tooltip_window_(thi
 	centreWithSize(getWidth(), getHeight());
 	addToDesktop(0);
 	toFront(true);
+
+	// UI preview mode: open on the General pane so the appearance options are visible.
+	if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_PANE", "") == "general")
+	{
+		settings_content_.showGeneralPane();
+	}
+}
+
+void FxSettingsDialog::showGeneralPane()
+{
+	settings_content_.showGeneralPane();
 }
 
 void FxSettingsDialog::closeButtonPressed()

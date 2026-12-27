@@ -3,6 +3,9 @@ param(
     [Parameter(Mandatory=$true)][string]$OutDir,
     [Parameter(Mandatory=$true)][string]$Prefix,
     [string]$Corner = "square",
+    [string]$Theme = "dark",
+    [string]$Lang = "",
+    [string]$Pane = "",
     [switch]$Settings
 )
 
@@ -51,6 +54,9 @@ public class FxWin {
 
 $env:FXSOUND_UI_PREVIEW = "1"
 $env:FXSOUND_UI_PREVIEW_CORNER = $Corner
+$env:FXSOUND_UI_PREVIEW_THEME = $Theme
+$env:FXSOUND_UI_PREVIEW_LANG = $Lang
+$env:FXSOUND_UI_PREVIEW_PANE = $Pane
 if ($Settings) { $env:FXSOUND_UI_PREVIEW_SETTINGS = "1" } else { $env:FXSOUND_UI_PREVIEW_SETTINGS = "0" }
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null

@@ -734,6 +734,22 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 				setCornerStyle(FxCornerStyle::CornerSquare);
 			}
 
+			auto preview_theme = SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_THEME", "");
+			if (preview_theme.equalsIgnoreCase("light"))
+			{
+				setThemeMode(FxThemeMode::Light);
+			}
+			else if (preview_theme.equalsIgnoreCase("dark"))
+			{
+				setThemeMode(FxThemeMode::Dark);
+			}
+
+			auto preview_language = SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_LANG", "");
+			if (preview_language.isNotEmpty())
+			{
+				setLanguage(preview_language);
+			}
+
 			showView();
 			main_window_->show();
 

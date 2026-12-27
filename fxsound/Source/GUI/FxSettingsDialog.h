@@ -42,6 +42,9 @@ public:
 
 	void closeButtonPressed() override;
 
+	// Used by the UI preview mode only.
+	void showGeneralPane();
+
 	void paint(Graphics& g) override;
 
 	bool keyPressed(const KeyPress& key) override;	
@@ -199,6 +202,8 @@ private:
 		void resized() override;
 
 		void buttonClicked(Button* button) override;
+
+		void showGeneralPane() { buttonClicked(general_button_.get()); }
 
 	private:
 		static constexpr int BUTTON_X = 20;
