@@ -47,16 +47,20 @@ whoami /groups | findstr /i "Administrators S-1-16-12288 S-1-16-8192" >> "%OUT%"
 >> "%OUT%" powershell -NoProfile -Command "Get-WinEvent -LogName Application -MaxEvents 60 -ErrorAction SilentlyContinue | Where-Object { $_.LevelDisplayName -match '错误|Error' } | Select-Object -First 15 TimeCreated, ProviderName, Message | Format-List"
 >> "%OUT%" echo.
 >> "%OUT%" echo [11] 尝试启动 FxSound 并观察 10 秒
-taskkill /f /im FxSound.exe >nul 2>&1
-if exist "%~dp0FxSound.exe" (
-    >> "%OUT%" echo 正在启动 %~dp0FxSound.exe
-    start "" "%~dp0FxSound.exe"
-    timeout /t 10 /nobreak >nul
-    >> "%OUT%" tasklist /fi "imagename eq FxSound.exe"
-) else (
-    >> "%OUT%" echo 目录里没有 FxSound.exe
+if /i "%~1"=="noapp" (
+    >> "%OUT%" echo 已跳过自动启动（noapp）
+    goto skipapp
 )
->> "%OUT%" echo.
+taskkill /f /im FxSound.exe >nul 2>&1
+if not exist "%~dp0FxSound.exe" (
+    >> "%OUT%" echo 目录里没有 FxSound.exe
+    goto skipapp
+)
+>> "%OUT%" echo 正在启动 %~dp0FxSound.exe
+start "" "%~dp0FxSound.exe"
+powershell -NoProfile -Command "Start-Sleep -Seconds 10"
+>> "%OUT%" tasklist /fi "imagename eq FxSound.exe"
+:skipapp
 >> "%OUT%" echo [12] 启动后应用日志（末尾 200 行）
 >> "%OUT%" powershell -NoProfile -Command "if (Test-Path ($env:APPDATA + '\FxSound\logs\fxsound.log')) { Get-Content ($env:APPDATA + '\FxSound\logs\fxsound.log') -Tail 200 } else { '没有找到 fxsound.log' }"
 

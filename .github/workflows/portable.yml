@@ -68,7 +68,7 @@ jobs:
         run: |
           $env:FX_NOPAUSE = "1"
           $bat = "$PWD\out\Sound\诊断信息.bat"
-          $o = ("`r`n" | cmd /c "`"$bat`"" 2>&1 | Out-String)
+          $o = ("`r`n" | cmd /c "`"$bat`" noapp" 2>&1 | Out-String)
           $o | Set-Content "$PWD\out\shots\diag-run.txt" -Encoding utf8
           $o
           if (-not (Test-Path "$PWD\out\Sound\诊断日志.txt")) { throw "the diagnostic script did not write 诊断日志.txt" }

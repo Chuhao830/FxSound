@@ -100,7 +100,7 @@ jobs:
           $env:FX_NOPAUSE = "1"
           $bat = "$PWD\out\Sound\诊断信息.bat"
           if (Test-Path $bat) {
-            $o = ("`r`n" | cmd /c "`"$bat`"" 2>&1 | Out-String)
+            $o = ("`r`n" | cmd /c "`"$bat`" noapp" 2>&1 | Out-String)
             $o | Set-Content "$PWD\out\diag-run.txt" -Encoding utf8
             $o
             if (Test-Path "$PWD\out\Sound\诊断日志.txt") {
