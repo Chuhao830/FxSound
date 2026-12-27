@@ -1,0 +1,69 @@
+@echo off
+chcp 936 >nul 2>&1
+setlocal EnableExtensions
+cd /d "%~dp0"
+
+set "ROOT=%~dp0"
+set "OUT=%~dp0诊断日志.txt"
+set "SELF=%~f0"
+
+echo 正在收集信息，请等十几秒...
+echo 收集结果会写进：%OUT%
+
+> "%OUT%" echo ==================================================
+>> "%OUT%" echo FxSound 便携版 诊断日志
+>> "%OUT%" echo 生成时间：%DATE% %TIME%
+>> "%OUT%" echo 目录：%ROOT%
+>> "%OUT%" echo ==================================================
+>> "%OUT%" echo.
+>> "%OUT%" echo [1] 系统信息
+>> "%OUT%" ver
+>> "%OUT%" echo.
+>> "%OUT%" echo [2] 当前账户与权限
+whoami /groups | findstr /i "Administrators S-1-16-12288 S-1-16-8192" >> "%OUT%"
+>> "%OUT%" echo.
+>> "%OUT%" echo [3] FxSound 驱动包
+>> "%OUT%" pnputil /enum-drivers
+>> "%OUT%" echo.
+>> "%OUT%" echo [4] 声音类设备
+>> "%OUT%" powershell -NoProfile -Command "Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Select-Object FriendlyName, InstanceId, Status, Problem | Format-List"
+>> "%OUT%" echo.
+>> "%OUT%" echo [5] 音频端点
+>> "%OUT%" powershell -NoProfile -Command "Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | Select-Object FriendlyName, InstanceId, Status | Format-List"
+>> "%OUT%" echo.
+>> "%OUT%" echo [6] 驱动服务 FXVAD
+>> "%OUT%" sc query FXVAD
+>> "%OUT%" echo.
+>> "%OUT%" echo [7] 正在运行的 FxSound 进程
+>> "%OUT%" tasklist /fi "imagename eq FxSound.exe"
+>> "%OUT%" echo.
+>> "%OUT%" echo [8] 应用日志目录
+>> "%OUT%" dir /b "%APPDATA%\FxSound" 2>nul
+>> "%OUT%" echo.
+>> "%OUT%" echo [9] 应用日志 fxsound.log（末尾 200 行）
+>> "%OUT%" powershell -NoProfile -Command "if (Test-Path ($env:APPDATA + '\FxSound\logs\fxsound.log')) { Get-Content ($env:APPDATA + '\FxSound\logs\fxsound.log') -Tail 200 } else { '没有找到 fxsound.log' }"
+>> "%OUT%" echo.
+>> "%OUT%" echo [10] 最近的崩溃与错误事件
+>> "%OUT%" powershell -NoProfile -Command "Get-WinEvent -LogName Application -MaxEvents 60 -ErrorAction SilentlyContinue | Where-Object { $_.LevelDisplayName -match '错误|Error' } | Select-Object -First 15 TimeCreated, ProviderName, Message | Format-List"
+>> "%OUT%" echo.
+>> "%OUT%" echo [11] 尝试启动 FxSound 并观察 10 秒
+taskkill /f /im FxSound.exe >nul 2>&1
+if exist "%~dp0FxSound.exe" (
+    >> "%OUT%" echo 正在启动 %~dp0FxSound.exe
+    start "" "%~dp0FxSound.exe"
+    timeout /t 10 /nobreak >nul
+    >> "%OUT%" tasklist /fi "imagename eq FxSound.exe"
+) else (
+    >> "%OUT%" echo 目录里没有 FxSound.exe
+)
+>> "%OUT%" echo.
+>> "%OUT%" echo [12] 启动后应用日志（末尾 200 行）
+>> "%OUT%" powershell -NoProfile -Command "if (Test-Path ($env:APPDATA + '\FxSound\logs\fxsound.log')) { Get-Content ($env:APPDATA + '\FxSound\logs\fxsound.log') -Tail 200 } else { '没有找到 fxsound.log' }"
+
+echo.
+echo 收集完成，已经写入：%OUT%
+echo 请把这个 诊断日志.txt 发给我。
+echo.
+if not defined FX_NOPAUSE echo 按任意键关闭这个窗口。
+if not defined FX_NOPAUSE pause >nul
+exit /b 0

@@ -57,8 +57,9 @@ jobs:
       - name: Install our driver through the bat, then launch the portable app
         shell: pwsh
         run: |
+          $env:FX_NOPAUSE = "1"
           $bat = "$PWD\out\Sound\驱动安装卸载.bat"
-          $out = ("1" | cmd /c "`"$bat`"" 2>&1 | Out-String)
+          $out = ("1`r`n" | cmd /c "`"$bat`"" 2>&1 | Out-String)
           $out | Set-Content "$PWD\out\app-install.txt" -Encoding utf8
           $out
           Start-Sleep -Seconds 12
@@ -89,6 +90,22 @@ jobs:
           $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
           New-Item -ItemType Directory -Force out\shots | Out-Null
           $bmp.Save("$PWD\out\shots\desktop.png")
+
+      - name: Run the diagnostic script and keep its report
+        if: always()
+        shell: pwsh
+        run: |
+          $env:FX_NOPAUSE = "1"
+          $bat = "$PWD\out\Sound\诊断信息.bat"
+          if (Test-Path $bat) {
+            $o = ("`r`n" | cmd /c "`"$bat`"" 2>&1 | Out-String)
+            $o | Set-Content "$PWD\out\diag-run.txt" -Encoding utf8
+            $o
+            if (Test-Path "$PWD\out\Sound\诊断日志.txt") {
+              Copy-Item "$PWD\out\Sound\诊断日志.txt" "$PWD\out\diagnostic.txt" -Force
+              Get-Content "$PWD\out\diagnostic.txt" -Tail 60
+            } else { throw "the diagnostic script did not write 诊断日志.txt" }
+          }
 
       - name: Show the logs
         if: always()

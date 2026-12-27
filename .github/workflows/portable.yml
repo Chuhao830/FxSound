@@ -44,6 +44,7 @@ jobs:
           Copy-Item -Recurse portable\Driver $sound\Driver
           Copy-Item DriverInstall.exe $sound\DriverInstall.exe
           Copy-Item portable\驱动安装卸载.bat $sound\
+          Copy-Item portable\诊断信息.bat $sound\
           Copy-Item portable\README.txt $sound\
           Get-ChildItem $sound | Format-Table Name, Length
           "total MB: " + [math]::Round(((Get-ChildItem $sound -Recurse | Measure-Object Length -Sum).Sum / 1MB), 1)
@@ -60,6 +61,18 @@ jobs:
           if ($out -notmatch 'FxSound') { throw "the menu did not print" }
 
 
+      - name: The diagnostic script writes its report
+        shell: pwsh
+        run: |
+          $env:FX_NOPAUSE = "1"
+          $bat = "$PWD\out\Sound\诊断信息.bat"
+          $o = ("`r`n" | cmd /c "`"$bat`"" 2>&1 | Out-String)
+          $o | Set-Content "$PWD\out\shots\diag-run.txt" -Encoding utf8
+          $o
+          if (-not (Test-Path "$PWD\out\Sound\诊断日志.txt")) { throw "the diagnostic script did not write 诊断日志.txt" }
+          (Get-Item "$PWD\out\Sound\诊断日志.txt").Length
+          Get-Content "$PWD\out\Sound\诊断日志.txt" -Encoding oem -TotalCount 40
+
       - name: Baseline - the runner must not have the device yet
         shell: pwsh
         run: |
@@ -70,6 +83,7 @@ jobs:
       - name: Install the driver with the single .bat (clean system, one run)
         shell: pwsh
         run: |
+          $env:FX_NOPAUSE = "1"
           $bat = "$PWD\out\Sound\驱动安装卸载.bat"
           # The bat ends by starting FxSound.exe, so -Wait would block until the app closes.
           Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","install" -NoNewWindow | Out-Null
@@ -109,6 +123,7 @@ jobs:
       - name: Uninstall with the same .bat
         shell: pwsh
         run: |
+          $env:FX_NOPAUSE = "1"
           $bat = "$PWD\out\Sound\驱动安装卸载.bat"
           taskkill /f /im FxSound.exe 2>$null | Out-Null
           Start-Sleep -Seconds 2
