@@ -27,6 +27,7 @@ public class FxPop {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, System.IntPtr e);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 
@@ -41,7 +42,7 @@ public class FxPop {
     }
 
     public static void Click(int x, int y) {
-        System.Windows.Forms.Cursor.Position = new System.Drawing.Point(x, y);
+        SetCursorPos(x, y);
         System.Threading.Thread.Sleep(150);
         mouse_event(0x0002, 0, 0, 0, IntPtr.Zero);
         System.Threading.Thread.Sleep(60);
