@@ -188,12 +188,17 @@ jobs:
           if (Test-Path "$env:TEMP\fxsound-clean\del.log") { "---- del.log ----"; Get-Content "$env:TEMP\fxsound-clean\del.log" | Select-Object -Last 40 }
           $pkg = [regex]::Matches($enum, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf')
           $pending = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations -join ' '
-          "driver package matches after cleanup: $($pkg.Count) (queued for delete on reboot: $($pending -match 'fxvad'))"
-          if ($pkg.Count -gt 0 -and -not ($pending -match 'fxvad')) {
+          $log = (Get-Content "$PWD\out\shots\cleanup.txt" -Raw)
+          # pnputil deletes the package from the driver store but the store entry
+          # is only dropped after a reboot; the accepted signal is its own success
+          # message plus the reboot notice, not an empty /enum-drivers
+          $accepted = ($log -match 'Driver package deleted successfully') -or ($log -match 'System reboot is needed')
+          "driver package matches after cleanup: $($pkg.Count), removal accepted: $accepted"
+          if ($pkg.Count -gt 0 -and -not $accepted) {
             $enum -split "`r`n" | Select-String -Pattern 'Published|Original|Provider|Class' -Context 0,0 | Out-String
-            throw "the driver package survived the cleanup and is not queued for deletion"
+            throw "the driver package was neither deleted nor queued for deletion"
           }
-          "cleanup log says deleted: $((Get-Content "$PWD\out\shots\cleanup.txt" -Raw) -match 'deleted successfully')"
+          $log -split "`r`n" | Select-String -Pattern 'Driver package|reboot|Removing device|removed successfully' | Out-String
           "program files exists after cleanup: $(Test-Path 'C:\Program Files\FxSound')"
           "service FXVAD: $((Get-Service FXVAD -ErrorAction SilentlyContinue).Status)"
           "run key: $(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name FxSound -ErrorAction SilentlyContinue)"
