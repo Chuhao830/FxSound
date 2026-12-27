@@ -122,6 +122,18 @@ jobs:
           Start-Sleep -Seconds 2
           ./tools/ci/test-close.ps1 -Exe "$PWD\out\Sound\FxSound.exe" -OutDir "$PWD\out\shots" -Tag with-driver
 
+      - name: Settings and log stay inside the package
+        shell: pwsh
+        run: |
+          $data = "out\Sound\Data"
+          "data folder: $(Test-Path $data)"
+          Get-ChildItem $data -ErrorAction SilentlyContinue | Select-Object Name, Length | Format-Table | Out-String
+          if (-not (Test-Path "$data\FxSound.settings")) { throw "the settings file was not created inside the package" }
+          if (-not (Test-Path "$data\fxsound.log")) { throw "the log file was not created inside the package" }
+          $profile = Join-Path $env:APPDATA "FxSound"
+          "profile folder written: $(Test-Path $profile)"
+          if (Test-Path $profile) { throw "the portable run still wrote to %APPDATA%" }
+
       - name: Uninstall with the same .bat
         shell: pwsh
         run: |
@@ -221,6 +233,6 @@ jobs:
           "program files exists after cleanup: $(Test-Path 'C:\Program Files\FxSound')"
           "service FXVAD: $((Get-Service FXVAD -ErrorAction SilentlyContinue).Status)"
           "run key: $(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name FxSound -ErrorAction SilentlyContinue)"
-          "settings folder: $(Test-Path "out\Sound\Data")"
-          Get-ChildItem "out\Sound\Data" -ErrorAction SilentlyContinue | Select-Object Name, Length | Format-Table | Out-String
-          "profile settings untouched: $(Test-Path "$env:APPDATA\FxSound")"
+          $profile = Join-Path $env:APPDATA "FxSound"
+          "profile folder removed by cleanup: $(-not (Test-Path $profile))"
+          if (Test-Path $profile) { throw "the cleanup left %APPDATA%\FxSound behind" }
