@@ -12,9 +12,11 @@ set "TOOL=%ROOT%DriverInstall.exe"
 rem 已经提权过就不再提权，避免反复弹窗
 if defined FXCLEV goto after_elevate
 
-fltmc >nul 2>&1
-if errorlevel 1 goto elevate
-goto after_elevate
+rem 用账户完整性级别判断是否管理员（fltmc 在部分系统上服务未启动会一直失败，不能用它判断）
+set "ADMIN="
+whoami /groups 2>nul | findstr /c:"S-1-16-12288" >nul 2>&1 && set "ADMIN=1"
+if defined ADMIN goto after_elevate
+goto elevate
 
 :elevate
 echo 需要管理员权限，正在弹出授权窗口，请点“是”...
