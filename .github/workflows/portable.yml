@@ -172,7 +172,7 @@ jobs:
           # the cleanup script is a standalone deliverable: it is NOT part of the
           # package and must work with nothing else in its folder
           New-Item -ItemType Directory -Force "$PWD\out\cleanup" | Out-Null
-          Copy-Item tools\cleanup\清理原版残留.bat "$PWD\out\cleanup\"
+          Copy-Item tools\cleanup\cleanup-fxsound-leftovers.bat "$PWD\out\cleanup\清理原版残留.bat"
           Get-ChildItem "$PWD\out\cleanup" | Format-Table Name, Length
           $bat = "$PWD\out\cleanup\清理原版残留.bat"
           $out = ("Y`r`n" | cmd /c "`"$bat`"" 2>&1 | Out-String)
