@@ -1,0 +1,96 @@
+name: driver-lab
+
+on: workflow_dispatch
+
+jobs:
+  lab:
+    runs-on: windows-latest
+    steps:
+      - name: Show environment
+        shell: pwsh
+        run: |
+          "OS: $([System.Environment]::OSVersion.VersionString)"
+          "admin: $(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"
+          New-Item -ItemType Directory -Force C:\lab | Out-Null
+
+      - name: Download official setup
+        shell: pwsh
+        run: |
+          curl.exe -L --retry 3 -o C:\lab\setup.exe https://github.com/fxsound2/fxsound-app/releases/download/latest/fxsound_setup.exe
+          Get-Item C:\lab\setup.exe | Select-Object Length, VersionInfo | Format-List
+
+      - name: Silent install with full MSI log
+        shell: pwsh
+        run: |
+          $args1 = @('/quiet', '/norestart', '/L*v', 'C:\lab\msi.log')
+          $p = Start-Process -FilePath C:\lab\setup.exe -ArgumentList $args1 -Wait -PassThru -Verb RunAs
+          "exit code (quiet): $($p.ExitCode)"
+          "---- Program Files\FxSound ----"
+          if (Test-Path 'C:\Program Files\FxSound') { Get-ChildItem -Recurse 'C:\Program Files\FxSound' | Select-Object FullName, Length | Format-Table -AutoSize } else { "missing" }
+          "---- install log tail ----"
+          if (Test-Path C:\lab\msi.log) { Get-Content C:\lab\msi.log -Tail 40 } else { "no msi log" }
+        continue-on-error: true
+
+      - name: Inventory driver artefacts
+        shell: pwsh
+        run: |
+          "---- FxSound program folders ----"
+          foreach ($d in @('C:\Program Files\FxSound','C:\Program Files (x86)\FxSound','C:\ProgramData\FxSound')) {
+            if (Test-Path $d) { "== $d"; Get-ChildItem -Recurse $d | Select-Object FullName, Length | Format-Table -AutoSize }
+          }
+          "---- driver store fxvad ----"
+          Get-ChildItem "$env:windir\System32\DriverStore\FileRepository" -Filter 'fxvad*' -Directory -ErrorAction SilentlyContinue | Select-Object FullName
+          Get-ChildItem "$env:windir\System32\DriverStore\FileRepository" -Filter '*fxsound*' -Directory -ErrorAction SilentlyContinue | Select-Object FullName
+          "---- pnputil enum-drivers (fx/dfx) ----"
+          pnputil.exe /enum-drivers | Select-String -Pattern 'fxvad|dfx|fxsound' -Context 6,6
+          "---- pnp devices ----"
+          Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound|DFX' -or $_.InstanceId -match 'FXSOUND|DFX' } | Format-Table FriendlyName, Status, Class, InstanceId -AutoSize
+          "---- audio endpoints ----"
+          Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | Format-Table FriendlyName, Status -AutoSize
+          "---- services ----"
+          Get-Service | Where-Object { $_.Name -match 'fx|dfx' -or $_.DisplayName -match 'FxSound|DFX' } | Format-Table Name, DisplayName, Status -AutoSize
+          "---- registry MMDevices names ----"
+          Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render' -ErrorAction SilentlyContinue | ForEach-Object {
+            $p = Join-Path $_.PSPath 'Properties'
+            $n = (Get-ItemProperty $p -ErrorAction SilentlyContinue).'{a45c254e-df1c-4efd-8020-67d146a850e0},2'
+            if ($n) { "$($_.PSChildName) => $n" }
+
+          }
+
+      - name: Collect driver files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\out\driver | Out-Null
+          # everything FxSound/DFX shipped: program folder + driver store copy + inf/cat/sys
+          foreach ($d in @('C:\Program Files\FxSound','C:\Program Files (x86)\FxSound')) {
+            if (Test-Path $d) { Copy-Item -Recurse -Force $d C:\out\driver\ }
+          }
+          Get-ChildItem "$env:windir\System32\DriverStore\FileRepository" -Filter 'fxvad*' -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+            Copy-Item -Recurse -Force $_.FullName "C:\out\driver\DriverStore-$($_.Name)"
+          }
+          Get-ChildItem "$env:windir\System32" -Filter 'fx*.dll' -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item -Force $_.FullName C:\out\driver\ }
+          Get-ChildItem "$env:windir\System32" -Filter 'dfx*.dll' -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item -Force $_.FullName C:\out\driver\ }
+          if (Test-Path C:\lab\msi.log) { Copy-Item C:\lab\msi.log C:\out\driver\ }
+          Compress-Archive -Path C:\out\driver\* -DestinationPath C:\out\driver-files.zip -Force
+          (Get-Item C:\out\driver-files.zip).Length
+
+      - name: Uninstall to test a clean removal
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath C:\lab\setup.exe -ArgumentList @('/x','/quiet','/norestart','/L*v','C:\lab\uninstall.log') -Wait -PassThru -Verb RunAs
+          "exit code (uninstall): $($p.ExitCode)"
+          Start-Sleep 5
+          "Program Files\FxSound exists: $(Test-Path 'C:\Program Files\FxSound')"
+          Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound|DFX' -or $_.InstanceId -match 'FXSOUND|DFX' } | Format-Table FriendlyName, Status, InstanceId -AutoSize
+          "---- pnputil after uninstall ----"
+          pnputil.exe /enum-drivers | Select-String -Pattern 'fxvad|dfx|fxsound' -Context 4,4
+        continue-on-error: true
+
+      - name: Upload artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: driver-lab
+          path: |
+            C:\out\driver-files.zip
+            C:\lab\*.log
+            C:\out\lab-report.txt

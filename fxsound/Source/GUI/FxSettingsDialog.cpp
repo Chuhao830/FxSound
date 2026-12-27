@@ -431,11 +431,9 @@ FxSettingsDialog::GeneralSettingsPane::GeneralSettingsPane() :
 		FxController::getInstance().setCornerStyle(square_corners_toggle_.getToggleState() ? FxCornerStyle::CornerSquare : FxCornerStyle::CornerRounded);
 	};
 
-	auto os = SystemStats::getOperatingSystemType();
-	if (os == SystemStats::OperatingSystemType::Windows7)
-	{
-		addAndMakeVisible(&launch_toggle_);
-	}
+	// The portable build isn't registered by an installer, so nothing else
+	// creates the startup entry: the toggle has to be always available.
+	addAndMakeVisible(&launch_toggle_);
 	
 	addAndMakeVisible(&square_corners_toggle_);
 	addAndMakeVisible(&hide_help_tips_toggle_);

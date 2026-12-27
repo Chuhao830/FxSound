@@ -2704,6 +2704,7 @@ namespace
 		{
 			text << "\"Square-corner interface\" = \"\xe7\x9b\xb4\xe8\xa7\x92\xe9\xa3\x8e\xe6\xa0\xbc\xe7\x95\x8c\xe9\x9d\xa2\"\n";
 			text << "\"Audio device problem. Check the playback device and try again.\" = \"\xe6\x92\xad\xe6\x94\xbe\xe8\xae\xbe\xe5\xa4\x87\xe6\x9c\x89\xe9\x97\xae\xe9\xa2\x98\xef\xbc\x8c\xe8\xaf\xb7\xe6\xa3\x80\xe6\x9f\xa5\xe6\x92\xad\xe6\x94\xbe\xe8\xae\xbe\xe5\xa4\x87\xe5\x90\x8e\xe9\x87\x8d\xe8\xaf\x95\x22\n";
+			text << "\"Launch on system startup\" = \"\xe9\x9a\x8f\x20\x57\x69\x6e\x64\x6f\x77\x73\x20\xe5\x90\xaf\xe5\x8a\xa8\"\n";
 		}
 
 		return text;
@@ -3074,29 +3075,43 @@ void FxController::setAlwaysOnTop(bool always_on_top)
 bool FxController::isLaunchOnStartup()
 {
 	HKEY hkey;
-	RegOpenKeyEx(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_QUERY_VALUE, &hkey);
-	DWORD type;
+	if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_QUERY_VALUE, &hkey) != ERROR_SUCCESS)
+	{
+		return false;
+	}
+
+	DWORD type = 0;
 	DWORD size = 0;
-	RegQueryValueEx(hkey, L"FxSound", NULL, &type, NULL, &size);
+	auto result = RegQueryValueExW(hkey, L"FxSound", NULL, &type, NULL, &size);
 	RegCloseKey(hkey);
 
-	return size > 0;
+	return result == ERROR_SUCCESS && size > 0;
 }
 
 void FxController::setLaunchOnStartup(bool launch_on_startup)
 {
-	wchar_t szPath[MAX_PATH];
-	GetModuleFileName(NULL, szPath, MAX_PATH);
 	HKEY hkey;
-	RegOpenKeyEx(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, KEY_SET_VALUE, &hkey);
+	if (RegCreateKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run", 0, NULL, REG_OPTION_NON_VOLATILE, KEY_SET_VALUE, NULL, &hkey, NULL) != ERROR_SUCCESS)
+	{
+		logMessage("Launch on startup: cannot open the Run key\n");
+		return;
+	}
 
 	if (launch_on_startup)
 	{
-		RegSetValueEx(hkey, L"FxSound", 0, REG_SZ, (BYTE*)szPath, sizeof(szPath));
+		wchar_t szPath[MAX_PATH] = { 0 };
+		GetModuleFileNameW(NULL, szPath, MAX_PATH);
+		// The portable folder may live anywhere, so the path must be quoted
+		// or Windows will try to start "D:\Tools\Fx" + "\FxSound.exe".
+		String value = "\"" + String(szPath) + "\"";
+		auto bytes = (DWORD)((value.length() + 1) * sizeof(wchar_t));
+		RegSetValueExW(hkey, L"FxSound", 0, REG_SZ, (const BYTE*)value.toWideCharPointer(), bytes);
+		logMessage("Launch on startup: enabled (" + value + ")\n");
 	}
 	else
 	{
-		RegDeleteValue(hkey, L"FxSound");
+		RegDeleteValueW(hkey, L"FxSound");
+		logMessage("Launch on startup: disabled\n");
 	}
 
 	RegCloseKey(hkey);
