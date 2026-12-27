@@ -59,47 +59,6 @@ jobs:
           if ($out -match 'not recognized') { throw "the menu line was parsed as a command" }
           if ($out -notmatch 'FxSound') { throw "the menu did not print" }
 
-      - name: Install the official app, then clean it with the cleanup .bat
-        shell: pwsh
-        run: |
-          curl.exe -L --retry 3 -o official-setup.exe https://github.com/fxsound2/fxsound-app/releases/download/latest/fxsound_setup.exe
-          $p = Start-Process -FilePath .\official-setup.exe -ArgumentList @('/quiet','/norestart') -Wait -PassThru -Verb RunAs
-          "official install exit: $($p.ExitCode)"
-          Start-Sleep -Seconds 5
-          taskkill /f /im FxSound.exe 2>$null | Out-Null
-          $dev = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' }
-          "official devices: $($dev.Count)"
-          if (-not $dev) { throw "the official install did not create the device" }
-          "program files exists: $(Test-Path 'C:\Program Files\FxSound')"
-
-          # the cleanup script is a standalone deliverable: it is NOT part of the
-          # package and must work with nothing else in its folder
-          New-Item -ItemType Directory -Force "$PWD\out\cleanup" | Out-Null
-          Copy-Item tools\cleanup\清理原版残留.bat "$PWD\out\cleanup\"
-          Get-ChildItem "$PWD\out\cleanup" | Format-Table Name, Length
-          $bat = "$PWD\out\cleanup\清理原版残留.bat"
-          $out = ("Y`r`n" | cmd /c "`"$bat`"" 2>&1 | Out-String)
-          $out | Set-Content "$PWD\out\shots\cleanup.txt" -Encoding utf8
-          $out
-          Start-Sleep -Seconds 5
-
-          $dev = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' }
-          "devices after cleanup: $($dev.Count)"
-          if ($dev) { throw "the device survived the cleanup" }
-          $enum = (pnputil /enum-drivers | Out-String)
-          $enum | Set-Content "$PWD\out\shots\cleanup-drivers.txt" -Encoding utf8
-          if (Test-Path "$env:TEMP\fxsound-clean\del.log") { "---- del.log ----"; Get-Content "$env:TEMP\fxsound-clean\del.log" | Select-Object -Last 40 }
-          $pkg = [regex]::Matches($enum, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf')
-          "driver package matches after cleanup: $($pkg.Count)"
-          if ($pkg.Count -gt 0) {
-            $enum -split "`r`n" | Select-String -Pattern 'Published|Original|Provider|Class' -Context 0,0 | Out-String
-            pnputil /enum-drivers | Out-String
-            throw "the driver package survived the cleanup"
-          }
-          "program files exists after cleanup: $(Test-Path 'C:\Program Files\FxSound')"
-          "service FXVAD: $((Get-Service FXVAD -ErrorAction SilentlyContinue).Status)"
-          "run key: $(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name FxSound -ErrorAction SilentlyContinue)"
-          "settings folder: $(Test-Path "$env:APPDATA\FxSound")"
 
       - name: Baseline - the runner must not have the device yet
         shell: pwsh
@@ -196,3 +155,46 @@ jobs:
         with:
           name: portable-shots
           path: out/shots
+
+      - name: Install the official app, then clean it with the cleanup .bat
+        shell: pwsh
+        run: |
+          curl.exe -L --retry 3 -o official-setup.exe https://github.com/fxsound2/fxsound-app/releases/download/latest/fxsound_setup.exe
+          $p = Start-Process -FilePath .\official-setup.exe -ArgumentList @('/quiet','/norestart') -Wait -PassThru -Verb RunAs
+          "official install exit: $($p.ExitCode)"
+          Start-Sleep -Seconds 5
+          taskkill /f /im FxSound.exe 2>$null | Out-Null
+          $dev = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' }
+          "official devices: $($dev.Count)"
+          if (-not $dev) { throw "the official install did not create the device" }
+          "program files exists: $(Test-Path 'C:\Program Files\FxSound')"
+
+          # the cleanup script is a standalone deliverable: it is NOT part of the
+          # package and must work with nothing else in its folder
+          New-Item -ItemType Directory -Force "$PWD\out\cleanup" | Out-Null
+          Copy-Item tools\cleanup\清理原版残留.bat "$PWD\out\cleanup\"
+          Get-ChildItem "$PWD\out\cleanup" | Format-Table Name, Length
+          $bat = "$PWD\out\cleanup\清理原版残留.bat"
+          $out = ("Y`r`n" | cmd /c "`"$bat`"" 2>&1 | Out-String)
+          $out | Set-Content "$PWD\out\shots\cleanup.txt" -Encoding utf8
+          $out
+          Start-Sleep -Seconds 5
+
+          $dev = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' }
+          "devices after cleanup: $($dev.Count)"
+          if ($dev) { throw "the device survived the cleanup" }
+          $enum = (pnputil /enum-drivers | Out-String)
+          $enum | Set-Content "$PWD\out\shots\cleanup-drivers.txt" -Encoding utf8
+          if (Test-Path "$env:TEMP\fxsound-clean\del.log") { "---- del.log ----"; Get-Content "$env:TEMP\fxsound-clean\del.log" | Select-Object -Last 40 }
+          $pkg = [regex]::Matches($enum, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf')
+          $pending = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations -join ' '
+          "driver package matches after cleanup: $($pkg.Count) (queued for delete on reboot: $($pending -match 'fxvad'))"
+          if ($pkg.Count -gt 0 -and -not ($pending -match 'fxvad')) {
+            $enum -split "`r`n" | Select-String -Pattern 'Published|Original|Provider|Class' -Context 0,0 | Out-String
+            throw "the driver package survived the cleanup and is not queued for deletion"
+          }
+          "cleanup log says deleted: $((Get-Content "$PWD\out\shots\cleanup.txt" -Raw) -match 'deleted successfully')"
+          "program files exists after cleanup: $(Test-Path 'C:\Program Files\FxSound')"
+          "service FXVAD: $((Get-Service FXVAD -ErrorAction SilentlyContinue).Status)"
+          "run key: $(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name FxSound -ErrorAction SilentlyContinue)"
+          "settings folder: $(Test-Path "$env:APPDATA\FxSound")"

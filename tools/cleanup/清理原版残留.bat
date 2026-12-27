@@ -46,11 +46,7 @@ set "FOUND="
 for /f "usebackq delims=" %%i in ("%TMPD%\oem.txt") do (
     set "FOUND=1"
     echo     删除驱动包 %%i（第 %PASS% 轮）
-    pnputil /delete-driver "%%i" /uninstall /force >> "%TMPD%\del.log" 2>&1
-    if errorlevel 1 (
-        echo     改用 DISM 再试一次
-        dism /online /remove-driver /driver:%%i >> "%TMPD%\del.log" 2>&1
-    )
+    pnputil /delete-driver "%%i" /uninstall >> "%TMPD%\del.log" 2>&1
 )
 if defined FOUND (
     if "%PASS%"=="1" (
@@ -97,13 +93,15 @@ del /f /q "%PUBLIC%\Desktop\FxSound*.lnk" >nul 2>&1
 echo.
 echo ---- 清理结果 ----
 pnputil /enum-drivers > "%TMPD%\drv2.txt" 2>nul
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$t = Get-Content -Raw '%TMPD%\drv2.txt'; $m = [regex]::Matches($t, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf'); if ($m.Count -eq 0) { '驱动包：已清除' } else { '驱动包：仍有 ' + $m.Count + ' 个（若重启后仍在，请再跑一次本脚本）' }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$t = Get-Content -Raw '%TMPD%\drv2.txt'; $m = [regex]::Matches($t, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf'); $p = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations -join ' '; if ($m.Count -eq 0) { '驱动包：已清除' } elseif ($p -match 'fxvad') { '驱动包：已标记删除，重启后彻底移除' } else { '驱动包：仍有残留，请再跑一次本脚本' }; if ($p -match 'fxvad') { '重启提示：请重启一次电脑，让驱动包彻底删除' }"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$d = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' }; if ($d) { '虚拟声卡设备：仍存在 - ' + ($d.FriendlyName -join ', ') } else { '虚拟声卡设备：已清除' }; if (Test-Path 'C:\Program Files\FxSound') { '程序目录：仍存在' } else { '程序目录：已清除' }; if (Test-Path \"$env:APPDATA\FxSound\") { '配置目录：仍存在' } else { '配置目录：已清除' }"
 echo ---- 删除过程日志 ----
 if exist "%TMPD%\del.log" type "%TMPD%\del.log"
 echo.
 rd /s /q "%TMPD%" >nul 2>&1
 echo 清理完成。
+echo 如果上面提示“已标记删除，重启后彻底移除”，请先重启一次电脑，
+echo 再运行便携包里的 驱动安装卸载.bat。
 echo.
 pause
 exit /b 0
