@@ -125,8 +125,8 @@ if ($dialog -ne $null) {
     # little inside the top-right corner.
     $r = New-Object FxReal+RECT
     [FxReal]::GetWindowRect($dialog, [ref]$r) | Out-Null
-    $x = $r.Right - 36
-    $y = $r.Top + 22
+    $x = $r.Right - 32
+    $y = $r.Top + 32
     Add-Line "dismissing message window by clicking X at $x,$y"
     [FxReal]::SetForegroundWindow($dialog) | Out-Null
     Start-Sleep -Milliseconds 400
