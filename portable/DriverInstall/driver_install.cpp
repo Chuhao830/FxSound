@@ -1,0 +1,243 @@
+// DriverInstall - installs / removes the FxSound virtual audio device (fxvad)
+// without the official FxSound application, so the portable package can work
+// on a clean Windows install after a single run of the .bat file.
+//
+//   DriverInstall.exe install <fxvad.inf> <hardware id>
+//   DriverInstall.exe remove  <hardware id>
+//   DriverInstall.exe status  <hardware id>
+//
+// "install" recreates what devcon does for a root enumerated device:
+// create the device node from the INF class, tag it with the hardware id that
+// the INF declares (Root\FXVAD) and hand it to the PnP installer so the driver
+// package and the kernel service get registered.
+
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <setupapi.h>
+#include <newdev.h>
+#include <cfgmgr32.h>
+#include <cstdio>
+#include <cstdarg>
+#include <string>
+#include <vector>
+
+#pragma comment(lib, "setupapi.lib")
+#pragma comment(lib, "newdev.lib")
+
+static void say(const wchar_t* fmt, ...)
+{
+    va_list args;
+    va_start(args, fmt);
+    vwprintf(fmt, args);
+    va_end(args);
+    wprintf(L"\n");
+    fflush(stdout);
+}
+
+static bool read_property(HDEVINFO set, SP_DEVINFO_DATA* did, DWORD prop, std::wstring& out)
+{
+    DWORD type = 0;
+    DWORD size = 0;
+    SetupDiGetDeviceRegistryPropertyW(set, did, prop, &type, NULL, 0, &size);
+    if (size == 0)
+    {
+        return false;
+    }
+
+    std::vector<wchar_t> buffer(size / sizeof(wchar_t) + 2, 0);
+    if (!SetupDiGetDeviceRegistryPropertyW(set, did, prop, &type, (PBYTE)buffer.data(), (DWORD)(buffer.size() * sizeof(wchar_t)), &size))
+    {
+        return false;
+    }
+
+    out.assign(buffer.data());
+    return true;
+}
+
+// Multi string helper: the property must end with two nulls.
+static bool write_hardware_ids(HDEVINFO set, SP_DEVINFO_DATA* did, const std::wstring& hwid)
+{
+    std::vector<wchar_t> ids(hwid.begin(), hwid.end());
+    ids.push_back(0);
+    ids.push_back(0);
+
+    return SetupDiSetDeviceRegistryPropertyW(set, did, SPDRP_HARDWAREID, (const BYTE*)ids.data(),
+        (DWORD)(ids.size() * sizeof(wchar_t))) != FALSE;
+}
+
+static int count_devices(const std::wstring& hwid, bool present_only)
+{
+    DWORD flags = DIGCF_ALLCLASSES | (present_only ? DIGCF_PRESENT : 0);
+    HDEVINFO set = SetupDiGetClassDevsW(NULL, NULL, NULL, flags);
+    if (set == INVALID_HANDLE_VALUE)
+    {
+        return -1;
+    }
+
+    int count = 0;
+    SP_DEVINFO_DATA did = { sizeof(SP_DEVINFO_DATA) };
+    for (DWORD i = 0; SetupDiEnumDeviceInfo(set, i, &did); ++i)
+    {
+        std::wstring ids;
+        if (read_property(set, &did, SPDRP_HARDWAREID, ids))
+        {
+            if (ids.find(hwid) != std::wstring::npos)
+            {
+                ++count;
+            }
+        }
+    }
+
+    SetupDiDestroyDeviceInfoList(set);
+    return count;
+}
+
+static int do_install(const std::wstring& inf, const std::wstring& hwid)
+{
+    GUID class_guid = { 0 };
+    wchar_t class_name[MAX_CLASS_NAME_LEN] = { 0 };
+    if (!SetupDiGetINFClassW(inf.c_str(), &class_guid, class_name, MAX_CLASS_NAME_LEN, NULL))
+    {
+        say(L"error: cannot read the INF class (%lu)", GetLastError());
+        return 3;
+    }
+
+    HDEVINFO set = SetupDiCreateDeviceInfoList(&class_guid, NULL);
+    if (set == INVALID_HANDLE_VALUE)
+    {
+        say(L"error: SetupDiCreateDeviceInfoList failed (%lu)", GetLastError());
+        return 3;
+    }
+
+    SP_DEVINFO_DATA did = { sizeof(SP_DEVINFO_DATA) };
+    bool created = SetupDiCreateDeviceInfoW(set, hwid.c_str(), &class_guid, NULL, NULL, DICD_GENERATE_ID, &did) != FALSE;
+    if (created)
+    {
+        if (!write_hardware_ids(set, &did, hwid))
+        {
+            say(L"error: cannot set the hardware id (%lu)", GetLastError());
+            SetupDiDestroyDeviceInfoList(set);
+            return 4;
+        }
+
+        if (!SetupDiCallClassInstaller(DIF_REGISTERDEVICE, set, &did))
+        {
+            say(L"error: DIF_REGISTERDEVICE failed (%lu)", GetLastError());
+            SetupDiDestroyDeviceInfoList(set);
+            return 5;
+        }
+
+        say(L"device node %s created", hwid.c_str());
+    }
+    else
+    {
+        say(L"device node %s already exists, refreshing its driver", hwid.c_str());
+    }
+
+    SetupDiDestroyDeviceInfoList(set);
+
+    BOOL reboot = FALSE;
+    if (!UpdateDriverForPlugAndPlayDevicesW(NULL, hwid.c_str(), inf.c_str(), INSTALLFLAG_FORCE, &reboot))
+    {
+        say(L"error: driver installation failed (%lu)", GetLastError());
+        return 6;
+    }
+
+    say(L"driver installed (reboot %s)", reboot ? L"required" : L"not required");
+
+    // Wait until the device is actually running so the caller can launch the
+    // application right away.
+    for (int i = 0; i < 40; ++i)
+    {
+        if (count_devices(hwid, true) > 0)
+        {
+            say(L"device %s is present", hwid.c_str());
+            return 0;
+        }
+        Sleep(500);
+    }
+
+    say(L"warning: the device did not show up within 20 seconds");
+    return 0;
+}
+
+static int do_remove(const std::wstring& hwid)
+{
+    HDEVINFO set = SetupDiGetClassDevsW(NULL, NULL, NULL, DIGCF_ALLCLASSES);
+    if (set == INVALID_HANDLE_VALUE)
+    {
+        say(L"error: SetupDiGetClassDevs failed (%lu)", GetLastError());
+        return 3;
+    }
+
+    int removed = 0;
+    SP_DEVINFO_DATA did = { sizeof(SP_DEVINFO_DATA) };
+    for (DWORD i = 0; SetupDiEnumDeviceInfo(set, i, &did); ++i)
+    {
+        std::wstring ids;
+        if (!read_property(set, &did, SPDRP_HARDWAREID, ids) || ids.find(hwid) == std::wstring::npos)
+        {
+            continue;
+        }
+
+        SP_REMOVEDEVICE_PARAMS params = { 0 };
+        params.ClassInstallHeader.cbSize = sizeof(SP_CLASSINSTALL_HEADER);
+        params.ClassInstallHeader.InstallFunction = DIF_REMOVE;
+        params.Scope = DI_REMOVEDEVICE_GLOBAL;
+
+        if (SetupDiSetClassInstallParamsW(set, &did, &params.ClassInstallHeader, sizeof(params)) &&
+            SetupDiCallClassInstaller(DIF_REMOVE, set, &did))
+        {
+            ++removed;
+            say(L"device %s removed", hwid.c_str());
+        }
+        else
+        {
+            say(L"error: removing the device failed (%lu)", GetLastError());
+        }
+    }
+
+    SetupDiDestroyDeviceInfoList(set);
+
+    if (removed == 0)
+    {
+        say(L"no device %s was present", hwid.c_str());
+    }
+
+    return 0;
+}
+
+int wmain(int argc, wchar_t** argv)
+{
+    if (argc < 3)
+    {
+        say(L"usage: DriverInstall.exe install <inf> <hwid> | remove <hwid> | status <hwid>");
+        return 2;
+    }
+
+    std::wstring action = argv[1];
+    if (action == L"install")
+    {
+        if (argc < 4)
+        {
+            say(L"usage: DriverInstall.exe install <inf> <hwid>");
+            return 2;
+        }
+        return do_install(argv[2], argv[3]);
+    }
+
+    if (action == L"remove")
+    {
+        return do_remove(argv[2]);
+    }
+
+    if (action == L"status")
+    {
+        const int present = count_devices(argv[2], true);
+        say(L"%s present devices: %d", argv[2], present);
+        return present > 0 ? 0 : 1;
+    }
+
+    say(L"unknown action: %s", argv[1]);
+    return 2;
+}

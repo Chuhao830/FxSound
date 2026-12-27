@@ -1,0 +1,133 @@
+name: portable
+
+on: workflow_dispatch
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download JUCE
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/juce-framework/JUCE.git C:\JUCE
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build x64 Release
+        shell: pwsh
+        run: |
+          msbuild fxsound\Project\FxSound.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:m /nodeReuse:false
+
+      - name: Build DriverInstall.exe
+        shell: pwsh
+        run: |
+          cl /nologo /EHsc /O2 /W3 portable\DriverInstall\driver_install.cpp /Fe:DriverInstall.exe /link /SUBSYSTEM:CONSOLE
+          if (-not (Test-Path DriverInstall.exe)) { throw "DriverInstall.exe was not produced" }
+          (Get-Item DriverInstall.exe).Length
+
+      - name: Assemble the Sound package
+        shell: pwsh
+        run: |
+          $sound = "out\Sound"
+          New-Item -ItemType Directory -Force $sound | Out-Null
+          Copy-Item bin\x64\FxSound.exe $sound\FxSound.exe
+          Copy-Item -Recurse bin\x64\Factsoft $sound\Factsoft
+          Copy-Item -Recurse fxsound\Fonts $sound\Fonts
+          Copy-Item -Recurse portable\Driver $sound\Driver
+          Copy-Item DriverInstall.exe $sound\DriverInstall.exe
+          Copy-Item portable\FxSound-驱动安装与卸载.bat $sound\
+          Copy-Item portable\README.txt $sound\
+          Get-ChildItem $sound | Format-Table Name, Length
+          "total MB: " + [math]::Round(((Get-ChildItem $sound -Recurse | Measure-Object Length -Sum).Sum / 1MB), 1)
+
+      - name: Baseline - the runner must not have the device yet
+        shell: pwsh
+        run: |
+          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'Root\\FXVAD' -or $_.FriendlyName -match 'FxSound Audio Enhancer' }
+          "before install: $($dev.Count) device(s)"
+          if ($dev.Count -ne 0) { throw "the runner is not clean" }
+
+      - name: Install the driver with the single .bat (clean system, one run)
+        shell: pwsh
+        run: |
+          $bat = "$PWD\out\Sound\FxSound-驱动安装与卸载.bat"
+          $p = Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","install" -Wait -PassThru -NoNewWindow
+          "bat exit code: $($p.ExitCode)"
+          Start-Sleep -Seconds 5
+          # the bat starts the app by itself, close it so the test below gets a clean start
+          taskkill /f /im FxSound.exe 2>$null | Out-Null
+          Start-Sleep -Seconds 2
+          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'Root\\FXVAD' }
+          $dev | Format-Table FriendlyName, Status, Class, InstanceId -AutoSize
+          if (-not $dev) { throw "the device was not created by the bat" }
+          if ($dev.Status -ne 'OK') { throw "the device is not OK: $($dev.Status)" }
+          $ep = Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' }
+          $ep | Format-Table FriendlyName, Status -AutoSize
+          if (-not $ep) { throw "no FxSound audio endpoint" }
+          "driver package:"
+          pnputil /enum-drivers | Select-String -Pattern 'fxvad' -Context 3,6
+
+      - name: Real launch with the driver in place
+        shell: pwsh
+        run: |
+          ./tools/ci/test-with-driver.ps1 -Exe "$PWD\out\Sound\FxSound.exe" -OutDir "$PWD\out\shots"
+
+      - name: Close to tray with the driver in place
+        shell: pwsh
+        run: |
+          taskkill /f /im FxSound.exe 2>$null | Out-Null
+          Start-Sleep -Seconds 2
+          ./tools/ci/test-close.ps1 -Exe "$PWD\out\Sound\FxSound.exe" -OutDir "$PWD\out\shots" -Tag with-driver
+
+      - name: Uninstall with the same .bat
+        shell: pwsh
+        run: |
+          $bat = "$PWD\out\Sound\FxSound-驱动安装与卸载.bat"
+          taskkill /f /im FxSound.exe 2>$null | Out-Null
+          Start-Sleep -Seconds 2
+          $p = Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","uninstall" -Wait -PassThru -NoNewWindow
+          "bat exit code: $($p.ExitCode)"
+          Start-Sleep -Seconds 3
+          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'Root\\FXVAD' }
+          "after uninstall devices: $($dev.Count)"
+          if ($dev) { throw "the device survived the uninstall" }
+          $pkg = pnputil /enum-drivers | Select-String -Pattern 'fxvad'
+          "driver package lines left: $($pkg.Count)"
+
+      - name: Reinstall to prove it is repeatable
+        shell: pwsh
+        run: |
+          $bat = "$PWD\out\Sound\FxSound-驱动安装与卸载.bat"
+          $p = Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","install" -Wait -PassThru -NoNewWindow
+          "bat exit code: $($p.ExitCode)"
+          Start-Sleep -Seconds 5
+          taskkill /f /im FxSound.exe 2>$null | Out-Null
+          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'Root\\FXVAD' }
+          $dev | Format-Table FriendlyName, Status -AutoSize
+          if (-not $dev) { throw "the device could not be created the second time" }
+
+      - name: Zip the Sound package
+        shell: pwsh
+        run: |
+          Compress-Archive -Path out\Sound -DestinationPath FxSound-portable-Sound.zip -Force
+          Get-ChildItem FxSound-portable-Sound.zip | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxsound-sound
+          path: FxSound-portable-Sound.zip
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable-shots
+          path: out/shots
