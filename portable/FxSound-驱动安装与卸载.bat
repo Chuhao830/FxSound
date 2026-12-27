@@ -73,9 +73,7 @@ taskkill /f /im FxSound.exe >nul 2>&1
 echo [2/4] 移除音频设备...
 "%TOOL%" remove "%HWID%"
 echo [3/4] 删除驱动包...
-for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "Get-WindowsDriver -Online -All ^| Where-Object { $_.OriginalFileName -like '*fxvad.inf' } ^| Select-Object -ExpandProperty Driver"`) do (
-    pnputil /delete-driver "%%i" /uninstall /force
-)
+"%TOOL%" removedriver fxvad.inf
 echo [4/4] 清除开机启动项...
 reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v FxSound /f >nul 2>&1
 echo.
