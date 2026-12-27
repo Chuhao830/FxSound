@@ -81,6 +81,11 @@ public:
 	void hideMainWindow();
 	void showMainWindow();
     bool isMainWindowVisible();
+
+    // Built-in preset names are stored in English in the .fac files (they double as file
+    // names). This returns the name to show for the current UI language and falls back to
+    // the original name for user presets and for non-Chinese languages.
+    String translatePresetName(const String& preset_name);
 	void setMenuClicked(bool clicked);
 	FxWindow* getMainWindow();
 	Point<int> getSystemTrayWindowPosition(int width, int height);

@@ -247,7 +247,12 @@ void FxSystemTrayView::showContextMenu()
     for (auto i = 0; i < count; i++)
     {
         auto preset = FxModel::getModel().getPreset(i);
-        PopupMenu::Item menu_item(preset.modified ? preset.name + L" *" : preset.name);
+        auto display_name = FxController::getInstance().translatePresetName(preset.name);
+        if (preset.modified)
+        {
+            display_name += L" *";
+        }
+        PopupMenu::Item menu_item(display_name);
         menu_item.setID(id);
         if (id - PRESET_MENU_ID_START == FxModel::getModel().getSelectedPreset())
         {

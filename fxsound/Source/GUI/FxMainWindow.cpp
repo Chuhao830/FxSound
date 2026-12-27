@@ -535,7 +535,7 @@ void FxMainWindow::showMenu()
 	}
 	if (model.isPresetModified() && user_preset)
 	{
-		overwrite_menu_name = overwrite_menu_name + L" - " + preset.name;
+		overwrite_menu_name = overwrite_menu_name + L" - " + FxController::getInstance().translatePresetName(preset.name);
 	}
 
 	auto power_state = model.getPowerState();

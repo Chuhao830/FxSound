@@ -183,7 +183,11 @@ void FxView::modelChanged(FxModel::Event model_event)
 				preset_type = preset.type;
 			}
 
-			auto name = preset.modified ? preset.name + L" *" : preset.name;
+			auto name = FxController::getInstance().translatePresetName(preset.name);
+			if (preset.modified)
+			{
+				name += L" *";
+			}
 			preset_list_.addItem(name, i+1);
 		}
 

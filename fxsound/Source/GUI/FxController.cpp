@@ -1043,6 +1043,31 @@ void FxController::showMainWindow()
 	}
 }
 
+String FxController::translatePresetName(const String& preset_name)
+{
+	// Display-only translation: .fac names stay English so files, exports and the English UI
+	// keep working, and user presets pass through untouched.
+	if (!language_.startsWithIgnoreCase("zh"))
+	{
+		return preset_name;
+	}
+
+	if (preset_name == "General")               return String::fromUTF8("\xe9\x80\x9a\xe7\x94\xa8");
+	if (preset_name == "Music")                 return String::fromUTF8("\xe9\x9f\xb3\xe4\xb9\x90");
+	if (preset_name == "Voice")                 return String::fromUTF8("\xe4\xba\xba\xe5\xa3\xb0");
+	if (preset_name == "Volume Boost")          return String::fromUTF8("\xe9\x9f\xb3\xe9\x87\x8f\xe6\x8f\x90\xe5\x8d\x87");
+	if (preset_name == "Gaming")                return String::fromUTF8("\xe6\xb8\xb8\xe6\x88\x8f");
+	if (preset_name == "Classic Processing")    return String::fromUTF8("\xe7\xbb\x8f\xe5\x85\xb8\xe5\xa4\x84\xe7\x90\x86");
+	if (preset_name == "Light Processing")      return String::fromUTF8("\xe8\xbd\xbb\xe5\xba\xa6\xe5\xa4\x84\xe7\x90\x86");
+	if (preset_name == "Bass Boost")            return String::fromUTF8("\xe4\xbd\x8e\xe9\x9f\xb3\xe5\xa2\x9e\xe5\xbc\xba");
+	if (preset_name == "Streaming Video")       return String::fromUTF8("\xe6\xb5\x81\xe5\xaa\x92\xe4\xbd\x93\xe8\xa7\x86\xe9\xa2\x91");
+	if (preset_name == "Movies")                return String::fromUTF8("\xe7\x94\xb5\xe5\xbd\xb1");
+	if (preset_name == "TV")                    return String::fromUTF8("\xe7\x94\xb5\xe8\xa7\x86");
+	if (preset_name == "Transcription")         return String::fromUTF8("\xe8\xaf\xad\xe9\x9f\xb3\xe8\xbd\xac\xe5\x86\x99");
+
+	return preset_name;
+}
+
 bool FxController::isMainWindowVisible()
 {
 	if (main_window_ != nullptr)
@@ -1179,7 +1204,7 @@ bool FxController::setPreset(int selected_index, bool notify)
 
 	if (notify && FxModel::getModel().getPowerState())
 	{
-		model.pushMessage(TRANS("Preset: ") + model.getPreset(selected_index).name);
+		model.pushMessage(TRANS("Preset: ") + translatePresetName(model.getPreset(selected_index).name));
 	}
 
 	return true;
@@ -1210,7 +1235,7 @@ void FxController::setOutput(const String output_device_id, bool notify)
 
 						if (FxModel::getModel().getPowerState())
 						{
-							message += "\n" + TRANS("Preset: ") + device_config.preset;
+							message += "\n" + TRANS("Preset: ") + translatePresetName(device_config.preset);
 						}
 					}
 				}
@@ -1305,7 +1330,7 @@ void FxController::savePreset(const String& preset_name)
 		deleteAutoSavedPreset(preset.name);
 		model.setPresetModified(preset_index, false);
 
-		model.pushMessage(FormatString(TRANS(L"Changes to preset %s are saved."), preset.name));
+		model.pushMessage(FormatString(TRANS(L"Changes to preset %s are saved."), translatePresetName(preset.name)));
 	}
 	else
 	{
@@ -1318,7 +1343,7 @@ void FxController::savePreset(const String& preset_name)
 
 		setPreset(preset_name);
 
-		model.pushMessage(FormatString(TRANS("New preset %s is saved."), preset_name));
+		model.pushMessage(FormatString(TRANS("New preset %s is saved."), translatePresetName(preset_name)));
 
 		if (model.getUserPresetCount() == FxController::getInstance().getMaxUserPresets())
 		{
@@ -1397,7 +1422,7 @@ void FxController::deletePreset()
 			setPreset(0);
 		}
 
-		FxModel::getModel().pushMessage(FormatString(TRANS("Preset %s is deleted."), preset.name));
+		FxModel::getModel().pushMessage(FormatString(TRANS("Preset %s is deleted."), translatePresetName(preset.name)));
 	}
 }
 

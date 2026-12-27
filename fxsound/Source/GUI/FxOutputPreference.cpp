@@ -162,7 +162,7 @@ void FxOutputDeviceRow::update(int index, bool is_row_selected, const DeviceConf
     {
         auto& model = FxModel::getModel();
         for (auto i = 0; i < model.getPresetCount(); i++)
-            preset_list_.addItem(FxModel::getModel().getPreset(i).name, i + 1);
+            preset_list_.addItem(FxController::getInstance().translatePresetName(FxModel::getModel().getPreset(i).name), i + 1);
     }
 
     int selected_id = 0;
