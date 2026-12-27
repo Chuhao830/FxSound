@@ -85,7 +85,7 @@ namespace FxTitleBarIcon
 		path.lineTo(x2, y2);
 	}
 
-	inline Path createGlyphPath(Glyph glyph, Rectangle<float> area)
+	inline Path createGlyphPath(Glyph glyph, juce::Rectangle<float> area)
 	{
 		// Every glyph is authored inside a 28 x 28 grid and then scaled into the
 		// target rectangle, so all of them keep the same optical size.
@@ -149,13 +149,13 @@ namespace FxTitleBarIcon
 		return path;
 	}
 
-	inline Rectangle<float> glyphArea(Rectangle<float> button_area)
+	inline juce::Rectangle<float> glyphArea(juce::Rectangle<float> button_area)
 	{
 		return button_area.reduced(juce::jmax(0.0f, (button_area.getWidth() - 18.0f) * 0.5f),
 			juce::jmax(0.0f, (button_area.getHeight() - 18.0f) * 0.5f));
 	}
 
-	inline void paintGlyph(Graphics& g, Rectangle<float> area, Glyph glyph, Colour colour, float stroke_width)
+	inline void paintGlyph(Graphics& g, juce::Rectangle<float> area, Glyph glyph, Colour colour, float stroke_width)
 	{
 		g.setColour(colour);
 		g.strokePath(createGlyphPath(glyph, area),
@@ -166,7 +166,7 @@ namespace FxTitleBarIcon
 		Draws one title bar button: square hover / pressed background plus the
 		glyph on top. Active state tints the glyph with the accent colour.
 	*/
-	inline void paintTitleBarButton(Graphics& g, Rectangle<float> bounds, Glyph glyph,
+	inline void paintTitleBarButton(Graphics& g, juce::Rectangle<float> bounds, Glyph glyph,
 		bool active, bool is_over, bool is_down, bool is_close_button, bool is_enabled)
 	{
 		const auto colors = Colors::forCurrentTheme();

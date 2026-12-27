@@ -49,9 +49,9 @@ jobs:
         run: |
           $exe = "$PWD\out\FxSound.exe"
           $dir = "$PWD\out\shots"
-          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-dark-square   -Corner square  -Theme dark
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-dark-square   -Corner square  -Theme dark -Hover
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-dark-rounded  -Corner rounded -Theme dark
-          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-light-square  -Corner square  -Theme light
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-light-square  -Corner square  -Theme light -Hover
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-light-rounded -Corner rounded -Theme light
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix settings-zh-dark-square   -Corner square  -Theme dark  -Lang zh-CN -Pane general -Settings
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix settings-zh-dark-rounded  -Corner rounded -Theme dark  -Lang zh-CN -Pane general -Settings

@@ -7,7 +7,8 @@ param(
     [string]$Lang = "",
     [string]$Pane = "",
     [switch]$Settings,
-    [switch]$Presets
+    [switch]$Presets,
+    [switch]$Hover
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -30,6 +31,7 @@ public class FxWin {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr hWnd, StringBuilder s, int max);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 
@@ -103,6 +105,27 @@ foreach ($hwnd in $windows) {
     $bitmap.Dispose()
     Write-Host "saved $file (PrintWindow=$ok)"
     $index++
+
+    if ($Hover) {
+        # Hover states: park the real cursor on the power button and on the close
+        # button so JUCE repaints its over state, then capture again.
+        foreach ($spot in @(@('power', $rect.Right - 176), @('close', $rect.Right - 30))) {
+            [FxWin]::SetCursorPos($spot[1], $rect.Top + 33) | Out-Null
+            Start-Sleep -Milliseconds 700
+            $hoverBitmap = New-Object System.Drawing.Bitmap $w, $h
+            $hoverGraphics = [System.Drawing.Graphics]::FromImage($hoverBitmap)
+            $hoverHdc = $hoverGraphics.GetHdc()
+            [FxWin]::PrintWindow($hwnd, $hoverHdc, 2) | Out-Null
+            $hoverGraphics.ReleaseHdc($hoverHdc)
+            $hoverGraphics.Dispose()
+            $hoverFile = Join-Path $OutDir ("{0}-{1}-hover-{2}-{3}x{4}.png" -f $Prefix, $index, $spot[0], $w, $h)
+            $hoverBitmap.Save($hoverFile, [System.Drawing.Imaging.ImageFormat]::Png)
+            $hoverBitmap.Dispose()
+            Write-Host "saved hover state $hoverFile"
+        }
+
+        [FxWin]::SetCursorPos(0, 0) | Out-Null
+    }
 }
 
 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
