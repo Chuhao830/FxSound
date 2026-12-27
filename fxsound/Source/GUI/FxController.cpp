@@ -783,11 +783,18 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 
 		if (audio_passthru_->init() != 0)
 		{
+			// No audio stack (driver missing, device busy): still open the app, report it, and
+			// keep the process and the tray icon alive instead of quitting on the message.
+			logMessage("Audio passthru init failed: opening the UI without audio\n");
+
+			initPresets();
+			showView();
+
 			String message(TRANS("Error in system audio configuration. Unable to run FxSound"));
 			AlertWindow::showMessageBoxAsync(AlertWindow::AlertIconType::WarningIcon, JUCEApplication::getInstance()->getApplicationName(), message, TRANS("OK"), nullptr,
 				ModalCallbackFunction::create([] (int)
 				{
-					JUCEApplication::getInstance()->systemRequestedQuit();
+					FxController::getInstance().showMainWindow();
 				}));
 
 			return;
@@ -825,7 +832,9 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 			auto* error_message = new FxDeviceErrorMessage();
 			error_message->enterModalState(true, ModalCallbackFunction::create([](int)
 			{
-				FxController::getInstance().hideMainWindow();
+				// Show the UI afterwards: the app must open and stay open even while the
+				// device is missing, so the user can look at the settings and the tray.
+				FxController::getInstance().showMainWindow();
 			}), true);
 			return;
 		}
@@ -1683,11 +1692,17 @@ void FxController::initOutputs(std::vector<SoundDevice>& sound_devices)
 				}
 			}
 		}
-		else if (sound_device.deviceFriendlyName.find(L"FxSound Audio Enhancer") != std::wstring::npos)
+		else if (String(sound_device.deviceFriendlyName).containsIgnoreCase("fxsound"))
 		{
+			// Match the virtual device loosely: the exact friendly name differs between driver
+			// builds and localized Windows ("FxSound Audio Enhancer", "FxSound 音频增强器"...).
 			dfx_enabled_ = true;
+			fxsound_device_name_ = String(sound_device.deviceFriendlyName);
 		}
 	}
+
+	logMessage("Playback devices: " + String((int)sound_devices.size()) + ", DFX device: " +
+		(dfx_enabled_ ? fxsound_device_name_ : String("not found")) + "\n");
 
 	sortByDeviceConfigPriority(active_output_devices_);
 

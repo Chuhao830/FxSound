@@ -88,6 +88,7 @@ public:
     String translatePresetName(const String& preset_name);
 
     bool device_problem_reported_ = false;
+    String fxsound_device_name_;
 	void setMenuClicked(bool clicked);
 	FxWindow* getMainWindow();
 	Point<int> getSystemTrayWindowPosition(int width, int height);

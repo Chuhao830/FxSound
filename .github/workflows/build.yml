@@ -60,6 +60,11 @@ jobs:
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix presets-zh-light-square -Corner square -Theme light -Lang zh-CN -Presets
           Get-ChildItem $dir | Format-Table Name,Length
 
+      - name: Real launch test (no driver)
+        shell: pwsh
+        run: |
+          ./tools/ci/test-real-path.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\shots" -Tag no-driver
+
       - name: Close behavior test
         shell: pwsh
         run: |
