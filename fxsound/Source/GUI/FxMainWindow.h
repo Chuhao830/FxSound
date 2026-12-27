@@ -47,6 +47,8 @@ public:
     void setIcon(bool power, bool processing);
     void enablePowerButton(bool enable);
 
+    void showSettings();
+
     bool keyPressed(const KeyPress& key) override;
     void visibilityChanged() override;
 
@@ -54,7 +56,6 @@ private:
     static constexpr int BUTTON_WIDTH = 24;
 
     void showMenu();
-    void showSettings();
     void buttonClicked(Button* button) override;
     void mouseEnter(const MouseEvent&) override;
     void modelChanged(FxModel::Event model_event) override;

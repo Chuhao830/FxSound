@@ -100,7 +100,7 @@ void FxBalanceSlider::paint(Graphics& g)
 	{
 		Colour colour = Colour(FXCOLOR(SliderHighlight)).withAlpha(0.1f);
 		g.setFillType(colour);
-		g.fillRoundedRectangle(juce::Rectangle<float>(x, y, width, height).expanded(FxTheme::SLIDER_THUMB_RADIUS / 2, FxTheme::SLIDER_THUMB_RADIUS / 2), height + FxTheme::SLIDER_THUMB_RADIUS, FxTheme::cornerRadius((height + FxTheme::SLIDER_THUMB_RADIUS) / 2.0f));
+		g.fillRoundedRectangle(juce::Rectangle<float>(x, y, width, height).expanded(FxTheme::SLIDER_THUMB_RADIUS / 2, FxTheme::SLIDER_THUMB_RADIUS / 2), FxTheme::cornerRadius((height + FxTheme::SLIDER_THUMB_RADIUS) / 2.0f));
 	}
 }
 

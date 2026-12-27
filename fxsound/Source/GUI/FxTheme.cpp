@@ -276,7 +276,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		{
 			Colour fill_colour = Colour(FXCOLOR(SliderHighlight)).withAlpha(0.1f);
 			g.setFillType(fill_colour);
-			g.fillRoundedRectangle(juce::Rectangle<int>(x, y, width, height).expanded(SLIDER_THUMB_RADIUS/2, SLIDER_THUMB_RADIUS/2).toFloat(), static_cast<float>(height + SLIDER_THUMB_RADIUS), cornerRadius(static_cast<float>(height + SLIDER_THUMB_RADIUS) / 2.0f));
+			g.fillRoundedRectangle(juce::Rectangle<int>(x, y, width, height).expanded(SLIDER_THUMB_RADIUS/2, SLIDER_THUMB_RADIUS/2).toFloat(), cornerRadius(static_cast<float>(height + SLIDER_THUMB_RADIUS) / 2.0f));
 		}
 	}
 	else
