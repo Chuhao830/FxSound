@@ -1692,7 +1692,7 @@ void FxController::initOutputs(std::vector<SoundDevice>& sound_devices)
 				}
 			}
 		}
-		else if (String(sound_device.deviceFriendlyName).containsIgnoreCase("fxsound"))
+		else if (String(sound_device.deviceFriendlyName.c_str()).containsIgnoreCase("fxsound"))
 		{
 			// Match the virtual device loosely: the exact friendly name differs between driver
 			// builds and localized Windows ("FxSound Audio Enhancer", "FxSound 音频增强器"...).
