@@ -170,21 +170,13 @@ void FxWindow::resized()
 	}
 }
 
-void FxWindow::CloseButton::paintButton(Graphics& g, bool, bool)
+void FxWindow::CloseButton::paintButton(Graphics& g, bool is_over, bool is_down)
 {
 	auto& theme = dynamic_cast<LookAndFeel_V4&>(getLookAndFeel());
 	g.fillAll(theme.getCurrentColourScheme().getUIColour(LookAndFeel_V4::ColourScheme::windowBackground));
 
-	auto rect = Justification(Justification::centred)
-		.appliedToRectangle(juce::Rectangle<int>(getHeight(), getHeight()), getLocalBounds())
-		.toFloat();
-
-	Path shape;
-	shape.addLineSegment({ 0.0f, 0.0f, 1.0f, 1.0f }, 0.08f);
-	shape.addLineSegment({ 1.0f, 0.0f, 0.0f, 1.0f }, 0.08f);
-
-	g.setColour(Colour(FXCOLOR(ImageButton)).withAlpha(1.0f));
-	g.fillPath(shape, shape.getTransformToScaleToFit(rect, true));
+	FxTitleBarIcon::paintTitleBarButton(g, getLocalBounds().toFloat(), FxTitleBarIcon::Glyph::Close,
+		false, is_over, is_down, true, isEnabled());
 }
 
 FxWindow::TitleBar::TitleBar(String name)
@@ -281,7 +273,8 @@ void FxWindow::TitleBar::paint(Graphics& g)
 void FxWindow::TitleBar::resized()
 {
 	RectanglePlacement right_placement = { RectanglePlacement::xRight | RectanglePlacement::yMid | RectanglePlacement::doNotResize };
-	close_button_.setBounds(right_placement.appliedTo(close_button_.getLocalBounds(), getLocalBounds()));
+	auto close_area = getLocalBounds().reduced(ICON_RIGHT_INSET, 0);
+	close_button_.setBounds(right_placement.appliedTo(close_button_.getLocalBounds(), close_area));
 	RectanglePlacement left_placement = { RectanglePlacement::xLeft | RectanglePlacement::yMid | RectanglePlacement::doNotResize };
 	
 	if (!title_.isVisible())
@@ -303,9 +296,11 @@ void FxWindow::TitleBar::resized()
 		title_.setBounds(left_placement.appliedTo(title_.getLocalBounds(), getLocalBounds()).withX(width + 2));
 	}
 
+	// Top-right cluster: one 28 px button grid, a uniform 16 px gap between
+	// buttons and a 16 px inset from the window edge, like ordinary desktop apps.
 	if (!toolbar_buttons_.empty())
 	{
-		int x_right = close_button_.getWidth() + 20;
+		int x_right = ICON_RIGHT_INSET + close_button_.getWidth() + ICON_GAP;
 		int x_left = icon_->getWidth() + 15;
 
 		for (auto& item : toolbar_buttons_)
@@ -317,7 +312,7 @@ void FxWindow::TitleBar::resized()
 			{
 				auto destBounds = getLocalBounds().reduced(x_right, 0);
 				button->setBounds(right_placement.appliedTo(button->getLocalBounds(), destBounds));
-				x_right += button->getWidth() + 20;
+				x_right += button->getWidth() + ICON_GAP;
 			}
 			else
 			{

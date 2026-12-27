@@ -174,7 +174,7 @@ private:
 };
 
 //==============================================================================
-FxMainWindow::FxMainWindow() : power_button_(L"powerButton"), menu_button_(L"menuButton", DrawableButton::ButtonStyle::ImageFitted), resize_button_(L"resizeButton", DrawableButton::ButtonStyle::ImageFitted), donate_button_(L"donateButton", DrawableButton::ButtonStyle::ImageFitted), minimize_button_(L"minimizeButton", DrawableButton::ButtonStyle::ImageFitted)
+FxMainWindow::FxMainWindow() : power_button_(L"powerButton"), menu_button_(L"menuButton", DrawableButton::ButtonStyle::ImageFitted), resize_button_("resizeButton"), donate_button_("donateButton"), minimize_button_("minimizeButton")
 {
 	setName("FxSound");
 	setOpaque(false);
@@ -187,8 +187,8 @@ FxMainWindow::FxMainWindow() : power_button_(L"powerButton"), menu_button_(L"men
 	power_button_.setPowerState(FxModel::getModel().getPowerState());
 
 	power_button_.setMouseCursor(MouseCursor::PointingHandCursor);
-	power_button_.setSize(BUTTON_WIDTH, BUTTON_WIDTH);
-	power_button_.setImageWidth(BUTTON_WIDTH);
+	power_button_.setSize(TITLE_BAR_BUTTON_SIZE, TITLE_BAR_BUTTON_SIZE);
+	power_button_.setImageWidth(TITLE_BAR_BUTTON_SIZE);
 	power_button_.setHelpText(TRANS("Power Button"));
 	power_button_.setWantsKeyboardFocus(true);
 	power_button_.addListener(this);
@@ -199,13 +199,13 @@ FxMainWindow::FxMainWindow() : power_button_(L"powerButton"), menu_button_(L"men
 	menu_button_.setWantsKeyboardFocus(true);
 	menu_button_.addListener(this);
 
-	resize_button_.setMouseCursor(MouseCursor::PointingHandCursor);	
+	resize_button_.setSize(TITLE_BAR_BUTTON_SIZE, TITLE_BAR_BUTTON_SIZE);
 	resize_button_.setHelpText(TRANS("Resize Button"));
 	resize_button_.setWantsKeyboardFocus(true);
 	resize_button_.addListener(this);	
 
-	donate_button_.setMouseCursor(MouseCursor::PointingHandCursor);
-	donate_button_.setSize(BUTTON_WIDTH + 2, BUTTON_WIDTH + 6);
+	donate_button_.setSize(TITLE_BAR_BUTTON_SIZE, TITLE_BAR_BUTTON_SIZE);
+	donate_button_.setGlyph(FxTitleBarIcon::Glyph::Heart);
 	donate_button_.setHelpText(TRANS("Donate"));
 	donate_button_.setTooltip(TRANS("Donate"));
 	donate_button_.setWantsKeyboardFocus(true);
@@ -214,8 +214,8 @@ FxMainWindow::FxMainWindow() : power_button_(L"powerButton"), menu_button_(L"men
 		url.launchInDefaultBrowser();
 	};
 
-	minimize_button_.setMouseCursor(MouseCursor::PointingHandCursor);
-	minimize_button_.setSize(BUTTON_WIDTH + 2, BUTTON_WIDTH + 6);
+	minimize_button_.setSize(TITLE_BAR_BUTTON_SIZE, TITLE_BAR_BUTTON_SIZE);
+	minimize_button_.setGlyph(FxTitleBarIcon::Glyph::Minimize);
 	minimize_button_.setHelpText(TRANS("Minimize Button"));
 	minimize_button_.setWantsKeyboardFocus(true);
 	minimize_button_.addListener(this);
@@ -329,14 +329,6 @@ void FxMainWindow::setLookAndFeel()
 	menu_hover_image_ = Drawable::createFromImageData(FXIMAGE(MenuButtonHover), FXIMAGESIZE(MenuButtonHover));
 	menu_button_.setImages(menu_image_.get(), menu_hover_image_.get());
 
-	donate_image_ = Drawable::createFromImageData(FXIMAGE(DonateButton), FXIMAGESIZE(DonateButton));
-	donate_hover_image_ = Drawable::createFromImageData(FXIMAGE(DonateButtonHover), FXIMAGESIZE(DonateButtonHover));
-	donate_button_.setImages(donate_image_.get(), donate_hover_image_.get());
-
-	minimize_image_ = Drawable::createFromImageData(FXIMAGE(MinimizeWindowButton), FXIMAGESIZE(MinimizeWindowButton));
-	minimize_hover_image_ = Drawable::createFromImageData(FXIMAGE(MinimizeWindowButtonHover), FXIMAGESIZE(MinimizeWindowButtonHover));
-	minimize_button_.setImages(minimize_image_.get(), minimize_hover_image_.get());
-
 	help_bubble_.setColour(BubbleComponent::ColourIds::backgroundColourId, Colour(FXCOLOR(DefaultFill)).withAlpha(1.0f));
 	help_bubble_.setColour(BubbleComponent::ColourIds::outlineColourId, theme.findColour(TextEditor::textColourId));
 
@@ -347,20 +339,13 @@ void FxMainWindow::setLookAndFeel()
 
 void FxMainWindow::setResizeImage()
 {
-	if (FxController::getInstance().getCurrentView() == ViewType::Pro)
-	{
-		resize_image_ = Drawable::createFromImageData(FXIMAGE(MinimizeButton), FXIMAGESIZE(MinimizeButton));
-		resize_hover_image_ = Drawable::createFromImageData(FXIMAGE(MinimizeButtonHover), FXIMAGESIZE(MinimizeButtonHover));
-		resize_button_.setSize(BUTTON_WIDTH+2, BUTTON_WIDTH+2);
-	}
-	else
-	{
-		resize_image_ = Drawable::createFromImageData(FXIMAGE(MaximizeButton), FXIMAGESIZE(MaximizeButton));
-		resize_hover_image_ = Drawable::createFromImageData(FXIMAGE(MaximizeButtonHover), FXIMAGESIZE(MaximizeButtonHover));
-		resize_button_.setSize(BUTTON_WIDTH, BUTTON_WIDTH); 	
-	}
+	const auto is_pro = FxController::getInstance().getCurrentView() == ViewType::Pro;
 
-	resize_button_.setImages(resize_image_.get(), resize_hover_image_.get());
+	// The pro view shows the "open up" arrows, the lite view the "tuck back" ones
+	// and stays tinted while the compact window is active.
+	resize_button_.setGlyph(is_pro ? FxTitleBarIcon::Glyph::Expand : FxTitleBarIcon::Glyph::Shrink);
+	resize_button_.setActiveState(!is_pro);
+	resize_button_.setSize(TITLE_BAR_BUTTON_SIZE, TITLE_BAR_BUTTON_SIZE);
 }
 
 void FxMainWindow::setIcon(bool power, bool processing)

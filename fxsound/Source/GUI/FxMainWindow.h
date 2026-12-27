@@ -54,6 +54,7 @@ public:
 
 private:
     static constexpr int BUTTON_WIDTH = 24;
+    static constexpr int TITLE_BAR_BUTTON_SIZE = FxTitleBarIcon::BUTTON_SIZE;
 
     void showMenu();
     void buttonClicked(Button* button) override;
@@ -68,19 +69,13 @@ private:
 	FxProView  pro_view_;
     FxPowerButton power_button_;
     DrawableButton menu_button_;
-    DrawableButton resize_button_;
-    DrawableButton minimize_button_;
-    DrawableButton donate_button_;
+    FxTitleBarButton resize_button_;
+    FxTitleBarButton minimize_button_;
+    FxTitleBarButton donate_button_;
     BubbleMessageComponent help_bubble_;
 
     std::unique_ptr<Drawable> menu_image_;
     std::unique_ptr<Drawable> menu_hover_image_;
-    std::unique_ptr<Drawable> resize_image_;
-    std::unique_ptr<Drawable> resize_hover_image_;
-    std::unique_ptr<Drawable> minimize_image_;
-    std::unique_ptr<Drawable> minimize_hover_image_;
-	std::unique_ptr<Drawable> donate_image_;
-	std::unique_ptr<Drawable> donate_hover_image_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FxMainWindow)
 };

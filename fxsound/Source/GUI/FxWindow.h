@@ -21,6 +21,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <JuceHeader.h>
 #include "FxTheme.h"
 #include "FxDrawable.h"
+#include "FxTitleBarIcon.h"
 
 //==============================================================================
 // JUCE version compatibility.
@@ -55,7 +56,7 @@ public:
 
 protected:
     static constexpr int SHADOW_WIDTH = 5;
-	static constexpr int CLOSE_BUTTON_WIDTH = 15;
+	static constexpr int CLOSE_BUTTON_WIDTH = FxTitleBarIcon::BUTTON_SIZE;
 
 	void paint(Graphics&) override;
 	void resized() override;
@@ -87,6 +88,10 @@ protected:
 	private:
 		static constexpr int ICON_WIDTH = 106;
 		static constexpr int ICON_HEIGHT = 15;
+
+		// Uniform grid for the top-right icon cluster.
+		static constexpr int ICON_GAP = 16;
+		static constexpr int ICON_RIGHT_INSET = 16;
 
 		void paint(Graphics& g) override;
 		void resized() override;

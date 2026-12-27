@@ -19,11 +19,12 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #pragma once
 
 #include <JuceHeader.h>
+#include "FxTitleBarIcon.h"
 
 //==============================================================================
 /*
 */
-class FxPowerButton : public DrawableButton
+class FxPowerButton : public Button
 {
 public:
 	FxPowerButton(const String &button_name);
@@ -36,12 +37,8 @@ public:
 	void setImageWidth(int image_width);
 
 private:
-	void paint(Graphics& g) override;
+	void paintButton(Graphics& g, bool is_over, bool is_down) override;
 	bool keyPressed(const KeyPress& key) override;
-	void lookAndFeelChanged() override;
-
-	std::unique_ptr<Drawable> power_on_image_;
-	std::unique_ptr<Drawable> power_off_image_;
 
 	bool power_state_;
 	int image_width_;

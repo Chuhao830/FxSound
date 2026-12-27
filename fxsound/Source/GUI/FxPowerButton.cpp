@@ -19,33 +19,17 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "FxPowerButton.h"
 #include "FxTheme.h"
 
-FxPowerButton::FxPowerButton(const String &button_name) : DrawableButton(button_name, DrawableButton::ButtonStyle::ImageFitted)
+FxPowerButton::FxPowerButton(const String &button_name) : Button(button_name)
 {
 	power_state_ = false;
-
-	power_on_image_ = Drawable::createFromImageData(FXIMAGE(PowerOnButton), FXIMAGESIZE(PowerOnButton));
-	power_off_image_ = Drawable::createFromImageData(FXIMAGE(PowerOffButton), FXIMAGESIZE(PowerOffButton));
+	image_width_ = FxTitleBarIcon::BUTTON_SIZE;
 }
 
-void FxPowerButton::paint(Graphics& g)
+void FxPowerButton::paintButton(Graphics& g, bool is_over, bool is_down)
 {
-	Rectangle<int> image_area(0, 0, image_width_, image_width_);
-	auto bounds = getLocalBounds();
-	RectanglePlacement placement(RectanglePlacement::xMid
-		| RectanglePlacement::yMid
-		| RectanglePlacement::doNotResize);
-
-	if (power_state_)
-	{
-		power_on_image_->drawWithin(g, placement.appliedTo(image_area, bounds).toFloat(),
-			RectanglePlacement(RectanglePlacement::Flags::stretchToFit | RectanglePlacement::Flags::centred), isEnabled() ? 1.0f : 0.5f
-		);
-	}
-	else
-	{
-		power_off_image_->drawWithin(g, placement.appliedTo(image_area, bounds).toFloat(),
-			RectanglePlacement(RectanglePlacement::Flags::stretchToFit | RectanglePlacement::Flags::centred), isEnabled() ? 1.0f : 0.5f);
-	}
+	// Same grid, weight and states as every other title bar icon.
+	FxTitleBarIcon::paintTitleBarButton(g, getLocalBounds().toFloat(), FxTitleBarIcon::Glyph::Power,
+		power_state_, is_over, is_down, false, isEnabled());
 }
 
 bool FxPowerButton::keyPressed(const KeyPress& key)
@@ -57,13 +41,6 @@ bool FxPowerButton::keyPressed(const KeyPress& key)
 	}
 
 	return false;
-}
-
-void FxPowerButton::lookAndFeelChanged()
-{
-	power_on_image_ = Drawable::createFromImageData(FXIMAGE(PowerOnButton), FXIMAGESIZE(PowerOnButton));
-	power_off_image_ = Drawable::createFromImageData(FXIMAGE(PowerOffButton), FXIMAGESIZE(PowerOffButton));
-	repaint();
 }
 
 bool FxPowerButton::getPowerState()
