@@ -110,7 +110,9 @@ static int do_install(const std::wstring& inf, const std::wstring& hwid)
     }
 
     SP_DEVINFO_DATA did = { sizeof(SP_DEVINFO_DATA) };
-    bool created = SetupDiCreateDeviceInfoW(set, hwid.c_str(), &class_guid, NULL, NULL, DICD_GENERATE_ID, &did) != FALSE;
+    // devcon passes the class name here, not the hardware id: the instance id
+    // becomes ROOT\<class>\NNNN and the hardware id is set as a property below.
+    bool created = SetupDiCreateDeviceInfoW(set, class_name, &class_guid, NULL, NULL, DICD_GENERATE_ID, &did) != FALSE;
     const DWORD create_error = GetLastError();
     say(L"create device node %s: %s (%lu)", hwid.c_str(), created ? L"ok" : L"failed", create_error);
     if (created)
