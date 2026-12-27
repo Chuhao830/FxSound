@@ -43,10 +43,21 @@ jobs:
           Copy-Item -Recurse fxsound\Fonts $sound\Fonts
           Copy-Item -Recurse portable\Driver $sound\Driver
           Copy-Item DriverInstall.exe $sound\DriverInstall.exe
-          Copy-Item portable\FxSound-驱动安装与卸载.bat $sound\
+          Copy-Item portable\驱动安装卸载.bat $sound\
           Copy-Item portable\README.txt $sound\
           Get-ChildItem $sound | Format-Table Name, Length
           "total MB: " + [math]::Round(((Get-ChildItem $sound -Recurse | Measure-Object Length -Sum).Sum / 1MB), 1)
+
+      - name: The menu renders without parse errors
+        shell: pwsh
+        run: |
+          $bat = "$PWD\out\Sound\驱动安装卸载.bat"
+          New-Item -ItemType Directory -Force out\shots | Out-Null
+          $out = ("4" | cmd /c "`"$bat`"" 2>&1 | Out-String)
+          $out | Set-Content "$PWD\out\shots\bat-menu.txt" -Encoding utf8
+          $out
+          if ($out -match 'not recognized') { throw "the menu line was parsed as a command" }
+          if ($out -notmatch 'FxSound') { throw "the menu did not print" }
 
       - name: Baseline - the runner must not have the device yet
         shell: pwsh
@@ -58,7 +69,7 @@ jobs:
       - name: Install the driver with the single .bat (clean system, one run)
         shell: pwsh
         run: |
-          $bat = "$PWD\out\Sound\FxSound-驱动安装与卸载.bat"
+          $bat = "$PWD\out\Sound\驱动安装卸载.bat"
           # The bat ends by starting FxSound.exe, so -Wait would block until the app closes.
           Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","install" -NoNewWindow | Out-Null
           $deadline = (Get-Date).AddSeconds(120)
@@ -97,7 +108,7 @@ jobs:
       - name: Uninstall with the same .bat
         shell: pwsh
         run: |
-          $bat = "$PWD\out\Sound\FxSound-驱动安装与卸载.bat"
+          $bat = "$PWD\out\Sound\驱动安装卸载.bat"
           taskkill /f /im FxSound.exe 2>$null | Out-Null
           Start-Sleep -Seconds 2
           $p = Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","uninstall" -Wait -PassThru -NoNewWindow
@@ -112,7 +123,7 @@ jobs:
       - name: Reinstall to prove it is repeatable
         shell: pwsh
         run: |
-          $bat = "$PWD\out\Sound\FxSound-驱动安装与卸载.bat"
+          $bat = "$PWD\out\Sound\驱动安装卸载.bat"
           Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","install" -NoNewWindow | Out-Null
           $deadline = (Get-Date).AddSeconds(120)
           do {
