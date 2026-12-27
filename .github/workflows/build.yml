@@ -62,7 +62,8 @@ jobs:
       - name: Close behavior test
         shell: pwsh
         run: |
-          ./tools/ci/test-close.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\shots"
+          ./tools/ci/test-close.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\shots" -Tag plain
+          ./tools/ci/test-close.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\shots" -Tag with-settings -WithSettings
 
       - name: Zip portable
         shell: pwsh

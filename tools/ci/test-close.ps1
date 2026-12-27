@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$Exe,
-    [Parameter(Mandatory=$true)][string]$OutDir
+    [Parameter(Mandatory=$true)][string]$OutDir,
+    [string]$Tag = "plain",
+    [switch]$WithSettings
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -38,19 +40,20 @@ public class FxClose {
 
 [FxClose]::SetProcessDPIAware() | Out-Null
 New-Item -ItemType Directory -Force $OutDir | Out-Null
-$log = Join-Path $OutDir "close-behavior.txt"
+$log = Join-Path $OutDir ("close-behavior-" + $Tag + ".txt")
 
 function Write-Log($text) {
     Write-Host $text
     Add-Content -Path $log -Value $text
 }
 
-Set-Content -Path $log -Value "=== close behavior test ==="
+Set-Content -Path $log -Value ("=== close behavior test: " + $Tag + " ===")
 
 $env:FXSOUND_UI_PREVIEW = "1"
 $env:FXSOUND_UI_PREVIEW_CORNER = "rounded"
 $env:FXSOUND_UI_PREVIEW_THEME = "light"
 $env:FXSOUND_UI_PREVIEW_LANG = "zh-CN"
+if ($WithSettings) { $env:FXSOUND_UI_PREVIEW_SETTINGS = "1" } else { $env:FXSOUND_UI_PREVIEW_SETTINGS = "0" }
 
 $proc = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path -Parent $Exe) -PassThru
 Start-Sleep -Seconds 12
@@ -101,7 +104,7 @@ $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
 $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
 $graphics.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bitmap.Size)
-$bitmap.Save((Join-Path $OutDir "after-close-screen.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+$bitmap.Save((Join-Path $OutDir ("after-close-screen-" + $Tag + ".png")), [System.Drawing.Imaging.ImageFormat]::Png)
 $graphics.Dispose()
 $bitmap.Dispose()
 
