@@ -1,0 +1,103 @@
+name: repro-official-leftover
+
+on: workflow_dispatch
+
+jobs:
+  repro:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download JUCE
+        shell: pwsh
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git C:\JUCE
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build x64 Release
+        shell: pwsh
+        run: msbuild fxsound\Project\FxSound.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:m /nodeReuse:false
+
+      - name: Build DriverInstall.exe
+        shell: pwsh
+        run: |
+          cl /nologo /EHsc /O2 /W3 portable\DriverInstall\driver_install.cpp /Fe:DriverInstall.exe /link /SUBSYSTEM:CONSOLE
+          if (-not (Test-Path DriverInstall.exe)) { throw "DriverInstall.exe was not produced" }
+
+      - name: Assemble the Sound package
+        shell: pwsh
+        run: |
+          $sound = "out\Sound"
+          New-Item -ItemType Directory -Force $sound | Out-Null
+          Copy-Item bin\x64\FxSound.exe $sound\FxSound.exe
+          Copy-Item -Recurse bin\x64\Factsoft $sound\Factsoft
+          Copy-Item -Recurse fxsound\Fonts $sound\Fonts
+          Copy-Item -Recurse portable\Driver $sound\Driver
+          Copy-Item DriverInstall.exe $sound\DriverInstall.exe
+          Copy-Item portable\驱动安装卸载.bat $sound\
+
+      - name: Install the official app and leave it there
+        shell: pwsh
+        run: |
+          curl.exe -L --retry 3 -o official-setup.exe https://github.com/fxsound2/fxsound-app/releases/download/latest/fxsound_setup.exe
+          $p = Start-Process -FilePath .\official-setup.exe -ArgumentList @('/quiet','/norestart') -Wait -PassThru -Verb RunAs
+          "official install exit: $($p.ExitCode)"
+          Start-Sleep -Seconds 8
+          taskkill /f /im FxSound.exe 2>$null | Out-Null
+          Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' } | Format-Table FriendlyName, InstanceId, Status
+          "official settings: $(Test-Path "$env:APPDATA\FxSound")"
+          Get-ChildItem "$env:APPDATA\FxSound" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 20 FullName
+
+      - name: Install our driver through the bat, then launch the portable app
+        shell: pwsh
+        run: |
+          $bat = "$PWD\out\Sound\驱动安装卸载.bat"
+          $out = ("1" | cmd /c "`"$bat`"" 2>&1 | Out-String)
+          $out | Set-Content "$PWD\out\app-install.txt" -Encoding utf8
+          $out
+          Start-Sleep -Seconds 12
+
+          $procs = Get-Process FxSound -ErrorAction SilentlyContinue
+          "FxSound processes after launch: $($procs.Count)"
+          if ($procs) { $procs | Select-Object Id, StartTime, MainWindowTitle | Format-Table -AutoSize }
+
+          New-Item -ItemType Directory -Force out\logs | Out-Null
+          if (Test-Path "$env:APPDATA\FxSound") {
+            Get-ChildItem "$env:APPDATA\FxSound" -Recurse -Include *.log, *.dmp -ErrorAction SilentlyContinue | ForEach-Object {
+              "--- $($_.FullName) ---"
+              Copy-Item $_.FullName "out\logs\" -Force
+            }
+            Get-ChildItem "$env:APPDATA\FxSound" -Recurse -Include *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Tail 120 }
+          } else {
+            "no settings folder"
+          }
+
+      - name: Screenshot the desktop
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          New-Item -ItemType Directory -Force out\shots | Out-Null
+          $bmp.Save("$PWD\out\shots\desktop.png")
+
+      - name: Show the logs
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path "out\logs") { Get-ChildItem out\logs | Format-Table Name, Length }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repro
+          path: out
