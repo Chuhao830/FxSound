@@ -735,6 +735,7 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 			}
 
 			showView();
+			main_window_->show();
 
 			if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_SETTINGS", "0") == "1")
 			{

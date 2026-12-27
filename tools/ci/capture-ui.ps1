@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Exe,
-    [Parameter(Mandatory=$true)][string]$OutFile,
+    [Parameter(Mandatory=$true)][string]$OutDir,
+    [Parameter(Mandatory=$true)][string]$Prefix,
     [string]$Corner = "square",
     [switch]$Settings
 )
@@ -9,35 +10,85 @@ Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type @"
 using System;
+using System.Text;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
-public class FxWin32 {
+
+public class FxWin {
+    public delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr lParam);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
+    [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
+    [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr hWnd, uint cmd);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr hWnd, StringBuilder s, int max);
+
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+
+    public static List<IntPtr> TopLevelWindows(uint pid) {
+        var list = new List<IntPtr>();
+        EnumWindows(delegate(IntPtr h, IntPtr l) {
+            uint p; GetWindowThreadProcessId(h, out p);
+            if (p == pid && GetWindow(h, 4 /*GW_OWNER*/) == IntPtr.Zero && IsWindowVisible(h)) list.Add(h);
+            return true;
+        }, IntPtr.Zero);
+        return list;
+    }
+
+    public static string Title(IntPtr h) {
+        var sb = new StringBuilder(512);
+        GetWindowTextW(h, sb, sb.Capacity);
+        return sb.ToString();
+    }
 }
 "@
 
-[FxWin32]::SetProcessDPIAware() | Out-Null
+[FxWin]::SetProcessDPIAware() | Out-Null
 
 $env:FXSOUND_UI_PREVIEW = "1"
 $env:FXSOUND_UI_PREVIEW_CORNER = $Corner
 if ($Settings) { $env:FXSOUND_UI_PREVIEW_SETTINGS = "1" } else { $env:FXSOUND_UI_PREVIEW_SETTINGS = "0" }
 
+New-Item -ItemType Directory -Force $OutDir | Out-Null
+
 $proc = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path -Parent $Exe) -PassThru
-Start-Sleep -Seconds 10
+Start-Sleep -Seconds 12
 
 $proc.Refresh()
 if ($proc.HasExited) { throw "FxSound exited before the UI could be captured (exit code $($proc.ExitCode))" }
-if ($proc.MainWindowHandle -ne [IntPtr]::Zero) { [FxWin32]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null }
-Start-Sleep -Seconds 2
 
-$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-$graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-$graphics.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bitmap.Size)
-$bitmap.Save($OutFile, [System.Drawing.Imaging.ImageFormat]::Png)
-$graphics.Dispose()
-$bitmap.Dispose()
+$windows = [FxWin]::TopLevelWindows([uint32]$proc.Id)
+Write-Host "top level windows: $($windows.Count)"
+
+$index = 0
+foreach ($hwnd in $windows) {
+    $rect = New-Object FxWin+RECT
+    if (-not [FxWin]::GetWindowRect($hwnd, [ref]$rect)) { continue }
+    $w = $rect.Right - $rect.Left
+    $h = $rect.Bottom - $rect.Top
+    if ($w -lt 50 -or $h -lt 50) { continue }
+
+    [FxWin]::SetForegroundWindow($hwnd) | Out-Null
+    Start-Sleep -Milliseconds 600
+
+    $bitmap = New-Object System.Drawing.Bitmap $w, $h
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    $hdc = $graphics.GetHdc()
+    $ok = [FxWin]::PrintWindow($hwnd, $hdc, 2)
+    $graphics.ReleaseHdc($hdc)
+    $graphics.Dispose()
+
+    $title = [FxWin]::Title($hwnd) -replace '[^A-Za-z0-9]+', '_'
+    $file = Join-Path $OutDir ("{0}-{1}-{2}x{3}-{4}.png" -f $Prefix, $index, $w, $h, $title)
+    $bitmap.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
+    $bitmap.Dispose()
+    Write-Host "saved $file (PrintWindow=$ok)"
+    $index++
+}
 
 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 2
-Write-Host "saved $OutFile"
+Start-Sleep -Seconds 3

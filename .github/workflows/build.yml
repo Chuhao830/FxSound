@@ -47,10 +47,12 @@ jobs:
       - name: Capture UI
         shell: pwsh
         run: |
-          ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutFile "$PWD\out\shots\main-square.png" -Corner square
-          ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutFile "$PWD\out\shots\main-rounded.png" -Corner rounded
-          ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutFile "$PWD\out\shots\settings-square.png" -Corner square -Settings
-          ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutFile "$PWD\out\shots\settings-rounded.png" -Corner rounded -Settings
+          $exe = "$PWD\out\FxSound.exe"
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir "$PWD\out\shots" -Prefix main-square -Corner square
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir "$PWD\out\shots" -Prefix main-rounded -Corner rounded
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir "$PWD\out\shots" -Prefix settings-square -Corner square -Settings
+          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir "$PWD\out\shots" -Prefix settings-rounded -Corner rounded -Settings
+          Get-ChildItem out\shots | Format-Table Name,Length
 
       - name: Zip portable
         shell: pwsh
