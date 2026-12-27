@@ -6,7 +6,8 @@ param(
     [string]$Theme = "dark",
     [string]$Lang = "",
     [string]$Pane = "",
-    [switch]$Settings
+    [switch]$Settings,
+    [switch]$Presets
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -58,6 +59,14 @@ $env:FXSOUND_UI_PREVIEW_THEME = $Theme
 $env:FXSOUND_UI_PREVIEW_LANG = $Lang
 $env:FXSOUND_UI_PREVIEW_PANE = $Pane
 if ($Settings) { $env:FXSOUND_UI_PREVIEW_SETTINGS = "1" } else { $env:FXSOUND_UI_PREVIEW_SETTINGS = "0" }
+if ($Presets) {
+    $env:FXSOUND_UI_PREVIEW_PRESETS = "1"
+    New-Item -ItemType Directory -Force $OutDir | Out-Null
+    $env:FXSOUND_UI_PREVIEW_DUMP_PRESETS = Join-Path $OutDir "preset-names.txt"
+} else {
+    $env:FXSOUND_UI_PREVIEW_PRESETS = "0"
+    $env:FXSOUND_UI_PREVIEW_DUMP_PRESETS = ""
+}
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 

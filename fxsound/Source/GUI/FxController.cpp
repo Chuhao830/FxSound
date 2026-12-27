@@ -750,6 +750,26 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 				setLanguage(preview_language);
 			}
 
+			// Loads the preset list (names only, no audio) so the UI preview can show the
+			// localized preset names, and optionally dumps them for the build log.
+			if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_PRESETS", "0") == "1")
+			{
+				initPresets();
+
+				auto dump_path = SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_DUMP_PRESETS", "");
+				if (dump_path.isNotEmpty())
+				{
+					StringArray lines;
+					auto& model = FxModel::getModel();
+					for (int i = 0; i < model.getPresetCount(); i++)
+					{
+						auto name = model.getPreset(i).name;
+						lines.add(name + " -> " + translatePresetName(name));
+					}
+					File(dump_path).replaceWithText(lines.joinIntoString("\n"));
+				}
+			}
+
 			showView();
 			main_window_->show();
 
