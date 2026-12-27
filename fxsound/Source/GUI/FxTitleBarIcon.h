@@ -69,8 +69,8 @@ namespace FxTitleBarIcon
 			else
 			{
 				colors.glyph = Colour(0xff4a4f55);
-				colors.hover_background = Colour(0xffedf0f2);
-				colors.pressed_background = Colour(0xffe3e7ea);
+				colors.hover_background = Colour(0xffe2e7ea);
+				colors.pressed_background = Colour(0xffd5dbdf);
 				colors.active = Colour(0xff23b6eb);
 				colors.close_hover_background = Colour(0xffe81123);
 				colors.close_hover_glyph = Colours::white;
@@ -106,11 +106,11 @@ namespace FxTitleBarIcon
 
 		case Glyph::Power:
 			// Open ring with a short stem, the usual power symbol.
-			path.addCentredArc(9.0f, 10.1f, 5.0f, 5.0f, 0.0f,
-				-MathConstants<float>::pi * 0.225f,
-				MathConstants<float>::pi * 1.225f,
+			path.addCentredArc(9.0f, 10.2f, 5.0f, 5.0f, 0.0f,
+				MathConstants<float>::pi * 0.25f,
+				MathConstants<float>::pi * 1.75f,
 				true);
-			addLine(path, 9.0f, 1.9f, 9.0f, 8.0f);
+			addLine(path, 9.0f, 2.0f, 9.0f, 8.0f);
 			break;
 
 		case Glyph::Expand:

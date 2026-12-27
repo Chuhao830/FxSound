@@ -112,7 +112,7 @@ foreach ($hwnd in $windows) {
         $rightEdge = [int]$rect.Right
         $topEdge = [int]$rect.Top
         $hoverY = $topEdge + 33
-        $powerX = $rightEdge - 176
+        $powerX = $rightEdge - 132
         $closeX = $rightEdge - 30
 
         foreach ($name in @('power', 'close')) {
