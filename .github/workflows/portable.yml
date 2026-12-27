@@ -44,7 +44,6 @@ jobs:
           Copy-Item -Recurse portable\Driver $sound\Driver
           Copy-Item DriverInstall.exe $sound\DriverInstall.exe
           Copy-Item portable\驱动安装卸载.bat $sound\
-          Copy-Item portable\清理原版残留.bat $sound\
           Copy-Item portable\README.txt $sound\
           Get-ChildItem $sound | Format-Table Name, Length
           "total MB: " + [math]::Round(((Get-ChildItem $sound -Recurse | Measure-Object Length -Sum).Sum / 1MB), 1)
@@ -73,7 +72,12 @@ jobs:
           if (-not $dev) { throw "the official install did not create the device" }
           "program files exists: $(Test-Path 'C:\Program Files\FxSound')"
 
-          $bat = "$PWD\out\Sound\清理原版残留.bat"
+          # the cleanup script is a standalone deliverable: it is NOT part of the
+          # package and must work with nothing else in its folder
+          New-Item -ItemType Directory -Force "$PWD\out\cleanup" | Out-Null
+          Copy-Item tools\cleanup\清理原版残留.bat "$PWD\out\cleanup\"
+          Get-ChildItem "$PWD\out\cleanup" | Format-Table Name, Length
+          $bat = "$PWD\out\cleanup\清理原版残留.bat"
           $out = ("Y`r`n" | cmd /c "`"$bat`"" 2>&1 | Out-String)
           $out | Set-Content "$PWD\out\shots\cleanup.txt" -Encoding utf8
           $out
