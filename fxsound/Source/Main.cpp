@@ -24,6 +24,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "GUI/FxMainWindow.h"
 #include "AudioPassthru.h"
 #include <dbghelp.h>
+#include "Utils/Settings/Settings.h"
 
 #pragma comment(lib, "dbghelp.lib")
 
@@ -157,7 +158,7 @@ private:
     {
         auto& controller = FxController::getInstance();
      
-        auto logPath = File::getSpecialLocation(File::userApplicationDataDirectory).getChildFile("FxSound");
+        auto logPath = FxSound::getDataDirectory();
         if (!logPath.exists()) {
             logPath.createDirectory();
         }

@@ -632,7 +632,7 @@ void FxController::applyConfig(const String& commandline)
 
 File FxController::getStatusFile()
 {
-	return File::getSpecialLocation(File::userApplicationDataDirectory).getChildFile("FxSound").getChildFile("status.json");
+	return FxSound::getDataDirectory().getChildFile("status.json");
 }
 
 void FxController::printStatus()
@@ -865,7 +865,7 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 
 		audio_passthru_->registerCallback(this);
 
-		auto path = File(File::addTrailingSeparator(File::getSpecialLocation(File::SpecialLocationType::userApplicationDataDirectory).getFullPathName()) + L"FxSound\\Presets");
+		auto path = FxSound::getDataDirectory().getChildFile("Presets");
 		if (!path.exists())
 		{
 			path.createDirectory();
@@ -930,8 +930,8 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 
 String FxController::getAutoSavePath() const
 {
-	auto data_dir = File::addTrailingSeparator(File::getSpecialLocation(File::SpecialLocationType::userApplicationDataDirectory).getFullPathName());
-	return data_dir + L"FxSound\\AutoSave";
+	auto data_dir = File::addTrailingSeparator(FxSound::getDataDirectory().getFullPathName());
+	return data_dir + L"AutoSave";
 }
 
 String FxController::getAutoSavePresetPath(const String& preset_name) const
@@ -981,8 +981,8 @@ void FxController::initPresets()
 		}
 	}
 
-	auto data_dir = File::addTrailingSeparator(File::getSpecialLocation(File::SpecialLocationType::userApplicationDataDirectory).getFullPathName());
-	FileSearchPath user_preset_search_path(data_dir + L"FxSound\\Presets");
+	auto data_dir = File::addTrailingSeparator(FxSound::getDataDirectory().getFullPathName());
+	FileSearchPath user_preset_search_path(data_dir + L"Presets");
 	auto user_preset_paths = user_preset_search_path.findChildFiles(File::findFiles, false, "*.fac");
 	for (auto path : user_preset_paths)
 	{
@@ -1398,7 +1398,7 @@ void FxController::savePreset(const String& preset_name)
 
 	if (preset_name.isEmpty())
 	{
-		auto path = File::addTrailingSeparator(File::getSpecialLocation(File::SpecialLocationType::userApplicationDataDirectory).getFullPathName()) + L"FxSound\\Presets";
+		auto path = File::addTrailingSeparator(FxSound::getDataDirectory().getFullPathName()) + L"Presets";
 		dfx_dsp_.savePreset(preset.name.toWideCharPointer(), path.toWideCharPointer());
 
 		deleteAutoSavedPreset(preset.name);
@@ -1408,7 +1408,7 @@ void FxController::savePreset(const String& preset_name)
 	}
 	else
 	{
-		auto path = File::addTrailingSeparator(File::getSpecialLocation(File::SpecialLocationType::userApplicationDataDirectory).getFullPathName()) + L"FxSound\\Presets";
+		auto path = File::addTrailingSeparator(FxSound::getDataDirectory().getFullPathName()) + L"Presets";
 		dfx_dsp_.savePreset(preset_name.toWideCharPointer(), path.toWideCharPointer());
 
 		deleteAutoSavedPreset(preset.name);
@@ -1439,7 +1439,7 @@ void FxController::renamePreset(const String& new_name)
 	if (preset.name == new_name) return;
 	if (preset.type == FxModel::PresetType::UserPreset)
 	{
-		auto path = File::addTrailingSeparator(File::getSpecialLocation(File::SpecialLocationType::userApplicationDataDirectory).getFullPathName()) + L"FxSound\\Presets";
+		auto path = File::addTrailingSeparator(FxSound::getDataDirectory().getFullPathName()) + L"Presets";
 		dfx_dsp_.savePreset(new_name.toWideCharPointer(), path.toWideCharPointer());
 
 		wchar_t old_path[MAX_PATH] = {};
@@ -1633,7 +1633,7 @@ void FxController::exportPresets(const Array< FxModel::Preset>& presets, std::fu
 
 bool FxController::importPresets(const Array<File>& preset_files, StringArray& imported_presets, StringArray& skipped_presets)
 {
-	auto path_name = File::addTrailingSeparator(File::getSpecialLocation(File::SpecialLocationType::userApplicationDataDirectory).getFullPathName()) + L"FxSound\\Presets";
+	auto path_name = File::addTrailingSeparator(FxSound::getDataDirectory().getFullPathName()) + L"Presets";
 	File path(path_name);
 	if (!path.exists())
 	{
