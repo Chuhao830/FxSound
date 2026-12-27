@@ -154,7 +154,18 @@ FxController::FxController() : message_window_(L"FxSoundHotkeys", (WNDPROC)event
 	main_window_ = nullptr;
 	audio_passthru_ = nullptr;
 
-	file_logger_.reset(FileLogger::createDefaultAppLogger(L"FxSound", L"fxsound.log", L"FxSound logs"));
+	// The log lives in the same portable "Data" folder as the settings.
+	{
+		auto log_file = FxSound::getDataDirectory().getChildFile("fxsound.log");
+
+		if (log_file.getSize() > 2 * 1024 * 1024)
+		{
+			log_file.deleteFile();
+		}
+
+		file_logger_.reset(new FileLogger(log_file, "FxSound logs", 4 * 1024 * 1024));
+	}
+
 	logMessage("v" + JUCEApplication::getInstance()->getApplicationVersion());
 	logMessage(SystemStats::getOperatingSystemName());
 

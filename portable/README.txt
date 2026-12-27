@@ -22,16 +22,24 @@ FxSound 便携版（直角界面）使用说明
   - 默认直角风格；设置 → 常规 → 「直角风格界面」取消勾选即可回到官方原版圆角
   - 预设名称已按官方 .fac 文件名清单翻译成中文
 
-四、卸载
-  双击「驱动安装卸载.bat」，选 2（卸载驱动）。
-  配置文件在 %APPDATA%\FxSound，需要彻底清理时手动删除该文件夹。
+四、设置与日志放在哪里
+  全部放在包内 Data 文件夹里（第一次启动时自动创建）：
+    Data\FxSound.settings  界面设置（主题、直角/圆角、语言、预设、随系统启动等）
+    Data\fxsound.log       运行日志
+  不写系统盘、不写 %APPDATA%，整个 Sound 文件夹拷到别的电脑或 U 盘，设置跟着走。
+  只有在程序目录不可写（例如放进 Program Files）时，才会退回用用户目录。
 
-五、包内文件
+五、卸载
+  双击「驱动安装卸载.bat」，选 2（卸载驱动）。
+  设置和日志都随 Sound 文件夹一起，直接删文件夹即可，系统盘不留残留。
+
+六、包内文件
   FxSound.exe                     主程序（便携，免安装）
   Driver\fxvad.inf / fxvad.sys    FxSound 官方虚拟声卡驱动（微软 WHQL 签名）
   Driver\fxvadNTAMD64.cat         驱动签名目录
   DriverInstall.exe               创建设备节点的小工具（等价于 devcon install）
   Factsoft\                       12 个官方预设 .fac
+  Data\                           首次启动自动创建：设置文件 + 日志
   Fonts\                          界面字体
   驱动安装卸载.bat       驱动安装 / 卸载
 

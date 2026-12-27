@@ -37,11 +37,11 @@ whoami /groups | findstr /i "Administrators S-1-16-12288 S-1-16-8192" >> "%OUT%"
 >> "%OUT%" echo [7] 正在运行的 FxSound 进程
 >> "%OUT%" tasklist /fi "imagename eq FxSound.exe"
 >> "%OUT%" echo.
->> "%OUT%" echo [8] 应用日志目录
->> "%OUT%" dir /b "%APPDATA%\FxSound" 2>nul
+>> "%OUT%" echo [8] 便携数据目录 Data（设置与日志都放在这里）
+>> "%OUT%" dir /b "%~dp0Data" 2>nul
 >> "%OUT%" echo.
 >> "%OUT%" echo [9] 应用日志 fxsound.log（末尾 200 行）
->> "%OUT%" powershell -NoProfile -Command "if (Test-Path ($env:APPDATA + '\FxSound\logs\fxsound.log')) { Get-Content ($env:APPDATA + '\FxSound\logs\fxsound.log') -Tail 200 } else { '没有找到 fxsound.log' }"
+>> "%OUT%" powershell -NoProfile -Command "$p1 = Join-Path '%~dp0Data' 'fxsound.log'; $p2 = Join-Path $env:APPDATA 'FxSound\fxsound.log'; if (Test-Path $p1) { Get-Content $p1 -Tail 200 } elseif (Test-Path $p2) { Get-Content $p2 -Tail 200 } else { '没有找到 fxsound.log' }"
 >> "%OUT%" echo.
 >> "%OUT%" echo [10] 最近的崩溃与错误事件
 >> "%OUT%" powershell -NoProfile -Command "Get-WinEvent -LogName Application -MaxEvents 60 -ErrorAction SilentlyContinue | Where-Object { $_.LevelDisplayName -match '错误|Error' } | Select-Object -First 15 TimeCreated, ProviderName, Message | Format-List"
@@ -62,7 +62,7 @@ powershell -NoProfile -Command "Start-Sleep -Seconds 10"
 >> "%OUT%" tasklist /fi "imagename eq FxSound.exe"
 :skipapp
 >> "%OUT%" echo [12] 启动后应用日志（末尾 200 行）
->> "%OUT%" powershell -NoProfile -Command "if (Test-Path ($env:APPDATA + '\FxSound\logs\fxsound.log')) { Get-Content ($env:APPDATA + '\FxSound\logs\fxsound.log') -Tail 200 } else { '没有找到 fxsound.log' }"
+>> "%OUT%" powershell -NoProfile -Command "$p1 = Join-Path '%~dp0Data' 'fxsound.log'; $p2 = Join-Path $env:APPDATA 'FxSound\fxsound.log'; if (Test-Path $p1) { Get-Content $p1 -Tail 200 } elseif (Test-Path $p2) { Get-Content $p2 -Tail 200 } else { '没有找到 fxsound.log' }"
 
 echo.
 echo 收集完成，已经写入：%OUT%

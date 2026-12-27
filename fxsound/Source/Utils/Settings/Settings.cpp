@@ -23,6 +23,36 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <Windows.h>
 #include <wincrypt.h>
 
+juce::File FxSound::getDataDirectory()
+{
+	// Portable first: keep everything beside the exe.
+	auto exe_directory = File::getSpecialLocation(File::currentExecutableFile).getParentDirectory();
+	auto data_directory = exe_directory.getChildFile("Data");
+
+	if (!data_directory.isDirectory())
+	{
+		data_directory.createDirectory();
+	}
+
+	auto probe = data_directory.getChildFile("write_test.tmp");
+	if (data_directory.isDirectory() && probe.replaceWithText("ok"))
+	{
+		probe.deleteFile();
+		return data_directory;
+	}
+
+	// Read-only location (for example a Program Files install): use the user profile.
+	auto user_directory = File::getSpecialLocation(File::userApplicationDataDirectory)
+		.getChildFile(String(FxSound::APPLICATION_NAME));
+
+	if (!user_directory.isDirectory())
+	{
+		user_directory.createDirectory();
+	}
+
+	return user_directory;
+}
+
 FxSound::Settings::Settings()
 {
 	PropertiesFile::Options options;
@@ -41,13 +71,14 @@ FxSound::Settings::Settings()
 
 	options.applicationName = FxSound::APPLICATION_NAME;
 	options.folderName = FxSound::SETTINGS_FOLDER;
-	options.filenameSuffix = FxSound::SECURE_EXTN;
-	options.doNotSave = false;
-	app_secure_properties_.setStorageParameters(options);
-
 	options.filenameSuffix = FxSound::SETTINGS_EXTN;
-	app_user_properties_.setStorageParameters(options);
-	user_settings_ = app_user_properties_.getUserSettings();
+	options.doNotSave = false;
+
+	// User settings are written next to the exe instead of the system drive.
+	user_properties_.reset(new PropertiesFile(
+		getDataDirectory().getChildFile(String(FxSound::APPLICATION_NAME) + "." + FxSound::SETTINGS_EXTN),
+		options));
+	user_settings_ = user_properties_.get();
 
 	options.doNotSave = true;	
 	app_default_properties_.setStorageParameters(options);

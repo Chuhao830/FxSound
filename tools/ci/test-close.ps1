@@ -108,7 +108,8 @@ $bitmap.Save((Join-Path $OutDir ("after-close-screen-" + $Tag + ".png")), [Syste
 $graphics.Dispose()
 $bitmap.Dispose()
 
-$appDir = Join-Path $env:APPDATA "FxSound"
+# Settings and logs live beside the exe (portable behaviour).
+$appDir = Join-Path (Split-Path -Parent $Exe) "Data"
 if (Test-Path $appDir) {
     Get-ChildItem $appDir | ForEach-Object { Write-Log ("appdata: " + $_.Name + " " + $_.Length) }
     Get-ChildItem $appDir -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object {

@@ -158,6 +158,8 @@ jobs:
       - name: Zip the Sound package
         shell: pwsh
         run: |
+          # The test runs above create the portable Data folder; keep it out of the release.
+          Remove-Item "out\Sound\Data" -Recurse -Force -ErrorAction SilentlyContinue
           Compress-Archive -Path out\Sound -DestinationPath FxSound-portable-Sound.zip -Force
           Get-ChildItem FxSound-portable-Sound.zip | Format-Table Name, Length
 
@@ -219,4 +221,6 @@ jobs:
           "program files exists after cleanup: $(Test-Path 'C:\Program Files\FxSound')"
           "service FXVAD: $((Get-Service FXVAD -ErrorAction SilentlyContinue).Status)"
           "run key: $(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name FxSound -ErrorAction SilentlyContinue)"
-          "settings folder: $(Test-Path "$env:APPDATA\FxSound")"
+          "settings folder: $(Test-Path "out\Sound\Data")"
+          Get-ChildItem "out\Sound\Data" -ErrorAction SilentlyContinue | Select-Object Name, Length | Format-Table | Out-String
+          "profile settings untouched: $(Test-Path "$env:APPDATA\FxSound")"

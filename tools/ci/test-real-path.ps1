@@ -167,7 +167,8 @@ if ($main.Count -eq 0) {
     throw "main window missing after dismiss"
 }
 
-$appdata = Join-Path $env:APPDATA "FxSound"
+# Settings and logs live beside the exe (portable behaviour).
+$appdata = Join-Path (Split-Path -Parent $Exe) "Data"
 if (Test-Path (Join-Path $appdata "fxsound.log")) {
     Add-Line "--- fxsound.log (tail) ---"
     Get-Content (Join-Path $appdata "fxsound.log") -Tail 40 | ForEach-Object { Add-Line $_ }

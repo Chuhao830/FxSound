@@ -60,7 +60,8 @@ $failures = New-Object System.Collections.Generic.List[string]
 function Add-Line($t) { $lines.Add($t); Write-Host $t }
 function Add-Fail($t) { $lines.Add("FAIL: $t"); $failures.Add($t); Write-Host "FAIL: $t" }
 
-$log = Join-Path $env:APPDATA "FxSound\fxsound.log"
+# Settings and logs live beside the exe (portable behaviour).
+$log = Join-Path (Split-Path -Parent $Exe) "Data\fxsound.log"
 if (Test-Path $log) { Remove-Item $log -Force }
 
 $proc = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path -Parent $Exe) -PassThru

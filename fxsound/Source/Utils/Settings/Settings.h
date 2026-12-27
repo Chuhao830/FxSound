@@ -31,6 +31,11 @@ namespace FxSound
 	constexpr wchar_t SETTINGS_EXTN[] = L"settings";
 	constexpr wchar_t SECURE_EXTN[] = L"secure";
 
+	// Settings and logs of the portable build live next to the exe ("Data"
+	// folder) so the whole folder can be moved to another PC or a USB stick.
+	// Falls back to the per-user app data folder when that place is read only.
+	juce::File getDataDirectory();
+
 	class Settings final
 	{
 	public:
@@ -51,8 +56,7 @@ namespace FxSound
 
 	private:
 		ApplicationProperties app_default_properties_;
-		ApplicationProperties app_user_properties_;
-		ApplicationProperties app_secure_properties_;
+		std::unique_ptr<PropertiesFile> user_properties_;
 		PropertySet default_settings_;
 		PropertiesFile* user_settings_;
 	};
