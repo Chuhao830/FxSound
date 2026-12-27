@@ -54,6 +54,7 @@ private:
     static constexpr int BUTTON_WIDTH = 24;
 
     void showMenu();
+    void showSettings();
     void buttonClicked(Button* button) override;
     void mouseEnter(const MouseEvent&) override;
     void modelChanged(FxModel::Event model_event) override;

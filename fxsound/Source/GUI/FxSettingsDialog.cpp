@@ -57,7 +57,7 @@ void FxSettingsDialog::SettingsButton::paint(Graphics& g)
 		g.setColour(Colour(FXCOLOR(MenuBackground)).withAlpha(1.0f));
 	}
 	auto rect = juce::Rectangle<float>(0, 0, (float)bounds.getHeight(), (float)bounds.getHeight());
-	g.fillRoundedRectangle(rect, (float)bounds.getHeight()/4);
+	g.fillRoundedRectangle(rect, FxTheme::cornerRadius((float)bounds.getHeight()/4));
 
 	image_->drawWithin(g, rect.reduced(10, 10), RectanglePlacement::centred, 1.0f);
 
@@ -267,7 +267,7 @@ void FxSettingsDialog::AudioSettingsPane::paint(Graphics& g)
 	g.fillAll(getLookAndFeel().findColour(ResizableWindow::backgroundColourId));
 
 	g.setFillType(FillType(Colour(FXCOLOR(DefaultFill)).withAlpha(0.2f)));
-	g.fillRoundedRectangle(output_preference_bounds_, 8);
+	g.fillRoundedRectangle(output_preference_bounds_, FxTheme::cornerRadius(8.0f));
 
 	setText();
 
@@ -411,12 +411,22 @@ FxSettingsDialog::GeneralSettingsPane::GeneralSettingsPane() :
 	language_switch_.setSelectedLanguage(FxController::getInstance().getLanguage());
 	language_switch_.onLanguageChanged = [](String language_code) { FxController::getInstance().setLanguage(language_code); };
 
+	square_corners_toggle_.setMouseCursor(MouseCursor::PointingHandCursor);
+	square_corners_toggle_.setColour(ToggleButton::ColourIds::tickColourId, getLookAndFeel().findColour(TextButton::textColourOnId));
+	square_corners_toggle_.setColour(ToggleButton::ColourIds::textColourId, getLookAndFeel().findColour(TextButton::textColourOnId));
+	square_corners_toggle_.setWantsKeyboardFocus(true);
+	square_corners_toggle_.setToggleState(FxController::getInstance().getCornerStyle() == FxCornerStyle::CornerSquare, NotificationType::dontSendNotification);
+	square_corners_toggle_.onClick = [this]() {
+		FxController::getInstance().setCornerStyle(square_corners_toggle_.getToggleState() ? FxCornerStyle::CornerSquare : FxCornerStyle::CornerRounded);
+	};
+
 	auto os = SystemStats::getOperatingSystemType();
 	if (os == SystemStats::OperatingSystemType::Windows7)
 	{
 		addAndMakeVisible(&launch_toggle_);
 	}
 	
+	addAndMakeVisible(&square_corners_toggle_);
 	addAndMakeVisible(&hide_help_tips_toggle_);
 	addAndMakeVisible(&hide_notifications_toggle_);
 	if (FxController::canSupportGpuRendering())
@@ -441,6 +451,9 @@ void FxSettingsDialog::GeneralSettingsPane::resized()
     language_switch_.setBounds(X_MARGIN, LANGUAGE_SWITCH_Y, FxLanguage::WIDTH, FxLanguage::HEIGHT);
 
     int y = language_switch_.getBottom() + 20;
+	square_corners_toggle_.setBounds(X_MARGIN, y, getWidth() - X_MARGIN, TOGGLE_BUTTON_HEIGHT);
+	y = square_corners_toggle_.getBottom() + 10;
+
 	if (launch_toggle_.isVisible())
 	{
 		launch_toggle_.setBounds(X_MARGIN, y, getWidth() - X_MARGIN, TOGGLE_BUTTON_HEIGHT);
@@ -485,6 +498,7 @@ void FxSettingsDialog::GeneralSettingsPane::setText()
 	hide_notifications_toggle_.setButtonText(TRANS("Hide notifications"));
 	gpu_render_toggle_.setButtonText(TRANS("Use hardware-accelerated graphics"));
 
+    square_corners_toggle_.setButtonText(TRANS("Square-corner interface"));
     hotkeys_toggle_.setButtonText(TRANS("Disable keyboard shortcuts"));
 }
 

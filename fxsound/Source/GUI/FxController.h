@@ -147,6 +147,9 @@ public:
 	FxThemeMode getThemeMode();
 	void setThemeMode(FxThemeMode mode);
 
+	FxCornerStyle getCornerStyle();
+	void setCornerStyle(FxCornerStyle corner_style);
+
 	bool isAlwaysOnTop();
 	void setAlwaysOnTop(bool always_on_top);
 

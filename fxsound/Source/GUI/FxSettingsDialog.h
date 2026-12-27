@@ -148,6 +148,7 @@ private:
         ToggleButton launch_toggle_;
         ToggleButton hide_help_tips_toggle_;
 		ToggleButton hide_notifications_toggle_;
+		ToggleButton square_corners_toggle_;
 		ToggleButton gpu_render_toggle_;
 		ToggleButton hotkeys_toggle_;
 		OwnedArray<FxHotkeyLabel> hotkey_labels_;

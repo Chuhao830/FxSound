@@ -55,7 +55,7 @@ void MainComponent::paint(Graphics& g)
 
 		DropShadow shadow;
 		Path path;
-		path.addRoundedRectangle(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), 20);
+		path.addRoundedRectangle(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), FxTheme::cornerRadius(20.0f));
 		shadow.offset = Point<int>(10, 10);
 		shadow.drawForPath(g, path);
 

@@ -26,6 +26,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 enum FxThemeMode : int {Dark=0, Light, NumModes};
+enum FxCornerStyle : int {CornerSquare=0, CornerRounded, NumCornerStyles};
 enum FxColor : int { WindowBackground, WidgetBackground, MenuBackground, Outline, DefaultText, DefaultFill, HighlightedText, HighlightedFill, MenuText,
 					 ComboBoxBackground, TextButtonBackground, ImageButton, HintText, ValidTextBorder, InvalidTextBorder, ControlBackground, SliderTrack, SliderHighlight,
 					 GraphHigh, GraphLow, EqStart, EqEnd, VerticalSliderLow, MenuHighlightBackground, PanelBackground, RowOutline, SelectedRowOutline, NumColors};
@@ -45,6 +46,13 @@ public:
     static constexpr int ROTARY_SLIDER_THUMB_RADIUS = 5;
 	static constexpr int COMBOBOX_BUTTON_SIZE = 18;
 	static constexpr int COMBOBOX_BUTTON_MARGIN = 6;
+
+	// Corner style of the whole UI: square (default) or the original rounded look
+	static FxCornerStyle getCornerStyle();
+	static void setCornerStyle(FxCornerStyle corner_style);
+	// Maps a rounded-look radius to the active style: unchanged for the original
+	// rounded look, 0 when the square-corner style is active.
+	static float cornerRadius(float rounded_radius);
 
 	FxTheme();
 	~FxTheme() = default;
@@ -74,6 +82,11 @@ public:
 	void preparePopupMenuWindow(Component& new_window) override;
 
 	Font getTextButtonFont(TextButton&, int button_height) override;
+
+	void drawButtonBackground(Graphics&, Button&, const Colour& backgroundColour,
+							  bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown) override;
+	void drawTickBox(Graphics&, Component&, float x, float y, float w, float h,
+					 bool ticked, bool isEnabled, bool shouldDrawButtonAsHighlighted, bool shouldDrawButtonAsDown) override;
 
     juce::Rectangle<int> getTooltipBounds(const String& tipText, Point<int> screenPos, juce::Rectangle<int> parentArea) override;
     void drawTooltip(Graphics&, const String& text, int width, int height) override;
@@ -121,6 +134,7 @@ private:
 	static const char* theme_images_[FxThemeMode::NumModes][FxImage::NumImages];
 	static const int theme_image_sizes_[FxThemeMode::NumModes][FxImage::NumImages];
 	static FxThemeMode theme_mode_;
+	static FxCornerStyle corner_style_;
 
 	JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FxTheme)
 };

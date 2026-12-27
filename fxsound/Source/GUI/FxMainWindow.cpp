@@ -444,15 +444,20 @@ void FxMainWindow::visibilityChanged()
 	}
 }
 
+void FxMainWindow::showSettings()
+{
+	auto* settings_dialog = new FxSettingsDialog();
+	settings_dialog->enterModalState(true, ModalCallbackFunction::create([](int)
+	{
+		FxController::getInstance().refreshOutputList();
+	}), true);
+}
+
 void FxMainWindow::showMenu()
 {
 	auto settingsClicked = [this]() {
 
-		auto* settings_dialog = new FxSettingsDialog();
-		settings_dialog->enterModalState(true, ModalCallbackFunction::create([](int)
-		{
-			FxController::getInstance().refreshOutputList();
-		}), true);
+		showSettings();
 	};
 
 	auto overwriteClicked = [this]() {

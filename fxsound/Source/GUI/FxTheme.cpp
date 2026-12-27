@@ -61,6 +61,7 @@ const int FxTheme::theme_image_sizes_[FxThemeMode::NumModes][FxImage::NumImages]
 	BinaryData::Slider_Thumb_blue_svgSize, BinaryData::Slider_Thumb_bw_svgSize } };
 
 FxThemeMode FxTheme::theme_mode_ = FxThemeMode::Dark;
+FxCornerStyle FxTheme::corner_style_ = FxCornerStyle::CornerSquare;
 
 //==============================================================================
 FxTheme::FxTheme() : LookAndFeel_V4()
@@ -152,7 +153,7 @@ void FxTheme::positionComboBoxText(ComboBox& box, Label& label)
 void FxTheme::drawComboBox(Graphics& g, int width, int height, bool,
 							int, int, int, int, ComboBox& box)
 {
-	auto cornerSize = (float) height / 5;
+	auto cornerSize = cornerRadius((float) height / 5.0f);
 	Rectangle<int> boxBounds(0, 0, width, height);
 
 	g.setColour(box.findColour(ComboBox::backgroundColourId));
@@ -241,7 +242,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
         {
             Colour colour = Colour(FXCOLOR(SliderHighlight)).withAlpha(0.1f);
             g.setFillType(colour);
-            g.fillRoundedRectangle(juce::Rectangle<float>(static_cast<float>(x + (width - SLIDER_THUMB_RADIUS*4) / 2), static_cast<float>(y), static_cast<float>(SLIDER_THUMB_RADIUS * 4), static_cast<float>(height)).expanded(0, SLIDER_THUMB_RADIUS), 20);
+            g.fillRoundedRectangle(juce::Rectangle<float>(static_cast<float>(x + (width - SLIDER_THUMB_RADIUS*4) / 2), static_cast<float>(y), static_cast<float>(SLIDER_THUMB_RADIUS * 4), static_cast<float>(height)).expanded(0, SLIDER_THUMB_RADIUS), cornerRadius(20.0f));
         }
 	}
 	else if (style == Slider::LinearHorizontal)
@@ -255,7 +256,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
         }
 
 		g.setFillType(colour);
-		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), static_cast<float>(width), 3.0f, 5.6f);
+		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), static_cast<float>(width), 3.0f, cornerRadius(5.6f));
 
         colour = Colour(FXCOLOR(SliderTrack)).withAlpha(1.0f);
         if (!slider.isEnabled())
@@ -264,7 +265,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
         }
 
 		g.setFillType(colour);
-		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), sliderPos, 3.0f, 5.6f);
+		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), sliderPos, 3.0f, cornerRadius(5.6f));
 
         if (slider.isEnabled())
 		    slider_thumb_->drawWithin(g, Rectangle<float>(sliderPos - radius, static_cast<float>(y + height / 2) - radius, radius * 2.0f, radius * 2.0f), { RectanglePlacement::centred }, 1.0f);
@@ -275,7 +276,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		{
 			Colour fill_colour = Colour(FXCOLOR(SliderHighlight)).withAlpha(0.1f);
 			g.setFillType(fill_colour);
-			g.fillRoundedRectangle(juce::Rectangle<int>(x, y, width, height).expanded(SLIDER_THUMB_RADIUS/2, SLIDER_THUMB_RADIUS/2).toFloat(), static_cast<float>(height + SLIDER_THUMB_RADIUS));
+			g.fillRoundedRectangle(juce::Rectangle<int>(x, y, width, height).expanded(SLIDER_THUMB_RADIUS/2, SLIDER_THUMB_RADIUS/2).toFloat(), static_cast<float>(height + SLIDER_THUMB_RADIUS), cornerRadius(static_cast<float>(height + SLIDER_THUMB_RADIUS) / 2.0f));
 		}
 	}
 	else
@@ -500,6 +501,21 @@ void FxTheme::setThemeMode(FxThemeMode theme_mode)
 	theme.init();
 }
 
+FxCornerStyle FxTheme::getCornerStyle()
+{
+	return corner_style_;
+}
+
+void FxTheme::setCornerStyle(FxCornerStyle corner_style)
+{
+	corner_style_ = corner_style;
+}
+
+float FxTheme::cornerRadius(float rounded_radius)
+{
+	return corner_style_ == FxCornerStyle::CornerSquare ? 0.0f : rounded_radius;
+}
+
 uint32 FxTheme::getColor(FxColor color)
 {
 	return theme_colors_[theme_mode_][color];
@@ -531,7 +547,7 @@ Rectangle<int> FxTheme::getTooltipBounds(const String& tipText, Point<int> scree
 void FxTheme::drawTooltip(Graphics& g, const String& text, int width, int height)
 {
     Rectangle<int> bounds(width, height);
-    auto cornerSize = 5.0f;
+    auto cornerSize = cornerRadius(5.0f);
 
     g.setColour(findColour(TooltipWindow::backgroundColourId));
     g.fillRoundedRectangle(bounds.toFloat(), cornerSize);
@@ -541,6 +557,41 @@ void FxTheme::drawTooltip(Graphics& g, const String& text, int width, int height
 
     layoutTooltipText(text, findColour(TooltipWindow::textColourId))
         .draw(g, bounds.toFloat().reduced(10, 0));
+}
+
+void FxTheme::drawButtonBackground(Graphics& g, Button& button, const Colour& background_colour,
+								   bool should_draw_button_as_highlighted, bool should_draw_button_as_down)
+{
+	auto cornerSize = cornerRadius(6.0f);
+	auto bounds = button.getLocalBounds().toFloat().reduced(0.5f, 0.5f);
+
+	auto base_colour = background_colour.withMultipliedSaturation(button.hasKeyboardFocus(true) ? 1.3f : 0.9f)
+									   .withMultipliedAlpha(button.isEnabled() ? 1.0f : 0.5f);
+
+	if (should_draw_button_as_down || should_draw_button_as_highlighted)
+		base_colour = base_colour.contrasting(should_draw_button_as_down ? 0.2f : 0.05f);
+
+	g.setColour(base_colour);
+	g.fillRoundedRectangle(bounds, cornerSize);
+
+	g.setColour(button.findColour(ComboBox::outlineColourId));
+	g.drawRoundedRectangle(bounds, cornerSize, 1.0f);
+}
+
+void FxTheme::drawTickBox(Graphics& g, Component& component, float x, float y, float w, float h,
+						  bool ticked, bool, bool, bool)
+{
+	Rectangle<float> tick_bounds(x, y, w, h);
+
+	g.setColour(component.findColour(ToggleButton::tickDisabledColourId));
+	g.drawRoundedRectangle(tick_bounds, cornerRadius(4.0f), 1.0f);
+
+	if (ticked)
+	{
+		g.setColour(component.findColour(ToggleButton::tickColourId));
+		auto tick = getTickShape(0.75f);
+		g.fillPath(tick, tick.getTransformToScaleToFit(tick_bounds.reduced(4, 5).toFloat(), false));
+	}
 }
 
 void FxTheme::drawDocumentWindowTitleBar(DocumentWindow& window, Graphics& g,

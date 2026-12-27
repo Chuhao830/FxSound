@@ -32,17 +32,40 @@ jobs:
         run: |
           msbuild fxsound\Project\FxSound.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:m /nodeReuse:false
 
-      - name: Collect
-        if: always()
+      - name: Package portable
         shell: pwsh
         run: |
-          Get-ChildItem -Recurse -Filter *.exe | Select-Object FullName,Length | Format-Table
-          New-Item -ItemType Directory -Force -Path out | Out-Null
-          Copy-Item bin\x64\FxSound.exe out\ -ErrorAction SilentlyContinue
-          Get-ChildItem out | Format-Table
+          $exe = "bin\x64\FxSound.exe"
+          if (-not (Test-Path $exe)) { throw "FxSound.exe was not produced" }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item $exe out\FxSound.exe
+          Copy-Item -Recurse bin\x64\Factsoft out\Factsoft
+          Copy-Item -Recurse fxsound\Fonts out\Fonts
+          New-Item -ItemType Directory -Force out\shots | Out-Null
+          Get-ChildItem out | Format-Table Name,Length
+
+      - name: Capture UI
+        shell: pwsh
+        run: |
+          ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutFile "$PWD\out\shots\main-square.png" -Corner square
+          ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutFile "$PWD\out\shots\main-rounded.png" -Corner rounded
+          ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutFile "$PWD\out\shots\settings-square.png" -Corner square -Settings
+          ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutFile "$PWD\out\shots\settings-rounded.png" -Corner rounded -Settings
+
+      - name: Zip portable
+        shell: pwsh
+        run: |
+          Compress-Archive -Path out\FxSound.exe, out\Factsoft, out\Fonts -DestinationPath FxSound-portable-square-ui.zip -Force
+          Get-ChildItem *.zip | Format-Table Name,Length
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: FxSound-x64
-          path: out
+          name: fxsound-portable
+          path: FxSound-portable-square-ui.zip
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-shots
+          path: out/shots

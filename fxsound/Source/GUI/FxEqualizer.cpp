@@ -346,7 +346,7 @@ void FxEqualizer::paint(Graphics& g)
     }
 
     g.setFillType(FillType(Colour(FXCOLOR(ControlBackground)).withAlpha(1.0f)));
-    g.fillRoundedRectangle(getLocalBounds().toFloat(), 8.0f);
+    g.fillRoundedRectangle(getLocalBounds().toFloat(), FxTheme::cornerRadius(8.0f));
 
     Path path;
 

@@ -218,7 +218,7 @@ void FxHotkeyEditor::paint(juce::Graphics& g)
 	}
 
 	g.setColour(getLookAndFeel().findColour(TextEditor::textColourId));
-	g.drawRoundedRectangle(bounds.reduced(borderThickness, borderThickness).toFloat(), 5.0f, static_cast<float>(borderThickness));
+	g.drawRoundedRectangle(bounds.reduced(borderThickness, borderThickness).toFloat(), FxTheme::cornerRadius(5.0f), static_cast<float>(borderThickness));
 }
 
 void FxHotkeyEditor::setKeyText()

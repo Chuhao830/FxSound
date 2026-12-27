@@ -196,6 +196,13 @@ FxController::FxController() : message_window_(L"FxSoundHotkeys", (WNDPROC)event
 	hide_help_tooltips_ = settings_.getBool("hide_help_tooltips");
 	hide_notifications_ = settings_.getBool("hide_notifications");
 	auto_updates_ = settings_.getBool("automatic_updates", true);
+
+	auto corner_style = settings_.getInt("corner_style", static_cast<int>(FxCornerStyle::CornerSquare));
+	if (corner_style < 0 || corner_style >= static_cast<int>(FxCornerStyle::NumCornerStyles))
+	{
+		corner_style = static_cast<int>(FxCornerStyle::CornerSquare);
+	}
+	FxTheme::setCornerStyle(static_cast<FxCornerStyle>(corner_style));
 	max_user_presets_ = settings_.getInt("max_user_presets");
 	if (max_user_presets_ < 10 || max_user_presets_ > 120)
 	{
@@ -711,6 +718,31 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 		main_window_ = main_window;
 		audio_passthru_ = audio_passthru;
 		system_tray_view_ = system_tray_view;
+
+		// UI preview mode: shows the interface without touching the audio engine,
+		// so the build pipeline can capture the UI on a machine that doesn't have
+		// the FxSound virtual audio device installed.
+		if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW", "0") == "1")
+		{
+			auto preview_corner = SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_CORNER", "");
+			if (preview_corner.equalsIgnoreCase("rounded") || preview_corner == "1")
+			{
+				setCornerStyle(FxCornerStyle::CornerRounded);
+			}
+			else if (preview_corner.equalsIgnoreCase("square") || preview_corner == "0")
+			{
+				setCornerStyle(FxCornerStyle::CornerSquare);
+			}
+
+			showView();
+
+			if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_SETTINGS", "0") == "1")
+			{
+				main_window_->showSettings();
+			}
+
+			return;
+		}
 
 		if (audio_passthru_->init() != 0)
 		{
@@ -2538,6 +2570,24 @@ String FxController::getLanguage() const
 	return language_;
 }
 
+namespace
+{
+	// Translations for the strings added by this build, since the language
+	// packs that ship with FxSound are generated separately.
+	String getExtraTranslations(const String& language_code)
+	{
+		String text;
+		text << "\n";
+
+		if (language_code.startsWithIgnoreCase("zh"))
+		{
+			text << "\"Square-corner interface\" = \"\xe7\x9b\xb4\xe8\xa7\x92\xe9\xa3\x8e\xe6\xa0\xbc\xe7\x95\x8c\xe9\x9d\xa2\"\n";
+		}
+
+		return text;
+	}
+}
+
 void FxController::setLanguage(String language_code)
 {
 	if (language_code.isEmpty())
@@ -2553,7 +2603,13 @@ void FxController::setLanguage(String language_code)
 	auto& language_info = FxLanguage::find(language_);
 	if (language_info.translation_data != nullptr && language_info.translation_data_size != 0)
 	{
-		LocalisedStrings::setCurrentMappings(new LocalisedStrings(String::createStringFromData(language_info.translation_data, language_info.translation_data_size), false));
+		auto translation_text = String::createStringFromData(language_info.translation_data, language_info.translation_data_size);
+		translation_text += getExtraTranslations(language_);
+		LocalisedStrings::setCurrentMappings(new LocalisedStrings(translation_text, false));
+	}
+	else
+	{
+		LocalisedStrings::setCurrentMappings(nullptr);
 	}
 
 	auto* theme = dynamic_cast<FxTheme*>(&LookAndFeel::getDefaultLookAndFeel());
@@ -2847,6 +2903,38 @@ void FxController::setThemeMode(FxThemeMode mode)
 	auto power = FxModel::getModel().getPowerState();
 	main_window_->setIcon(power, audio_process_on_);
 	system_tray_view_->setStatus(power, audio_process_on_);
+}
+
+FxCornerStyle FxController::getCornerStyle()
+{
+	return FxTheme::getCornerStyle();
+}
+
+void FxController::setCornerStyle(FxCornerStyle corner_style)
+{
+	if (corner_style == getCornerStyle())
+	{
+		return;
+	}
+
+	FxTheme::setCornerStyle(corner_style);
+	settings_.setInt("corner_style", static_cast<int>(corner_style));
+
+	// The corner style is used by every window's paint code, so repaint the
+	// whole desktop instead of just the window that changed the setting.
+	auto& desktop = Desktop::getInstance();
+	for (int i = 0; i < desktop.getNumComponents(); i++)
+	{
+		if (auto* component = desktop.getComponent(i))
+		{
+			component->repaint();
+		}
+	}
+
+	if (main_window_ != nullptr)
+	{
+		main_window_->repaint();
+	}
 }
 
 bool FxController::isAlwaysOnTop()
