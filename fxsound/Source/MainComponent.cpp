@@ -140,7 +140,11 @@ bool MainComponent::hitTest(int x, int y)
 
 void MainComponent::userTriedToCloseWindow()
 {
-	JUCEApplication::getInstance()->systemRequestedQuit();
+	// The system also asks the window to close on paths other than our own X button
+	// (Alt+F4, the taskbar preview close button, a shell close request). Every one of
+	// them must do the same thing as the X: hide to the tray and keep running. Quitting
+	// here was what could make the app disappear while its audio processing went on.
+	FxController::getInstance().hideMainWindow();
 }
 
 void MainComponent::resizeView()

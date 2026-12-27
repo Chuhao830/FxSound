@@ -977,12 +977,18 @@ void FxController::hideMainWindow()
 {
 	logMessage("Close button pressed: hiding main window\n");
 
-	if (main_window_->isOnDesktop())
+	if (main_window_ == nullptr)
 	{
-		main_window_->removeFromDesktop();
-		main_window_->setVisible(false);
-		settings_.setBool("run_minimized", true);
+		return;
 	}
+
+	// Hide the window instead of tearing it off the desktop. Destroying the peer of the
+	// only visible window is the most invasive thing the close path can do, and on some
+	// machines the app was left with no window, no tray icon and no process afterwards.
+	// Keeping the peer alive and only making the window invisible keeps it in memory,
+	// keeps the tray icon valid, and still removes the taskbar button.
+	main_window_->setVisible(false);
+	settings_.setBool("run_minimized", true);
 
 	// Keep the app reachable: make sure the tray icon is present after the window goes away.
 	if (system_tray_view_ != nullptr)
@@ -2157,7 +2163,9 @@ LRESULT CALLBACK FxController::eventCallback(HWND hwnd, const UINT message, cons
 		}
 		if (w_param == CMD_OPEN_CLOSE)
 		{
-			if (controller->main_window_->isOnDesktop())
+			// The window stays on the desktop while hidden, so ask whether it is actually
+			// on screen rather than whether it still has a peer.
+			if (controller->isMainWindowVisible())
 			{
 				controller->hideMainWindow();
 			}
