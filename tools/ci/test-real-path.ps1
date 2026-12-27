@@ -30,6 +30,8 @@ public class FxReal {
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowTextW(IntPtr hWnd, StringBuilder s, int max);
     [DllImport("user32.dll")] public static extern IntPtr GetClassLongPtr(IntPtr hWnd, int index);
+    [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, System.IntPtr e);
 
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 
@@ -175,6 +177,48 @@ if (Test-Path (Join-Path $appdata "fxsound.dmp")) {
 }
 else {
     Add-Line "no crash dump"
+}
+
+# Now do what the user did: click the main window's close button while the app is in this
+# degraded (no device) state, and check that it only hides to the tray.
+if ($main.Count -gt 0) {
+    $mh = $main[0]
+    $mr = New-Object FxReal+RECT
+    [FxReal]::GetWindowRect($mh, [ref]$mr) | Out-Null
+    [FxReal]::SetForegroundWindow($mh) | Out-Null
+    Start-Sleep -Milliseconds 500
+    $x = $mr.Right - 26
+    $y = $mr.Top + 26
+    Add-Line "clicking main window X at $x,$y"
+    [FxReal]::SetCursorPos($x, $y) | Out-Null
+    Start-Sleep -Milliseconds 200
+    [FxReal]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+    Start-Sleep -Milliseconds 80
+    [FxReal]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+    Start-Sleep -Seconds 6
+
+    $proc.Refresh()
+    Add-Line "step3 after X: running=$(-not $proc.HasExited)"
+    if ($proc.HasExited) {
+        Add-Line "FAIL: the app quit when the window was closed in the no-device state"
+        $lines | Set-Content $report
+        throw "app quit on close in the no-device state"
+    }
+
+    $wins3 = Save-Windows "closed"
+    $vis = 0
+    foreach ($h in $wins3) {
+        $r = New-Object FxReal+RECT
+        [FxReal]::GetWindowRect($h, [ref]$r) | Out-Null
+        if (($r.Right - $r.Left) -gt 900) { $vis++ }
+    }
+    Add-Line "main windows still visible after X: $vis"
+    if ($vis -ne 0) {
+        Add-Line "FAIL: the main window is still on screen after X"
+        $lines | Set-Content $report
+        throw "window not hidden after X"
+    }
+    Add-Line "PASS: window hidden, process and tray icon kept"
 }
 
 $lines | Set-Content $report
