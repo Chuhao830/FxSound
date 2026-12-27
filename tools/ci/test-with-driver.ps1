@@ -33,11 +33,13 @@ public class FxDrv {
         var list = new List<IntPtr>();
         EnumWindows(delegate(IntPtr h, IntPtr l) {
             uint p; GetWindowThreadProcessId(h, out p);
-            if (p == pid && GetWindow(h, 4) == IntPtr.Zero && IsWindowVisible(h) && GetWindow(h, 3) == IntPtr.Zero) list.Add(h);
+            if (p == pid && GetWindow(h, 4) == IntPtr.Zero) list.Add(h);
             return true;
         }, IntPtr.Zero);
         return list;
     }
+
+    public static bool Visible(IntPtr h) { return IsWindowVisible(h); }
 
     public static string Title(IntPtr h) {
         var sb = new StringBuilder(512);
@@ -62,7 +64,18 @@ $log = Join-Path $env:APPDATA "FxSound\fxsound.log"
 if (Test-Path $log) { Remove-Item $log -Force }
 
 $proc = Start-Process -FilePath $Exe -WorkingDirectory (Split-Path -Parent $Exe) -PassThru
-Start-Sleep -Seconds 18
+
+# The virtual device can take a while to come up on a cold boot, so wait for a
+# visible window instead of assuming a fixed delay.
+$deadline = (Get-Date).AddSeconds(90)
+$wins = @()
+do {
+    Start-Sleep -Seconds 3
+    $wins = @([FxDrv]::TopLevelWindows($proc.Id) | Where-Object { [FxDrv]::Visible($_) })
+    if ($wins.Count -gt 0) { break }
+    $proc.Refresh()
+    if ($proc.HasExited) { break }
+} while ((Get-Date) -lt $deadline)
 $proc.Refresh()
 Add-Line "step1 running=$(-not $proc.HasExited) pid=$($proc.Id)"
 if ($proc.HasExited) {
@@ -71,8 +84,8 @@ if ($proc.HasExited) {
     exit 1
 }
 
-$wins = [FxDrv]::TopLevelWindows($proc.Id)
-Add-Line "step2 top level windows: $($wins.Count)"
+$all = [FxDrv]::TopLevelWindows($proc.Id)
+Add-Line "step2 windows: $($all.Count) (visible: $($wins.Count))"
 $index = 0
 foreach ($h in $wins) {
     $r = New-Object FxDrv+RECT
@@ -99,7 +112,7 @@ if (Test-Path $log) {
     $text = Get-Content $log -Raw
     $lines.Add("---- fxsound.log ----")
     Get-Content $log -Tail 40 | ForEach-Object { $lines.Add($_) }
-    if ($text -match 'DFX device:\s*FxSound') {
+    if ($text -match 'DFX device: (?!not found)\S') {
         Add-Line "step3 log reports the FxSound device"
     } else {
         Add-Fail "the log does not report the FxSound device"

@@ -84,6 +84,7 @@ jobs:
       - name: Real launch with the driver in place
         shell: pwsh
         run: |
+          Get-Service Audiosrv, AudioEndpointBuilder -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType -AutoSize
           ./tools/ci/test-with-driver.ps1 -Exe "$PWD\out\Sound\FxSound.exe" -OutDir "$PWD\out\shots"
 
       - name: Close to tray with the driver in place
