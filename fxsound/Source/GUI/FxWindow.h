@@ -89,9 +89,11 @@ protected:
 		static constexpr int ICON_WIDTH = 106;
 		static constexpr int ICON_HEIGHT = 15;
 
-		// Uniform grid for the top-right icon cluster.
+		// Uniform grid for the top-right icon cluster. The insets are measured
+		// from the visible window edge, so the shadow is compensated below.
 		static constexpr int ICON_GAP = 16;
 		static constexpr int ICON_RIGHT_INSET = 16;
+		static constexpr int ICON_LEFT_INSET = FxTheme::WINDOW_CORNER_RADIUS - SHADOW_WIDTH;
 
 		void paint(Graphics& g) override;
 		void resized() override;

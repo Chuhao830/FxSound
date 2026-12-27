@@ -163,7 +163,10 @@ void FxWindow::paint(Graphics& g)
 
 void FxWindow::resized()
 {
-	title_bar_.setBounds(FxTheme::WINDOW_CORNER_RADIUS + shadow_width_, shadow_width_, getWidth() - FxTheme::WINDOW_CORNER_RADIUS*2 - shadow_width_*2, title_bar_.getHeight());
+	// The title bar now spans the whole window width (minus the shadow) so the
+	// window controls can sit 16 px from the visible right edge, like ordinary
+	// desktop apps; the logo keeps its old inset through ICON_LEFT_INSET.
+	title_bar_.setBounds(shadow_width_, shadow_width_, getWidth() - shadow_width_ * 2, title_bar_.getHeight());
 	if (content_ != nullptr)
 	{
 		content_->setBounds(shadow_width_, title_bar_.getBottom() + 1, content_->getWidth(), content_->getHeight());
@@ -273,7 +276,7 @@ void FxWindow::TitleBar::paint(Graphics& g)
 void FxWindow::TitleBar::resized()
 {
 	RectanglePlacement right_placement = { RectanglePlacement::xRight | RectanglePlacement::yMid | RectanglePlacement::doNotResize };
-	auto close_area = getLocalBounds().reduced(ICON_RIGHT_INSET, 0);
+	auto close_area = getLocalBounds().reduced(juce::jmax(0, ICON_RIGHT_INSET - SHADOW_WIDTH), 0);
 	close_button_.setBounds(right_placement.appliedTo(close_button_.getLocalBounds(), close_area));
 	RectanglePlacement left_placement = { RectanglePlacement::xLeft | RectanglePlacement::yMid | RectanglePlacement::doNotResize };
 	
@@ -281,8 +284,9 @@ void FxWindow::TitleBar::resized()
 	{
 		auto bounds = juce::Rectangle<int>(0, 0, ICON_WIDTH, ICON_HEIGHT);
 		RectanglePlacement icon_placement = { RectanglePlacement::xLeft | RectanglePlacement::yTop | RectanglePlacement::doNotResize };
+		auto logo_area = getLocalBounds().withTrimmedLeft(ICON_LEFT_INSET);
 
-		icon_->setBounds(icon_placement.appliedTo(bounds, getLocalBounds()));
+		icon_->setBounds(icon_placement.appliedTo(bounds, logo_area));
 		if (animation_icon_.get() != nullptr)
 		{
 			animation_icon_->setBounds(icon_placement.appliedTo(bounds, getLocalBounds()));
@@ -293,15 +297,15 @@ void FxWindow::TitleBar::resized()
 		auto width = (ICON_HEIGHT - 1)*icon_->getWidth() / icon_->getHeight();
 		auto bounds = juce::Rectangle<int>(0, 0, width, ICON_HEIGHT - 1);
 		icon_->setBounds(bounds);
-		title_.setBounds(left_placement.appliedTo(title_.getLocalBounds(), getLocalBounds()).withX(width + 2));
+		title_.setBounds(left_placement.appliedTo(title_.getLocalBounds(), getLocalBounds().withTrimmedLeft(ICON_LEFT_INSET)).withX(width + 2 + ICON_LEFT_INSET));
 	}
 
 	// Top-right cluster: one 28 px button grid, a uniform 16 px gap between
 	// buttons and a 16 px inset from the window edge, like ordinary desktop apps.
 	if (!toolbar_buttons_.empty())
 	{
-		int x_right = ICON_RIGHT_INSET + close_button_.getWidth() + ICON_GAP;
-		int x_left = icon_->getWidth() + 15;
+		int x_right = ICON_RIGHT_INSET - SHADOW_WIDTH + close_button_.getWidth() + ICON_GAP;
+		int x_left = ICON_LEFT_INSET + icon_->getWidth() + 15;
 
 		for (auto& item : toolbar_buttons_)
 		{
@@ -310,13 +314,13 @@ void FxWindow::TitleBar::resized()
 
 			if (right_aligned)
 			{
-				auto destBounds = getLocalBounds().reduced(x_right, 0);
+				auto destBounds = getLocalBounds().withTrimmedRight(x_right);
 				button->setBounds(right_placement.appliedTo(button->getLocalBounds(), destBounds));
 				x_right += button->getWidth() + ICON_GAP;
 			}
 			else
 			{
-				auto destBounds = getLocalBounds().reduced(x_left, 0);
+				auto destBounds = getLocalBounds().withTrimmedLeft(x_left);
 				button->setBounds(left_placement.appliedTo(button->getLocalBounds(), destBounds));
 				x_left += button->getWidth() + 20;
 			}
