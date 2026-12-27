@@ -121,8 +121,21 @@ foreach ($hwnd in $wins) {
 }
 
 if ($dialog -ne $null) {
-    Add-Line "dismissing message window"
-    [FxReal]::PostMessage($dialog, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+    # Click the message window's close button the way a user would: its title bar X sits a
+    # little inside the top-right corner.
+    $r = New-Object FxReal+RECT
+    [FxReal]::GetWindowRect($dialog, [ref]$r) | Out-Null
+    $x = $r.Right - 36
+    $y = $r.Top + 22
+    Add-Line "dismissing message window by clicking X at $x,$y"
+    [FxReal]::SetForegroundWindow($dialog) | Out-Null
+    Start-Sleep -Milliseconds 400
+    [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
+    Start-Sleep -Milliseconds 200
+    Add-Type -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, System.IntPtr e);' -Name Mouse -Namespace Win32 -PassThru | Out-Null
+    [Win32.Mouse]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+    Start-Sleep -Milliseconds 60
+    [Win32.Mouse]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
     Start-Sleep -Seconds 3
 }
 else {

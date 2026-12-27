@@ -789,6 +789,7 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 
 			initPresets();
 			showView();
+			showMainWindow();
 
 			String message(TRANS("Error in system audio configuration. Unable to run FxSound"));
 			AlertWindow::showMessageBoxAsync(AlertWindow::AlertIconType::WarningIcon, JUCEApplication::getInstance()->getApplicationName(), message, TRANS("OK"), nullptr,
@@ -824,16 +825,16 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 			// kept running". Show the message, then stay resident in the tray.
 			logMessage("DFX not enabled at startup: device problem, staying in the tray\n");
 
-			// Build the window contents anyway, so reopening from the tray shows the real UI
-			// instead of an empty frame while the device problem is being sorted out.
+			// Open the window first, then report the problem on top of it. The app has to be
+			// visible and stay resident while the device is missing, instead of showing a lone
+			// message box over a hidden window.
 			initPresets();
 			showView();
+			showMainWindow();
 
 			auto* error_message = new FxDeviceErrorMessage();
 			error_message->enterModalState(true, ModalCallbackFunction::create([](int)
 			{
-				// Show the UI afterwards: the app must open and stay open even while the
-				// device is missing, so the user can look at the settings and the tray.
 				FxController::getInstance().showMainWindow();
 			}), true);
 			return;
