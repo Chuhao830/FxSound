@@ -88,6 +88,7 @@ jobs:
           if ($dev) { throw "the device survived the cleanup" }
           $enum = (pnputil /enum-drivers | Out-String)
           $enum | Set-Content "$PWD\out\shots\cleanup-drivers.txt" -Encoding utf8
+          if (Test-Path "$env:TEMP\fxsound-clean\del.log") { "---- del.log ----"; Get-Content "$env:TEMP\fxsound-clean\del.log" | Select-Object -Last 40 }
           $pkg = [regex]::Matches($enum, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf')
           "driver package matches after cleanup: $($pkg.Count)"
           if ($pkg.Count -gt 0) {

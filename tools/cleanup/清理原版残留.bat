@@ -37,14 +37,7 @@ taskkill /f /im updater.exe >nul 2>&1
 taskkill /f /im fxdiag.exe >nul 2>&1
 taskkill /f /im fxmcp.exe >nul 2>&1
 
-echo [2/8] 移除虚拟声卡设备...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' -or $_.InstanceId -match 'FXVAD' } | ForEach-Object { $_.InstanceId }" > "%TMPD%\dev.txt" 2>nul
-for /f "usebackq delims=" %%i in ("%TMPD%\dev.txt") do (
-    echo     移除设备 %%i
-    pnputil /remove-device "%%i" >nul 2>&1
-)
-
-echo [3/8] 删除驱动包...
+echo [2/8] 删除驱动包（会连带卸掉使用它的设备）...
 set "PASS=1"
 :delpkg
 pnputil /enum-drivers > "%TMPD%\drv.txt" 2>nul
@@ -53,7 +46,11 @@ set "FOUND="
 for /f "usebackq delims=" %%i in ("%TMPD%\oem.txt") do (
     set "FOUND=1"
     echo     删除驱动包 %%i（第 %PASS% 轮）
-    pnputil /delete-driver "%%i" /uninstall /force >nul 2>&1
+    pnputil /delete-driver "%%i" /uninstall /force >> "%TMPD%\del.log" 2>&1
+    if errorlevel 1 (
+        echo     改用 DISM 再试一次
+        dism /online /remove-driver /driver:%%i >> "%TMPD%\del.log" 2>&1
+    )
 )
 if defined FOUND (
     if "%PASS%"=="1" (
@@ -61,7 +58,13 @@ if defined FOUND (
         goto delpkg
     )
 )
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$t = Get-Content -Raw '%TMPD%\drv.txt'; $m = [regex]::Matches($t, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf'); if ($m.Count -eq 0) { '驱动包：已清除' } else { '驱动包：仍有 ' + $m.Count + ' 个残留（可能在重启后彻底移除）' }"
+
+echo [3/8] 清理遗留的虚拟声卡设备...
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' -or $_.InstanceId -match 'FXVAD' } | ForEach-Object { $_.InstanceId }" > "%TMPD%\dev.txt" 2>nul
+for /f "usebackq delims=" %%i in ("%TMPD%\dev.txt") do (
+    echo     移除设备 %%i
+    pnputil /remove-device "%%i" >> "%TMPD%\del.log" 2>&1
+)
 
 echo [4/8] 停止并删除驱动服务...
 sc stop FXVAD >nul 2>&1
@@ -95,6 +98,8 @@ rd /s /q "%TMPD%" >nul 2>&1
 
 echo.
 echo ---- 清理结果 ----
+pnputil /enum-drivers > "%TMPD%\drv2.txt" 2>nul
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$t = Get-Content -Raw '%TMPD%\drv2.txt'; $m = [regex]::Matches($t, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf'); if ($m.Count -eq 0) { '驱动包：已清除' } else { '驱动包：仍有 ' + $m.Count + ' 个（若重启后仍在，请再跑一次本脚本）' }"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$d = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' }; if ($d) { '虚拟声卡设备：仍存在 - ' + ($d.FriendlyName -join ', ') } else { '虚拟声卡设备：已清除' }; if (Test-Path 'C:\Program Files\FxSound') { '程序目录：仍存在' } else { '程序目录：已清除' }; if (Test-Path \"$env:APPDATA\FxSound\") { '配置目录：仍存在' } else { '配置目录：已清除' }"
 echo.
 echo 清理完成。
