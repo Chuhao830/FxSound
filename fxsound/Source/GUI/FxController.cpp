@@ -811,11 +811,21 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 
 		if (!dfx_enabled_ && !SysInfo::isRemoteSession())
 		{
-			main_window_->removeFromDesktop();
+			// A device problem must not cost the user the whole application. The window used to
+			// be pulled off the desktop and the app quit as soon as the message was dismissed,
+			// which looked exactly like "the UI and the tray icon disappeared while the audio
+			// kept running". Show the message, then stay resident in the tray.
+			logMessage("DFX not enabled at startup: device problem, staying in the tray\n");
+
+			// Build the window contents anyway, so reopening from the tray shows the real UI
+			// instead of an empty frame while the device problem is being sorted out.
+			initPresets();
+			showView();
+
 			auto* error_message = new FxDeviceErrorMessage();
 			error_message->enterModalState(true, ModalCallbackFunction::create([](int)
 			{
-				JUCEApplication::getInstance()->systemRequestedQuit();
+				FxController::getInstance().hideMainWindow();
 			}), true);
 			return;
 		}
@@ -1867,18 +1877,22 @@ void FxController::selectProcessingOutput(std::vector<SoundDevice>& sound_device
 
 		if (!dfx_enabled_)
 		{
-			stopTimer();
-			if (!SysInfo::isRemoteSession())
+			// Same rule as at startup: report the device problem, but keep the window, the tray
+			// icon, the process and the device watch alive so the app recovers by itself once
+			// the device comes back.
+			if (!device_problem_reported_)
 			{
-				main_window_->removeFromDesktop();
-                auto* error_message = new FxDeviceErrorMessage();
-                error_message->enterModalState(true, ModalCallbackFunction::create([](int)
-                {
-                    JUCEApplication::getInstance()->systemRequestedQuit();
-                }), true);
-				return;
+				device_problem_reported_ = true;
+				logMessage("DFX not enabled after a device change: reporting, staying resident\n");
+				if (!SysInfo::isRemoteSession())
+				{
+					FxModel::getModel().pushMessage(TRANS("Audio device problem. Check the playback device and try again."));
+				}
 			}
+			return;
 		}
+
+		device_problem_reported_ = false;
 	}
 	else
 	{
@@ -2673,6 +2687,7 @@ namespace
 		if (language_code.startsWithIgnoreCase("zh"))
 		{
 			text << "\"Square-corner interface\" = \"\xe7\x9b\xb4\xe8\xa7\x92\xe9\xa3\x8e\xe6\xa0\xbc\xe7\x95\x8c\xe9\x9d\xa2\"\n";
+			text << "\"Audio device problem. Check the playback device and try again.\" = \"\xe6\x92\xad\xe6\x94\xbe\xe8\xae\xbe\xe5\xa4\x87\xe6\x9c\x89\xe9\x97\xae\xe9\xa2\x98\xef\xbc\x8c\xe8\xaf\xb7\xe6\xa3\x80\xe6\x9f\xa5\xe6\x92\xad\xe6\x94\xbe\xe8\xae\xbe\xe5\xa4\x87\xe5\x90\x8e\xe9\x87\x8d\xe8\xaf\x95\x22\n";
 		}
 
 		return text;

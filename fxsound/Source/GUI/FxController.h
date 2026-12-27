@@ -86,6 +86,8 @@ public:
     // names). This returns the name to show for the current UI language and falls back to
     // the original name for user presets and for non-Chinese languages.
     String translatePresetName(const String& preset_name);
+
+    bool device_problem_reported_ = false;
 	void setMenuClicked(bool clicked);
 	FxWindow* getMainWindow();
 	Point<int> getSystemTrayWindowPosition(int width, int height);
