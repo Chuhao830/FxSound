@@ -1,0 +1,49 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Info
+        shell: pwsh
+        run: |
+          Get-ChildItem "C:\Program Files\Microsoft Visual Studio" -ErrorAction SilentlyContinue | Select-Object Name
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          & $vswhere -latest -products * -property installationPath
+          & $vswhere -latest -products * -property installationVersion
+
+      - name: Download JUCE
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://api.juce.com/api/v1/download/juce/latest/windows" -OutFile juce.zip
+          Write-Host ("size=" + (Get-Item juce.zip).Length)
+          Expand-Archive juce.zip -DestinationPath C:\ -Force
+          Get-ChildItem C:\JUCE | Select-Object Name | Format-Table
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build x64 Release
+        shell: pwsh
+        run: |
+          msbuild fxsound\Project\FxSound.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:m /nodeReuse:false
+
+      - name: Collect
+        if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse -Filter *.exe | Select-Object FullName,Length | Format-Table
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item bin\x64\FxSound.exe out\ -ErrorAction SilentlyContinue
+          Get-ChildItem out | Format-Table
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: FxSound-x64
+          path: out
