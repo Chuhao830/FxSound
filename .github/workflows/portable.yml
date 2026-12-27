@@ -59,13 +59,19 @@ jobs:
         shell: pwsh
         run: |
           $bat = "$PWD\out\Sound\FxSound-驱动安装与卸载.bat"
-          $p = Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","install" -Wait -PassThru -NoNewWindow
-          "bat exit code: $($p.ExitCode)"
-          Start-Sleep -Seconds 5
+          # The bat ends by starting FxSound.exe, so -Wait would block until the app closes.
+          Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","install" -NoNewWindow | Out-Null
+          $deadline = (Get-Date).AddSeconds(120)
+          $dev = $null
+          do {
+            Start-Sleep -Seconds 4
+            $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'Root\\FXVAD' -or $_.InstanceId -match 'ROOT\\MEDIA' }
+            "waiting for the device: $($dev.Count)"
+          } while (-not $dev -and (Get-Date) -lt $deadline)
           # the bat starts the app by itself, close it so the test below gets a clean start
           taskkill /f /im FxSound.exe 2>$null | Out-Null
-          Start-Sleep -Seconds 2
-          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'Root\\FXVAD' }
+          Start-Sleep -Seconds 3
+          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound Audio Enhancer' }
           $dev | Format-Table FriendlyName, Status, Class, InstanceId -AutoSize
           if (-not $dev) { throw "the device was not created by the bat" }
           if ($dev.Status -ne 'OK') { throw "the device is not OK: $($dev.Status)" }
@@ -96,7 +102,7 @@ jobs:
           $p = Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","uninstall" -Wait -PassThru -NoNewWindow
           "bat exit code: $($p.ExitCode)"
           Start-Sleep -Seconds 3
-          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'Root\\FXVAD' }
+          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound Audio Enhancer' }
           "after uninstall devices: $($dev.Count)"
           if ($dev) { throw "the device survived the uninstall" }
           $pkg = pnputil /enum-drivers | Select-String -Pattern 'fxvad'
@@ -110,7 +116,7 @@ jobs:
           "bat exit code: $($p.ExitCode)"
           Start-Sleep -Seconds 5
           taskkill /f /im FxSound.exe 2>$null | Out-Null
-          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.InstanceId -match 'Root\\FXVAD' }
+          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound Audio Enhancer' }
           $dev | Format-Table FriendlyName, Status -AutoSize
           if (-not $dev) { throw "the device could not be created the second time" }
 

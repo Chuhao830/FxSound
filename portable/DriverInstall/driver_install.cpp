@@ -102,6 +102,19 @@ static int do_install(const std::wstring& inf, const std::wstring& hwid)
         return 3;
     }
 
+    if (count_devices(hwid, false) > 0)
+    {
+        say(L"device %s already exists, reinstalling its driver", hwid.c_str());
+        BOOL reboot = FALSE;
+        if (!UpdateDriverForPlugAndPlayDevicesW(NULL, hwid.c_str(), inf.c_str(), INSTALLFLAG_FORCE, &reboot))
+        {
+            say(L"error: UpdateDriverForPlugAndPlayDevices failed (%lu)", GetLastError());
+            return 6;
+        }
+        say(L"driver refreshed");
+        return 0;
+    }
+
     HDEVINFO set = SetupDiCreateDeviceInfoList(&class_guid, NULL);
     if (set == INVALID_HANDLE_VALUE)
     {
