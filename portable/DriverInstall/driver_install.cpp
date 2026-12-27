@@ -17,6 +17,7 @@
 #include <newdev.h>
 #include <cfgmgr32.h>
 #include <cstdio>
+#include <cwctype>
 #include <cstdarg>
 #include <string>
 #include <vector>
@@ -230,6 +231,78 @@ static int do_remove(const std::wstring& hwid)
     return 0;
 }
 
+// Removes the driver package that Windows published as oemNN.inf, matching it by
+// the INF file name inside it. Deleting the package keeps a later reinstall from
+// picking a stale copy out of the driver store.
+static int do_remove_driver(const std::wstring& inf_file_name)
+{
+    wchar_t windows_dir[MAX_PATH] = { 0 };
+    GetWindowsDirectoryW(windows_dir, MAX_PATH);
+
+    std::wstring pattern = std::wstring(windows_dir) + L"\\INF\\oem*.inf";
+    WIN32_FIND_DATAW found = { 0 };
+    HANDLE search = FindFirstFileW(pattern.c_str(), &found);
+    if (search == INVALID_HANDLE_VALUE)
+    {
+        say(L"no published driver package found");
+        return 0;
+    }
+
+    std::wstring needle = inf_file_name;
+    for (auto& ch : needle)
+    {
+        ch = (wchar_t)towlower(ch);
+    }
+
+    int removed = 0;
+    do
+    {
+        std::wstring path = std::wstring(windows_dir) + L"\\INF\\" + found.cFileName;
+        HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+        if (file == INVALID_HANDLE_VALUE)
+        {
+            continue;
+        }
+
+        DWORD size = GetFileSize(file, NULL);
+        std::vector<char> data(size + 1, 0);
+        DWORD read = 0;
+        ReadFile(file, data.data(), size, &read, NULL);
+        CloseHandle(file);
+
+        std::string content(data.data(), read);
+        for (auto& ch : content)
+        {
+            ch = (char)tolower((unsigned char)ch);
+        }
+
+        std::string narrow(needle.begin(), needle.end());
+        if (content.find(narrow) == std::string::npos)
+        {
+            continue;
+        }
+
+        if (SetupUninstallOEMInfW(found.cFileName, SUOI_FORCEDELETE, NULL))
+        {
+            ++removed;
+            say(L"driver package %s removed", found.cFileName);
+        }
+        else
+        {
+            say(L"warning: cannot remove %s (%lu)", found.cFileName, GetLastError());
+        }
+    } while (FindNextFileW(search, &found));
+
+    FindClose(search);
+
+    if (removed == 0)
+    {
+        say(L"no driver package matched %s", inf_file_name.c_str());
+    }
+
+    return 0;
+}
+
 int wmain(int argc, wchar_t** argv)
 {
     if (argc < 3)
@@ -252,6 +325,11 @@ int wmain(int argc, wchar_t** argv)
     if (action == L"remove")
     {
         return do_remove(argv[2]);
+    }
+
+    if (action == L"removedriver")
+    {
+        return do_remove_driver(argv[2]);
     }
 
     if (action == L"status")

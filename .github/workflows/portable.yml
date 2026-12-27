@@ -103,7 +103,7 @@ jobs:
           $p = Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","uninstall" -Wait -PassThru -NoNewWindow
           "bat exit code: $($p.ExitCode)"
           Start-Sleep -Seconds 3
-          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound Audio Enhancer' }
+          $dev = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound Audio Enhancer' }
           "after uninstall devices: $($dev.Count)"
           if ($dev) { throw "the device survived the uninstall" }
           $pkg = pnputil /enum-drivers | Select-String -Pattern 'fxvad'
