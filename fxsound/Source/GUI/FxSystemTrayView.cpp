@@ -208,13 +208,28 @@ void FxSystemTrayView::addIcon()
     nid.uCallbackMessage = WMAPP_FXTRAYICON;
     nid.hWnd = hWnd;
     lstrcpy(nid.szTip, L"FxSound");
-    Shell_NotifyIcon(NIM_ADD, &nid);
+    if (!Shell_NotifyIcon(NIM_ADD, &nid))
+    {
+        FxController::getInstance().logMessage("Tray icon add failed, error " + String((int)GetLastError()) + "\n");
+    }
 
     // NOTIFYICON_VERSION_4 is prefered
     nid.uVersion = NOTIFYICON_VERSION_4;
     Shell_NotifyIcon(NIM_SETVERSION, &nid);
 
     setVisible(true);
+}
+
+void FxSystemTrayView::restoreIcon()
+{
+    // Delete first: adding a GUID icon that Explorer still thinks it owns is a no-op
+    // failure, so drop any stale registration before registering it again.
+    NOTIFYICONDATA nid = { sizeof(nid) };
+    nid.uFlags = NIF_GUID;
+    nid.guidItem = trayIconGuid_;
+    Shell_NotifyIcon(NIM_DELETE, &nid);
+
+    addIcon();
 }
 
 void FxSystemTrayView::showContextMenu()

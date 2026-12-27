@@ -39,6 +39,11 @@ public:
 	void setStatus(bool power, bool processing);
 	Point<int> getSystemTrayWindowPosition(int width, int height);
 
+	// Re-registers the tray icon from scratch. Explorer can drop an icon (or another
+	// instance may have taken the GUID), so the window-close path calls this to make
+	// sure the icon is really there once the main window is hidden.
+	void restoreIcon();
+
 private:
 	static constexpr int MENU_ID_OPEN = 1;
 	static constexpr int MENU_ID_POWER = 2;

@@ -95,6 +95,10 @@ public:
 
     void shutdown() override
     {
+        // Leaves a trace in fxsound.log so a "the app vanished" report can be told apart
+        // from a crash (crash writes a dump instead of reaching this line).
+        FxController::getInstance().logMessage("Shutdown: application is exiting\n");
+
         if (main_window_.get() != nullptr)
         {
             FxController::getInstance().autoSaveModifiedPreset();

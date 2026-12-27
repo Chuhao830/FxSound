@@ -975,12 +975,22 @@ ViewType FxController::getCurrentView()
 
 void FxController::hideMainWindow()
 {
+	logMessage("Close button pressed: hiding main window\n");
+
 	if (main_window_->isOnDesktop())
 	{
 		main_window_->removeFromDesktop();
 		main_window_->setVisible(false);
 		settings_.setBool("run_minimized", true);
 	}
+
+	// Keep the app reachable: make sure the tray icon is present after the window goes away.
+	if (system_tray_view_ != nullptr)
+	{
+		system_tray_view_->restoreIcon();
+	}
+
+	logMessage("Main window hidden, tray icon restored\n");
 
 	if (minimize_tip_)
 	{
