@@ -113,11 +113,16 @@ jobs:
         shell: pwsh
         run: |
           $bat = "$PWD\out\Sound\FxSound-驱动安装与卸载.bat"
-          $p = Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","install" -Wait -PassThru -NoNewWindow
-          "bat exit code: $($p.ExitCode)"
-          Start-Sleep -Seconds 5
+          Start-Process -FilePath cmd.exe -ArgumentList "/c","`"$bat`"","install" -NoNewWindow | Out-Null
+          $deadline = (Get-Date).AddSeconds(120)
+          do {
+            Start-Sleep -Seconds 4
+            $dev = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound Audio Enhancer' }
+            "waiting for the device: $($dev.Count)"
+          } while (-not $dev -and (Get-Date) -lt $deadline)
           taskkill /f /im FxSound.exe 2>$null | Out-Null
-          $dev = Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound Audio Enhancer' }
+          Start-Sleep -Seconds 3
+          $dev = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound Audio Enhancer' }
           $dev | Format-Table FriendlyName, Status -AutoSize
           if (-not $dev) { throw "the device could not be created the second time" }
 
