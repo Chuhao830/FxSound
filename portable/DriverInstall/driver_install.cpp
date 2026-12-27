@@ -234,6 +234,8 @@ static int do_remove(const std::wstring& hwid)
 // Removes every MEDIA class device that looks like the FxSound virtual device -
 // used by the leftover cleanup script, where the hardware id may come from the
 // official installer (ROOT\MEDIA) as well as from ours (Root\FXVAD).
+static const GUID kMediaClass = { 0x4d36e96c, 0xe325, 0x11ce, { 0xbf, 0xc1, 0x08, 0x00, 0x2b, 0xe1, 0x03, 0x18 } };
+
 static int do_remove_all()
 {
     HDEVINFO set = SetupDiGetClassDevsW(&kMediaClass, NULL, NULL, DIGCF_PRESENT);
