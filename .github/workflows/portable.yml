@@ -86,9 +86,15 @@ jobs:
           $dev = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'FxSound' }
           "devices after cleanup: $($dev.Count)"
           if ($dev) { throw "the device survived the cleanup" }
-          $pkg = pnputil /enum-drivers | Select-String -Pattern 'fxvad'
-          "driver package lines after cleanup: $($pkg.Count)"
-          if ($pkg.Count -gt 0) { throw "the driver package survived the cleanup" }
+          $enum = (pnputil /enum-drivers | Out-String)
+          $enum | Set-Content "$PWD\out\shots\cleanup-drivers.txt" -Encoding utf8
+          $pkg = [regex]::Matches($enum, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf')
+          "driver package matches after cleanup: $($pkg.Count)"
+          if ($pkg.Count -gt 0) {
+            $enum -split "`r`n" | Select-String -Pattern 'Published|Original|Provider|Class' -Context 0,0 | Out-String
+            pnputil /enum-drivers | Out-String
+            throw "the driver package survived the cleanup"
+          }
           "program files exists after cleanup: $(Test-Path 'C:\Program Files\FxSound')"
           "service FXVAD: $((Get-Service FXVAD -ErrorAction SilentlyContinue).Status)"
           "run key: $(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name FxSound -ErrorAction SilentlyContinue)"

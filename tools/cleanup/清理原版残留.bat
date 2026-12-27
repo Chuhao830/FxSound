@@ -45,12 +45,23 @@ for /f "usebackq delims=" %%i in ("%TMPD%\dev.txt") do (
 )
 
 echo [3/8] 删除驱动包...
+set "PASS=1"
+:delpkg
 pnputil /enum-drivers > "%TMPD%\drv.txt" 2>nul
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$t = Get-Content -Raw '%TMPD%\drv.txt'; [regex]::Matches($t, 'Published Name:\s*(\S+)[\s\S]{0,600}?Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf') | ForEach-Object { $_.Groups[1].Value }" > "%TMPD%\oem.txt" 2>nul
+set "FOUND="
 for /f "usebackq delims=" %%i in ("%TMPD%\oem.txt") do (
-    echo     删除驱动包 %%i
+    set "FOUND=1"
+    echo     删除驱动包 %%i（第 %PASS% 轮）
     pnputil /delete-driver "%%i" /uninstall /force >nul 2>&1
 )
+if defined FOUND (
+    if "%PASS%"=="1" (
+        set "PASS=2"
+        goto delpkg
+    )
+)
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$t = Get-Content -Raw '%TMPD%\drv.txt'; $m = [regex]::Matches($t, 'Original Name:\s*(?:fxvad|dfx)[^\s]*\.inf'); if ($m.Count -eq 0) { '驱动包：已清除' } else { '驱动包：仍有 ' + $m.Count + ' 个残留（可能在重启后彻底移除）' }"
 
 echo [4/8] 停止并删除驱动服务...
 sc stop FXVAD >nul 2>&1
