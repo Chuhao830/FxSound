@@ -5,6 +5,8 @@ on: workflow_dispatch
 jobs:
   portable:
     runs-on: windows-latest
+    env:
+      FX_NOPAUSE: "1"
     steps:
       - uses: actions/checkout@v4
 
