@@ -484,11 +484,13 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 		thumb_disc = thumb_disc.withSaturation(0.0f);
 	}
 
-	const auto bounds = Rectangle<int>(x, y, width, height).toFloat().reduced(2.0f);
+	const auto bounds = Rectangle<int>(x, y, width, height).toFloat().reduced(1.0f);
 	const float radius = jmin(bounds.getWidth(), bounds.getHeight()) * 0.5f;
-	const float line_width = 5.0f;
+	const float line_width = 6.0f;
 	const float half_width = line_width * 0.5f;
-	const float arc_radius = radius - half_width;
+	const float thumb_size = (float)getSliderThumbRadius(slider);
+	// Leave room for the thumb, which straddles the arc, inside the component.
+	const float arc_radius = jmax(line_width, radius - thumb_size);
 	const float centre_x = bounds.getCentreX();
 	const float centre_y = bounds.getCentreY();
 
@@ -565,10 +567,10 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 		return alpha;
 	};
 
-	const float thumb_radius = (float)getSliderThumbRadius(slider);
+	const float thumb_radius = thumb_size;
 	const float thumb_x = centre_x + arc_radius * std::sin(to_angle);
 	const float thumb_y = centre_y - arc_radius * std::cos(to_angle);
-	const float dot_radius = jmax(1.8f, thumb_radius * 0.36f);
+	const float dot_radius = jmax(2.0f, thumb_radius * 0.38f);
 	const float gap_radius = thumb_radius + 2.0f;
 
 	// The arc is knocked out around the thumb, the same way the original artwork

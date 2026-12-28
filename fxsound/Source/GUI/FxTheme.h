@@ -48,8 +48,8 @@ public:
     static constexpr float CHIP_CORNER_RADIUS = 3.0f;         // hotkey chips, tooltips
     static constexpr float NOTIFICATION_CORNER_RADIUS = 10.0f;// notification banner
 	static constexpr int TITLE_BAR_HEIGHT = 57;
-	static constexpr int SLIDER_THUMB_RADIUS = 8;
-    static constexpr int ROTARY_SLIDER_THUMB_RADIUS = 5;
+	static constexpr int SLIDER_THUMB_RADIUS = 10;
+    static constexpr int ROTARY_SLIDER_THUMB_RADIUS = 7;
 	static constexpr int COMBOBOX_BUTTON_SIZE = 18;
 	static constexpr int COMBOBOX_BUTTON_MARGIN = 6;
 

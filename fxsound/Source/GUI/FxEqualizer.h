@@ -100,7 +100,7 @@ private:
 	static constexpr int SLIDER_HEIGHT = 180;
 	static constexpr int LABEL_HEIGHT = 11;
 	static constexpr int SMALL_FONT = 10;
-    static constexpr int ROTARY_SLIDER_HEIGHT = 36;
+    static constexpr int ROTARY_SLIDER_HEIGHT = 46;
 	static constexpr int X_MARGIN = 16;
 	static constexpr int Y_MARGIN = 8;
 
