@@ -338,7 +338,7 @@ namespace
 	}
 }
 
-void FxTheme::drawSupersampled(juce::Graphics& g, int x, int y, int w, int h,
+void FxTheme::drawSupersampled(juce::Graphics& g, int x, int y, int w, int h, float display_scale,
 							   const std::function<void(juce::Graphics&)>& paint)
 {
 	if (paint == nullptr || w < 1 || h < 1)
@@ -348,7 +348,7 @@ void FxTheme::drawSupersampled(juce::Graphics& g, int x, int y, int w, int h,
 
 	constexpr int supersample = 6;
 
-	const float scale = juce::jmax(1.0f, g.getCurrentTransform().getScaleFactor());
+	const float scale = juce::jmax(1.0f, display_scale);
 	const int device_w = juce::jmax(1, juce::roundToInt(static_cast<float>(w) * scale));
 	const int device_h = juce::jmax(1, juce::roundToInt(static_cast<float>(h) * scale));
 	const float factor = static_cast<float>(supersample) * static_cast<float>(device_w) / static_cast<float>(w);
@@ -387,7 +387,8 @@ void FxTheme::drawSmoothDrawable(juce::Graphics& g, juce::Drawable* drawable, ju
 	const int w = juce::jmax(1, juce::roundToInt(area.getWidth()));
 	const int h = juce::jmax(1, juce::roundToInt(area.getHeight()));
 
-	drawSupersampled(g, x, y, w, h, [drawable, x, y, w, h](juce::Graphics& gg)
+	drawSupersampled(g, x, y, w, h, juce::Desktop::getInstance().getGlobalScaleFactor(),
+		[drawable, x, y, w, h](juce::Graphics& gg)
 	{
 		drawable->drawWithin(gg, juce::Rectangle<float>((float)x, (float)y, (float)w, (float)h),
 			juce::RectanglePlacement::centred, 1.0f);
@@ -469,7 +470,7 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 
     };
 
-    drawSupersampled(g, x, y, width, height, paint_contents);
+    drawSupersampled(g, x, y, width, height, slider.getDesktopScaleFactor(), paint_contents);
 }
 
 int FxTheme::getSliderThumbRadius(Slider& slider)

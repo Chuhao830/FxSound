@@ -69,7 +69,7 @@ public:
 	// pixels on the CPU and blits the result 1:1. The window back end therefore
 	// never has to resample anything, which is what turned the round thumbs and the
 	// knob arcs into stair steps on machines whose blitter does not filter.
-	static void drawSupersampled(juce::Graphics& g, int x, int y, int w, int h,
+	static void drawSupersampled(juce::Graphics& g, int x, int y, int w, int h, float display_scale,
 								 const std::function<void(juce::Graphics&)>& paint);
 
 	FxTheme();
