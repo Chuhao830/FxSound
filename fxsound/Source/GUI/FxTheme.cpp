@@ -38,7 +38,7 @@ namespace
 		}
 
 		auto* pixel = reinterpret_cast<juce::PixelARGB*>(data.getPixelPointer(x, y));
-		pixel->blend(colour.withAlpha(juce::jlimit(0.0f, 1.0f, alpha)).getPixelARGB());
+		pixel->blend(colour.withMultipliedAlpha(juce::jlimit(0.0f, 1.0f, alpha)).getPixelARGB());
 	}
 
 	// Round thumb: a filled disc with a small dark centre, both anti-aliased
@@ -292,7 +292,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		g.setGradientFill(ColourGradient(colour1, { 0, 0 }, colour2, { 0, (float)height }, false));
 		g.drawDashedLine(Line<float>(static_cast<float>(x+width/2), static_cast<float>(y), static_cast<float>(x+width/2), static_cast<float>(y+height)), dash_lengths, _countof(dash_lengths), 1.0f);
 
-        auto thumb_colour = Colour(FXCOLOR(SliderHighlight));
+        auto thumb_colour = Colour(FXCOLOR(SliderTrack));
 
         if (!slider.isEnabled())
         {
@@ -331,7 +331,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		g.setFillType(colour);
 		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), sliderPos, 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
 
-        auto thumb_colour = Colour(FXCOLOR(SliderHighlight));
+        auto thumb_colour = Colour(FXCOLOR(SliderTrack));
 
         if (!slider.isEnabled())
         {
@@ -474,7 +474,7 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 
 	auto outline = slider.findColour(Slider::rotarySliderOutlineColourId);
 	auto fill = slider.findColour(Slider::rotarySliderFillColourId);
-	auto thumb_disc = Colour(FXCOLOR(SliderHighlight));
+	auto thumb_disc = fill;
 	auto thumb_dot = Colour(0xff0f0f0f);
 
 	if (!slider.isEnabled())
@@ -482,7 +482,6 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 		outline = outline.withSaturation(0.0f);
 		fill = fill.withSaturation(0.0f);
 		thumb_disc = thumb_disc.withSaturation(0.0f);
-		thumb_dot = thumb_dot.withSaturation(0.0f);
 	}
 
 	const auto bounds = Rectangle<int>(x, y, width, height).toFloat().reduced(2.0f);
