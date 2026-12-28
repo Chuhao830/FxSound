@@ -20,10 +20,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "FxSystemTrayView.h"
 #include "../Utils/SysInfo/SysInfo.h"
 
-// {A8E96325-5269-443C-A0D8-0D02562FE553}
-const GUID FxSystemTrayView::trayIconGuid_ =
-{ 0xa8e96325, 0x5269, 0x443c, { 0xa0, 0xd8, 0xd, 0x2, 0x56, 0x2f, 0xe5, 0x53 } };
-
 
 FxSystemTrayView::FxSystemTrayView()
 {
@@ -57,10 +53,14 @@ FxSystemTrayView::~FxSystemTrayView()
     SetWindowLongPtr(hWnd, GWLP_WNDPROC, (LONG_PTR)componentWndProc_);
     SetWindowLongPtr(hWnd, GWLP_USERDATA, NULL);
 
-    NOTIFYICONDATA nid = { sizeof(nid) };
-    nid.uFlags = NIF_GUID;
-    nid.guidItem = trayIconGuid_;
-    Shell_NotifyIcon(NIM_DELETE, &nid);
+    if (tray_icon_added_)
+    {
+        NOTIFYICONDATA nid = { sizeof(nid) };
+        nid.hWnd = hWnd;
+        nid.uID = TRAY_ICON_ID;
+        Shell_NotifyIcon(NIM_DELETE, &nid);
+        tray_icon_added_ = false;
+    }
 
     removeFromDesktop();
 }
@@ -89,8 +89,9 @@ void FxSystemTrayView::setStatus(bool power, bool processing)
 
     NOTIFYICONDATA nid = { sizeof(nid) };
 
-    nid.uFlags = NIF_ICON | NIF_TIP | NIF_SHOWTIP | NIF_GUID;
-    nid.guidItem = trayIconGuid_;
+    nid.uFlags = NIF_ICON | NIF_TIP | NIF_SHOWTIP;
+    nid.hWnd = (HWND)getWindowHandle();
+    nid.uID = TRAY_ICON_ID;
     if (power)
     {
         if (processing)
@@ -135,7 +136,7 @@ Point<int> FxSystemTrayView::getSystemTrayWindowPosition(int width, int height)
 
     icon_id.cbSize = sizeof(NOTIFYICONIDENTIFIER);
     icon_id.hWnd = hWnd;
-    icon_id.guidItem = trayIconGuid_;
+    icon_id.uID = TRAY_ICON_ID;
 
     if (FAILED(Shell_NotifyIconGetRect(&icon_id, &rect)))
     {
@@ -175,10 +176,10 @@ Point<int> FxSystemTrayView::getSystemTrayWindowPosition(int width, int height)
 
 void FxSystemTrayView::addIcon()
 {
-    NOTIFYICONDATA nid = { sizeof(nid) };
-
     HINSTANCE hInst = GetModuleHandle(NULL);
     HWND hWnd = (HWND)getWindowHandle();
+
+    HICON icon = NULL;
 
     if (FxModel::getModel().getPowerState())
     {
@@ -186,48 +187,84 @@ void FxSystemTrayView::addIcon()
         {
             if (FxTheme::getThemeMode() == FxThemeMode::Dark)
             {
-                nid.hIcon = LoadIcon(hInst, L"IDI_LOGO_RED");
+                icon = LoadIcon(hInst, L"IDI_LOGO_RED");
             }
             else
             {
-                nid.hIcon = LoadIcon(hInst, L"IDI_LOGO_BLUE");
+                icon = LoadIcon(hInst, L"IDI_LOGO_BLUE");
             }
         }
         else
         {
-            nid.hIcon = LoadIcon(hInst, L"IDI_LOGO_WHITE");
+            icon = LoadIcon(hInst, L"IDI_LOGO_WHITE");
         }
     }
     else
     {
-        nid.hIcon = LoadIcon(hInst, L"IDI_LOGO_GRAY");
+        icon = LoadIcon(hInst, L"IDI_LOGO_GRAY");
     }
 
-    nid.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE | NIF_SHOWTIP | NIF_GUID;
-    nid.guidItem = trayIconGuid_;
-    nid.uCallbackMessage = WMAPP_FXTRAYICON;
-    nid.hWnd = hWnd;
-    lstrcpy(nid.szTip, L"FxSound");
-    if (!Shell_NotifyIcon(NIM_ADD, &nid))
+    if (icon == NULL)
     {
-        FxController::getInstance().logMessage("Tray icon add failed, error " + String((int)GetLastError()) + "\n");
+        icon = LoadIcon(hInst, L"IDI_LOGO_BLUE");
     }
 
-    // NOTIFYICON_VERSION_4 is prefered
-    nid.uVersion = NOTIFYICON_VERSION_4;
-    Shell_NotifyIcon(NIM_SETVERSION, &nid);
+    // The icon is identified by this window plus a plain id. A fixed GUID used to be
+    // used here, and when the same GUID was still registered by another FxSound
+    // install Shell_NotifyIcon answered E_FAIL, leaving the app running with no icon
+    // at all. A window-scoped id cannot collide with anybody else.
+    for (int attempt = 1; attempt <= 5; attempt++)
+    {
+        NOTIFYICONDATA nid = { sizeof(nid) };
+        nid.hWnd = hWnd;
+        nid.uID = TRAY_ICON_ID;
+        nid.uFlags = NIF_ICON | NIF_TIP | NIF_MESSAGE | NIF_SHOWTIP;
+        nid.uCallbackMessage = WMAPP_FXTRAYICON;
+        nid.hIcon = icon;
+        lstrcpy(nid.szTip, L"FxSound");
+
+        if (Shell_NotifyIcon(NIM_ADD, &nid))
+        {
+            nid.uVersion = NOTIFYICON_VERSION_4;
+            Shell_NotifyIcon(NIM_SETVERSION, &nid);
+
+            if (!tray_icon_added_)
+            {
+                FxController::getInstance().logMessage("Tray icon added\n");
+            }
+            tray_icon_added_ = true;
+            setVisible(true);
+            return;
+        }
+
+        auto error = (int)GetLastError();
+        FxController::getInstance().logMessage("Tray icon add failed, attempt " + String(attempt)
+            + ", error " + String(error) + " (0x" + String::toHexString(error).toUpperCase() + ")\n");
+
+        // Explorer may still be starting up when the app launches; give it a moment.
+        Thread::sleep(200);
+    }
+
+    tray_icon_added_ = false;
+    FxController::getInstance().logMessage("Tray icon could not be created, the main window stays reachable\n");
 
     setVisible(true);
 }
 
 void FxSystemTrayView::restoreIcon()
 {
-    // Delete first: adding a GUID icon that Explorer still thinks it owns is a no-op
-    // failure, so drop any stale registration before registering it again.
-    NOTIFYICONDATA nid = { sizeof(nid) };
-    nid.uFlags = NIF_GUID;
-    nid.guidItem = trayIconGuid_;
-    Shell_NotifyIcon(NIM_DELETE, &nid);
+    HWND hWnd = (HWND)getWindowHandle();
+
+    // Drop whatever Explorer still holds for this id first, otherwise the add is a
+    // no-op and the window-close path would hide the app for good.
+    if (tray_icon_added_)
+    {
+        NOTIFYICONDATA nid = { sizeof(nid) };
+        nid.hWnd = hWnd;
+        nid.uID = TRAY_ICON_ID;
+        Shell_NotifyIcon(NIM_DELETE, &nid);
+        tray_icon_added_ = false;
+    }
 
     addIcon();
 }
@@ -435,8 +472,9 @@ void FxSystemTrayView::showNotification()
         {
             NOTIFYICONDATA nid = { sizeof(nid) };
 
-            nid.uFlags = NIF_INFO | NIF_GUID | NIF_REALTIME;
-            nid.guidItem = trayIconGuid_;
+            nid.uFlags = NIF_INFO | NIF_REALTIME;
+            nid.hWnd = (HWND)getWindowHandle();
+            nid.uID = TRAY_ICON_ID;
             nid.dwInfoFlags = NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME;
 
             String title = L"FxSound";
@@ -487,8 +525,9 @@ LRESULT CALLBACK FxSystemTrayView::wndProc(HWND hwnd, UINT message, WPARAM wPara
         case NIN_BALLOONUSERCLICK:
         {
             NOTIFYICONDATA nid = { sizeof(nid) };
-            nid.uFlags = NIF_SHOWTIP | NIF_GUID;
-            nid.guidItem = trayIconGuid_;
+            nid.uFlags = NIF_SHOWTIP;
+            nid.hWnd = hwnd;
+            nid.uID = TRAY_ICON_ID;
             Shell_NotifyIcon(NIM_MODIFY, &nid);
         }
         break;

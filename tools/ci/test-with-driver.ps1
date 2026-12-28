@@ -121,6 +121,16 @@ if (Test-Path $log) {
     if ($text -match 'DFX not enabled') {
         Add-Fail "the app still treated the device as missing"
     }
+    # The tray icon is identified by the window plus a plain id; a refusal here means
+    # the app would keep running with no way back to the window.
+    if ($text -match 'Tray icon add failed') {
+        Add-Fail "Shell_NotifyIcon refused the tray icon"
+    }
+    if ($text -match 'Tray icon added') {
+        Add-Line "tray icon registered"
+    } else {
+        Add-Fail "no confirmation that the tray icon was created"
+    }
 } else {
     Add-Fail "no fxsound.log was written"
 }

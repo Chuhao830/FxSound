@@ -180,6 +180,26 @@ else {
     Add-Line "no crash dump"
 }
 
+# The tray icon must really be created: hiding the window without it would leave the
+# app running with no visible way back.
+$log_file = Join-Path $appdata "fxsound.log"
+if (Test-Path $log_file) {
+    $log_text = Get-Content $log_file -Raw
+    if ($log_text -match 'Tray icon add failed') {
+        Add-Line "FAIL: Shell_NotifyIcon refused the tray icon"
+        $lines | Set-Content $report
+        throw "the tray icon could not be created"
+    }
+    if ($log_text -match 'Tray icon added') {
+        Add-Line "tray icon registered"
+    }
+    else {
+        Add-Line "FAIL: no confirmation that the tray icon was created"
+        $lines | Set-Content $report
+        throw "the tray icon was never created"
+    }
+}
+
 # Now do what the user did: click the main window's close button while the app is in this
 # degraded (no device) state, and check that it only hides to the tray.
 if ($main.Count -gt 0) {

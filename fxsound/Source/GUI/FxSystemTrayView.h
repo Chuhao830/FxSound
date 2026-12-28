@@ -39,10 +39,14 @@ public:
 	void setStatus(bool power, bool processing);
 	Point<int> getSystemTrayWindowPosition(int width, int height);
 
-	// Re-registers the tray icon from scratch. Explorer can drop an icon (or another
-	// instance may have taken the GUID), so the window-close path calls this to make
-	// sure the icon is really there once the main window is hidden.
+	// Re-registers the tray icon from scratch. Explorer can drop an icon when it
+	// restarts, so the window-close path calls this to make sure the icon is really
+	// there once the main window is hidden.
 	void restoreIcon();
+
+	// False while Shell_NotifyIcon refused to create the icon. The close path must
+	// not hide the only window in that state, or the app becomes invisible.
+	bool isIconAvailable() const { return tray_icon_added_; }
 
 private:
 	static constexpr int MENU_ID_OPEN = 1;
@@ -53,7 +57,10 @@ private:
 	static constexpr int PRESET_MENU_ID_START = 101;
 	static constexpr int OUTPUT_MENU_ID_START = 201;
 	static constexpr int WMAPP_FXTRAYICON = WM_APP + 1;
-	static const GUID trayIconGuid_;
+	// The tray icon is identified by this window plus a plain id, never by a GUID:
+	// a fixed GUID can already be owned by another install and then NIM_ADD is
+	// rejected with E_FAIL, which leaves the app running without any icon.
+	static constexpr UINT TRAY_ICON_ID = 1;
 
 	static LRESULT CALLBACK wndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
 
@@ -67,6 +74,7 @@ private:
 	FxNotification notification_;
 	WNDPROC componentWndProc_;
 	UINT taskbar_created_message_;
+	bool tray_icon_added_ = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(FxSystemTrayView)
 };

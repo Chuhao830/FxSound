@@ -1057,6 +1057,16 @@ void FxController::hideMainWindow()
 	if (system_tray_view_ != nullptr)
 	{
 		system_tray_view_->restoreIcon();
+
+		// Without an icon there is no way back to the window, so never hide the last
+		// visible window in that state.
+		if (!system_tray_view_->isIconAvailable())
+		{
+			main_window_->setVisible(true);
+			settings_.setBool("run_minimized", false);
+			logMessage("Main window kept visible: the tray icon is not available\n");
+			return;
+		}
 	}
 
 	logMessage("Main window hidden, tray icon restored\n");
