@@ -21,6 +21,65 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "FxLanguage.h"
 #include "FxComboBox.h"
 
+namespace
+{
+	// A shape drawn with an exact, one pixel wide coverage ramp stays crisp at any
+	// size, which resampling a tiny sprite never does.
+	inline float pixel_coverage(float signed_distance)
+	{
+		return juce::jlimit(0.0f, 1.0f, 0.5f - signed_distance);
+	}
+
+	void blend_pixel(juce::Image::BitmapData& data, int x, int y, juce::Colour colour, float alpha)
+	{
+		if (alpha <= 0.001f)
+		{
+			return;
+		}
+
+		auto* pixel = reinterpret_cast<juce::PixelARGB*>(data.getPixelPointer(x, y));
+		pixel->blend(colour.withAlpha(juce::jlimit(0.0f, 1.0f, alpha)).getPixelARGB());
+	}
+
+	// Round thumb: a filled disc with a small dark centre, both anti-aliased
+	// analytically so the outline is clean instead of stepped.
+	void draw_round_thumb(juce::Graphics& g, float centre_x, float centre_y, float radius,
+						  juce::Colour disc, juce::Colour dot)
+	{
+		if (radius <= 0.0f)
+		{
+			return;
+		}
+
+		const int size = juce::roundToInt(radius * 2.0f) + 2;
+		const int left = juce::roundToInt(centre_x - (float)size * 0.5f);
+		const int top = juce::roundToInt(centre_y - (float)size * 0.5f);
+
+		juce::Image image(juce::Image::ARGB, size, size, true);
+		juce::Image::BitmapData data(image, juce::Image::BitmapData::writeOnly);
+
+		const float cx = centre_x - (float)left;
+		const float cy = centre_y - (float)top;
+		const float dot_radius = juce::jmax(1.0f, radius * 0.4f);
+
+		for (int y = 0; y < size; ++y)
+		{
+			for (int x = 0; x < size; ++x)
+			{
+				const float dx = (float)x + 0.5f - cx;
+				const float dy = (float)y + 0.5f - cy;
+				const float r = std::sqrt(dx * dx + dy * dy);
+
+				blend_pixel(data, x, y, disc, pixel_coverage(r - radius));
+				blend_pixel(data, x, y, dot, pixel_coverage(r - dot_radius));
+			}
+		}
+
+		g.drawImageAt(image, left, top);
+	}
+}
+
+
 const uint32 FxTheme::theme_colors_[FxThemeMode::NumModes][FxColor::NumColors] =
 { { 0x181818, 0x181818, 0x383838, 0x2b2b2b, 0xb1b1b1, 0x000000, 0xffffff, 0x0c0c0c, 0xffffff,
 	0x000000, 0xd51535, 0xe63462, 0x7f7f7f, 0x009cdd, 0xd51535, 0x0f0f0f, 0xe33250, 0xf7546f,
@@ -233,10 +292,15 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		g.setGradientFill(ColourGradient(colour1, { 0, 0 }, colour2, { 0, (float)height }, false));
 		g.drawDashedLine(Line<float>(static_cast<float>(x+width/2), static_cast<float>(y), static_cast<float>(x+width/2), static_cast<float>(y+height)), dash_lengths, _countof(dash_lengths), 1.0f);
 
-        if (slider.isEnabled())
-		    drawSmoothDrawable(g, slider_thumb_.get(), Rectangle<float>(static_cast<float>(x + width / 2) - radius, sliderPos - radius, radius * 2, radius * 2));
-        else
-            drawSmoothDrawable(g, slider_thumb_grey_.get(), Rectangle<float>(static_cast<float>(x + width / 2) - radius, sliderPos - radius, radius * 2, radius * 2));
+        auto thumb_colour = Colour(FXCOLOR(SliderHighlight));
+
+        if (!slider.isEnabled())
+        {
+            thumb_colour = thumb_colour.withSaturation(0.0f);
+        }
+
+        draw_round_thumb(g, static_cast<float>(x + width / 2), sliderPos, radius, thumb_colour,
+                         slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff5a5a5a));
 
         if (slider.getThumbBeingDragged() >= 0 || slider.hasKeyboardFocus(true))
         {
@@ -267,10 +331,15 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		g.setFillType(colour);
 		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), sliderPos, 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
 
-        if (slider.isEnabled())
-		    drawSmoothDrawable(g, slider_thumb_.get(), Rectangle<float>(sliderPos - radius, static_cast<float>(y + height / 2) - radius, radius * 2.0f, radius * 2.0f));
-        else
-            drawSmoothDrawable(g, slider_thumb_grey_.get(), Rectangle<float>(sliderPos - radius, static_cast<float>(y + height / 2) - radius, radius * 2.0f, radius * 2.0f));
+        auto thumb_colour = Colour(FXCOLOR(SliderHighlight));
+
+        if (!slider.isEnabled())
+        {
+            thumb_colour = thumb_colour.withSaturation(0.0f);
+        }
+
+        draw_round_thumb(g, sliderPos, static_cast<float>(y + height / 2), radius, thumb_colour,
+                         slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff5a5a5a));
 	
 		if (slider.hasKeyboardFocus(true))
 		{
@@ -396,81 +465,138 @@ void FxTheme::drawSmoothDrawable(juce::Graphics& g, juce::Drawable* drawable, ju
 }
 
 void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height, float sliderPos,
-                                const float rotaryStartAngle, const float rotaryEndAngle, Slider& slider)
+								const float rotaryStartAngle, const float rotaryEndAngle, Slider& slider)
 {
-    if (width <= 0 || height <= 0)
-    {
-        return;
-    }
-
-    // The arcs and the round thumb are small vector shapes; drawing them straight
-    // into the window leaves visible stair steps on the circle on some machines.
-    // Render the knob at four times the size and let the CPU resample it back.
-    auto paint_contents = [&](Graphics& gg)
-    {
-    auto outline = slider.findColour(Slider::rotarySliderOutlineColourId);
-    auto fill = slider.findColour(Slider::rotarySliderFillColourId);
-
-    if (!slider.isEnabled())
-    {
-        outline = outline.withSaturation(0.0);
-        fill = fill.withSaturation(0.0);
-    }
-
-    auto bounds = Rectangle<int>(x, y, width, height).toFloat().reduced(2);
-
-    auto radius = jmin(bounds.getWidth(), bounds.getHeight()) / 2.0f;
-    auto toAngle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
-    auto lineW = 5.0f;
-    auto arcRadius = radius - lineW * 0.5f;
-
-    Path backgroundArc;
-    backgroundArc.addCentredArc(bounds.getCentreX(),
-        bounds.getCentreY(),
-        arcRadius,
-        arcRadius,
-        0.0f,
-        rotaryStartAngle,
-        rotaryEndAngle,
-        true);
-
-    gg.setColour(outline);
-    gg.strokePath(backgroundArc, PathStrokeType(lineW, PathStrokeType::curved, PathStrokeType::rounded));
-
-    Path valueArc;
-    valueArc.addCentredArc(bounds.getCentreX(),
-        bounds.getCentreY(),
-        arcRadius,
-        arcRadius,
-        0.0f,
-        rotaryStartAngle,
-        toAngle,
-        true);
-
-    gg.setColour(fill);
-    gg.strokePath(valueArc, PathStrokeType(lineW, PathStrokeType::curved, PathStrokeType::rounded));
-	if (slider.hasKeyboardFocus(true))
+	if (width <= 0 || height <= 0)
 	{
-		DropShadow shadow;
-		shadow.colour = Colour(FXCOLOR(SliderHighlight)).withAlpha(0.1f);
-		shadow.drawForPath(gg, backgroundArc);
+		return;
 	}
 
-    auto thumbRadius = getSliderThumbRadius(slider);
-    Point<float> thumbPoint(bounds.getCentreX() + arcRadius * std::cos(toAngle - MathConstants<float>::halfPi),
-                            bounds.getCentreY() + arcRadius * std::sin(toAngle - MathConstants<float>::halfPi));
-    auto thumbX = thumbPoint.getX() - thumbRadius;
-    auto thumbY = thumbPoint.getY() - thumbRadius;
+	auto outline = slider.findColour(Slider::rotarySliderOutlineColourId);
+	auto fill = slider.findColour(Slider::rotarySliderFillColourId);
+	auto thumb_disc = Colour(FXCOLOR(SliderHighlight));
+	auto thumb_dot = Colour(0xff0f0f0f);
 
-    // Inside the supersampled buffer the thumb is still a vector shape.
-    if (slider.isEnabled())
-        slider_thumb_->drawWithin(gg, Rectangle<float>(thumbX, thumbY, static_cast<float>(thumbRadius * 2), static_cast<float>(thumbRadius * 2)), { RectanglePlacement::centred }, 1.0f);
-    else
-        slider_thumb_grey_->drawWithin(gg, Rectangle<float>(thumbX, thumbY, static_cast<float>(thumbRadius * 2), static_cast<float>(thumbRadius * 2)), { RectanglePlacement::centred }, 1.0f);
+	if (!slider.isEnabled())
+	{
+		outline = outline.withSaturation(0.0f);
+		fill = fill.withSaturation(0.0f);
+		thumb_disc = thumb_disc.withSaturation(0.0f);
+		thumb_dot = thumb_dot.withSaturation(0.0f);
+	}
 
-    };
+	const auto bounds = Rectangle<int>(x, y, width, height).toFloat().reduced(2.0f);
+	const float radius = jmin(bounds.getWidth(), bounds.getHeight()) * 0.5f;
+	const float line_width = 5.0f;
+	const float half_width = line_width * 0.5f;
+	const float arc_radius = radius - half_width;
+	const float centre_x = bounds.getCentreX();
+	const float centre_y = bounds.getCentreY();
 
-    drawSupersampled(g, x, y, width, height, slider.getDesktopScaleFactor(), paint_contents);
+	const float to_angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+	float span = rotaryEndAngle - rotaryStartAngle;
+
+	if (std::abs(span) < 0.001f)
+	{
+		return;
+	}
+
+	const bool clockwise = span > 0.0f;
+	if (!clockwise)
+	{
+		span = -span;
+	}
+
+	juce::Image canvas(juce::Image::ARGB, width, height, true);
+	juce::Image::BitmapData data(canvas, juce::Image::BitmapData::writeOnly);
+
+	auto angle_of = [centre_x, centre_y](float px, float py)
+	{
+		float a = std::atan2(px - centre_x, centre_y - py);
+
+		if (a < 0.0f)
+		{
+			a += MathConstants<float>::twoPi;
+		}
+
+		return a;
+	};
+
+	auto normalise = [](float a)
+	{
+		while (a < 0.0f)
+		{
+			a += MathConstants<float>::twoPi;
+		}
+
+		while (a >= MathConstants<float>::twoPi)
+		{
+			a -= MathConstants<float>::twoPi;
+		}
+
+		return a;
+	};
+
+	// Coverage of the ring between from_angle and to_angle, with round caps.
+	auto arc_coverage = [&](float px, float py, float from_angle, float to_angle_in) -> float
+	{
+		const float dx = px - centre_x;
+		const float dy = py - centre_y;
+		const float r = std::sqrt(dx * dx + dy * dy);
+
+		float alpha = 0.0f;
+		const float span_in = clockwise ? normalise(to_angle_in - from_angle)
+										: normalise(from_angle - to_angle_in);
+		const float t = clockwise ? normalise(angle_of(px, py) - from_angle)
+								  : normalise(from_angle - angle_of(px, py));
+
+		if (span_in > 0.0001f && t <= span_in)
+		{
+			alpha = pixel_coverage(std::abs(r - arc_radius) - half_width);
+		}
+
+		for (float cap_angle : { from_angle, to_angle_in })
+		{
+			const float cap_x = centre_x + arc_radius * std::sin(cap_angle);
+			const float cap_y = centre_y - arc_radius * std::cos(cap_angle);
+			const float cap_d = std::sqrt((px - cap_x) * (px - cap_x) + (py - cap_y) * (py - cap_y)) - half_width;
+			alpha = jmax(alpha, pixel_coverage(cap_d));
+		}
+
+		return alpha;
+	};
+
+	for (int py = 0; py < height; ++py)
+	{
+		for (int px = 0; px < width; ++px)
+		{
+			const float sx = (float)px + 0.5f;
+			const float sy = (float)py + 0.5f;
+
+			blend_pixel(data, px, py, outline, arc_coverage(sx, sy, rotaryStartAngle, rotaryEndAngle));
+			blend_pixel(data, px, py, fill, arc_coverage(sx, sy, rotaryStartAngle, to_angle));
+		}
+	}
+
+	const float thumb_radius = (float)getSliderThumbRadius(slider);
+	const float thumb_x = centre_x + arc_radius * std::sin(to_angle);
+	const float thumb_y = centre_y - arc_radius * std::cos(to_angle);
+	const float dot_radius = jmax(1.0f, thumb_radius * 0.4f);
+
+	for (int py = 0; py < height; ++py)
+	{
+		for (int px = 0; px < width; ++px)
+		{
+			const float dx = (float)px + 0.5f - thumb_x;
+			const float dy = (float)py + 0.5f - thumb_y;
+			const float r = std::sqrt(dx * dx + dy * dy);
+
+			blend_pixel(data, px, py, thumb_disc, pixel_coverage(r - thumb_radius));
+			blend_pixel(data, px, py, thumb_dot, pixel_coverage(r - dot_radius));
+		}
+	}
+
+	g.drawImageAt(canvas, x, y);
 }
 
 int FxTheme::getSliderThumbRadius(Slider& slider)
