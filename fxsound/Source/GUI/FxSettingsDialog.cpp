@@ -631,7 +631,8 @@ void FxSettingsDialog::HelpSettingsPane::setText()
     version_title_.setText(TRANS("Version"), NotificationType::dontSendNotification);
     version_title_.setFont(theme.getNormalFont());
     
-    version_text_.setText(L"v" + JUCEApplication::getInstance()->getApplicationVersion(), NotificationType::dontSendNotification);
+    version_text_.setText(L"v" + JUCEApplication::getInstance()->getApplicationVersion()
+        + L"  (" + String(__DATE__) + L" " + String(__TIME__) + L")", NotificationType::dontSendNotification);
     version_text_.setFont(theme.getSmallFont());
     
     support_title_.setText(TRANS("Support"), NotificationType::dontSendNotification);

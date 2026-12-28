@@ -286,27 +286,112 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 }
 
 
+namespace
+{
+	// Box filter from the supersampled buffer straight down to device pixels.
+	juce::Image downsampleBox(const juce::Image& src, int target_w, int target_h)
+	{
+		if (src.isNull() || target_w < 1 || target_h < 1)
+		{
+			return {};
+		}
+
+		const int factor = src.getWidth() / target_w;
+
+		if (factor < 2 || (src.getHeight() / target_h) != factor)
+		{
+			return src.rescaled(target_w, target_h, juce::Graphics::highResamplingQuality);
+		}
+
+		juce::Image out(juce::Image::ARGB, target_w, target_h, true);
+		const juce::Image::BitmapData in(src, juce::Image::BitmapData::readOnly);
+		juce::Image::BitmapData dst(out, juce::Image::BitmapData::writeOnly);
+		const int samples = factor * factor;
+
+		for (int y = 0; y < target_h; ++y)
+		{
+			for (int x = 0; x < target_w; ++x)
+			{
+				int a = 0, r = 0, g = 0, b = 0;
+
+				for (int sy = 0; sy < factor; ++sy)
+				{
+					const auto* row = in.getPixelPointer(x * factor, y * factor + sy);
+
+					for (int sx = 0; sx < factor; ++sx)
+					{
+						const auto px = reinterpret_cast<const juce::PixelARGB*>(row)[sx];
+						a += px->getAlpha();
+						r += px->getRed();
+						g += px->getGreen();
+						b += px->getBlue();
+					}
+				}
+
+				auto* pixel = reinterpret_cast<juce::PixelARGB*>(dst.getPixelPointer(x, y));
+				*pixel = juce::PixelARGB((juce::uint8)(a / samples), (juce::uint8)(r / samples),
+										 (juce::uint8)(g / samples), (juce::uint8)(b / samples));
+			}
+		}
+
+		return out;
+	}
+}
+
+void FxTheme::drawSupersampled(juce::Graphics& g, int x, int y, int w, int h,
+							   const std::function<void(juce::Graphics&)>& paint)
+{
+	if (paint == nullptr || w < 1 || h < 1)
+	{
+		return;
+	}
+
+	constexpr int supersample = 6;
+
+	const float scale = juce::jmax(1.0f, g.getCurrentTransform().getScaleFactor());
+	const int device_w = juce::jmax(1, juce::roundToInt(static_cast<float>(w) * scale));
+	const int device_h = juce::jmax(1, juce::roundToInt(static_cast<float>(h) * scale));
+	const float factor = static_cast<float>(supersample) * static_cast<float>(device_w) / static_cast<float>(w);
+
+	juce::Image buffer(juce::Image::ARGB, device_w * supersample, device_h * supersample, true);
+	{
+		juce::Graphics buffer_graphics(buffer);
+		buffer_graphics.addTransform(juce::AffineTransform::scale(factor)
+			.translated(-static_cast<float>(x) * factor, -static_cast<float>(y) * factor));
+		paint(buffer_graphics);
+	}
+
+	const auto image = downsampleBox(buffer, device_w, device_h);
+
+	if (std::abs(scale - 1.0f) < 0.01f)
+	{
+		g.drawImageAt(image, x, y);
+	}
+	else
+	{
+		// Keep one image pixel per device pixel whatever the display scaling is.
+		g.drawImageTransformed(image, juce::AffineTransform::scale(1.0f / scale)
+			.translated(static_cast<float>(x), static_cast<float>(y)));
+	}
+}
+
 void FxTheme::drawSmoothDrawable(juce::Graphics& g, juce::Drawable* drawable, juce::Rectangle<float> area)
 {
-    if (drawable == nullptr || area.getWidth() < 1.0f || area.getHeight() < 1.0f)
-    {
-        return;
-    }
+	if (drawable == nullptr || area.getWidth() < 1.0f || area.getHeight() < 1.0f)
+	{
+		return;
+	}
 
-    constexpr int supersample = 4;
-    const int w = juce::jmax(1, juce::roundToInt(area.getWidth()));
-    const int h = juce::jmax(1, juce::roundToInt(area.getHeight()));
+	const int x = juce::roundToInt(area.getX());
+	const int y = juce::roundToInt(area.getY());
+	const int w = juce::jmax(1, juce::roundToInt(area.getWidth()));
+	const int h = juce::jmax(1, juce::roundToInt(area.getHeight()));
 
-    juce::Image buffer(juce::Image::ARGB, w * supersample, h * supersample, true);
-    {
-        juce::Graphics buffer_graphics(buffer);
-        drawable->drawWithin(buffer_graphics,
-            juce::Rectangle<float>(0.0f, 0.0f, (float)(w * supersample), (float)(h * supersample)),
-            juce::RectanglePlacement::centred, 1.0f);
-    }
-
-    g.drawImageAt(buffer.rescaled(w, h, juce::Graphics::highResamplingQuality),
-        juce::roundToInt(area.getX()), juce::roundToInt(area.getY()));
+	drawSupersampled(g, x, y, w, h, [drawable, x, y, w, h](juce::Graphics& gg)
+	{
+		drawable->drawWithin(gg, juce::Rectangle<float>((float)x, (float)y, (float)w, (float)h),
+			juce::RectanglePlacement::centred, 1.0f);
+	});
 }
 
 void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height, float sliderPos,
@@ -320,9 +405,6 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
     // The arcs and the round thumb are small vector shapes; drawing them straight
     // into the window leaves visible stair steps on the circle on some machines.
     // Render the knob at four times the size and let the CPU resample it back.
-    constexpr int supersample = 4;
-    Image buffer(Image::ARGB, jmax(1, width * supersample), jmax(1, height * supersample), true);
-
     auto paint_contents = [&](Graphics& gg)
     {
     auto outline = slider.findColour(Slider::rotarySliderOutlineColourId);
@@ -370,7 +452,7 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 	{
 		DropShadow shadow;
 		shadow.colour = Colour(FXCOLOR(SliderHighlight)).withAlpha(0.1f);
-		shadow.drawForPath(g, backgroundArc);
+		shadow.drawForPath(gg, backgroundArc);
 	}
 
     auto thumbRadius = getSliderThumbRadius(slider);
@@ -387,16 +469,7 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 
     };
 
-    {
-        Graphics buffer_graphics(buffer);
-        buffer_graphics.addTransform(AffineTransform::scale(static_cast<float>(supersample))
-            .translated(-static_cast<float>(x) * supersample, -static_cast<float>(y) * supersample));
-        paint_contents(buffer_graphics);
-    }
-
-    // Downscale on the CPU and blit 1:1, so the result no longer depends on how
-    // the window back end filters images.
-    g.drawImageAt(buffer.rescaled(width, height, Graphics::highResamplingQuality), x, y);
+    drawSupersampled(g, x, y, width, height, paint_contents);
 }
 
 int FxTheme::getSliderThumbRadius(Slider& slider)

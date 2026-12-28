@@ -166,7 +166,8 @@ FxController::FxController() : message_window_(L"FxSoundHotkeys", (WNDPROC)event
 		file_logger_.reset(new FileLogger(log_file, "FxSound logs", 4 * 1024 * 1024));
 	}
 
-	logMessage("v" + JUCEApplication::getInstance()->getApplicationVersion());
+	logMessage("v" + JUCEApplication::getInstance()->getApplicationVersion()
+		+ " (build " + String(__DATE__) + " " + String(__TIME__) + ")");
 	logMessage(SystemStats::getOperatingSystemName());
 
 	SYSTEM_INFO sys_info;
