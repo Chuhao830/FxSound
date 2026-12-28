@@ -63,7 +63,7 @@ public:
 	// Draws a small vector drawable through the CPU resampler: the window back
 	// end on some machines blits images without filtering, which turns round
 	// thumbs and knob arcs into stair steps there.
-	static void drawSmoothDrawable(Graphics& g, Drawable* drawable, Rectangle<float> area);
+	static void drawSmoothDrawable(juce::Graphics& g, juce::Drawable* drawable, juce::Rectangle<float> area);
 
 	FxTheme();
 	~FxTheme() = default;
