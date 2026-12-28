@@ -95,7 +95,9 @@ protected:
 		// 18 px glyphs, exactly like the approved mock-up.
 		static constexpr int ICON_GAP = 6;
 		static constexpr int ICON_RIGHT_INSET = 16;
-		static constexpr int ICON_LEFT_INSET = FxTheme::WINDOW_CORNER_RADIUS - SHADOW_WIDTH;
+		// The logo lines up with the content below it (20 px from the visible
+		// window edge) instead of sitting against the border.
+		static constexpr int ICON_LEFT_INSET = 20 - SHADOW_WIDTH;
 
 		void paint(Graphics& g) override;
 		void resized() override;

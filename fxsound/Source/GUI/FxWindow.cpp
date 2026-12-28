@@ -283,13 +283,13 @@ void FxWindow::TitleBar::resized()
 	if (!title_.isVisible())
 	{
 		auto bounds = juce::Rectangle<int>(0, 0, ICON_WIDTH, ICON_HEIGHT);
-		RectanglePlacement icon_placement = { RectanglePlacement::xLeft | RectanglePlacement::yTop | RectanglePlacement::doNotResize };
 		auto logo_area = getLocalBounds().withTrimmedLeft(ICON_LEFT_INSET);
+		RectanglePlacement centred_placement = { RectanglePlacement::xLeft | RectanglePlacement::yMid | RectanglePlacement::doNotResize };
 
-		icon_->setBounds(icon_placement.appliedTo(bounds, logo_area));
+		icon_->setBounds(centred_placement.appliedTo(bounds, logo_area));
 		if (animation_icon_.get() != nullptr)
 		{
-			animation_icon_->setBounds(icon_placement.appliedTo(bounds, getLocalBounds()));
+			animation_icon_->setBounds(centred_placement.appliedTo(bounds, getLocalBounds().withTrimmedLeft(ICON_LEFT_INSET)));
 		}
 	}
 	else

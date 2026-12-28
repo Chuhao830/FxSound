@@ -37,6 +37,12 @@ whoami /groups | findstr /i "Administrators S-1-16-12288 S-1-16-8192" >> "%OUT%"
 >> "%OUT%" echo [7] 正在运行的 FxSound 进程
 >> "%OUT%" tasklist /fi "imagename eq FxSound.exe"
 >> "%OUT%" echo.
+>> "%OUT%" echo.
+>> "%OUT%" echo [7b] 显示缩放与渲染方式
+>> "%OUT%" reg query "HKCU\Control Panel\Desktop\PerMonitorSettings" 2>nul | findstr /i "DpiValue"
+>> "%OUT%" powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Screen]::PrimaryScreen.Bounds | Format-List Width,Height"
+>> "%OUT%" powershell -NoProfile -Command "$p = Join-Path '%~dp0Data' 'FxSound.settings'; if (Test-Path $p) { Select-String -Path $p -Pattern 'gpu_render|theme_mode|run_minimized' | ForEach-Object { $_.Line.Trim() } } else { '没有找到 FxSound.settings' }"
+>> "%OUT%" echo.
 >> "%OUT%" echo [8] 便携数据目录 Data（设置与日志都放在这里）
 >> "%OUT%" dir /b "%~dp0Data" 2>nul
 >> "%OUT%" echo.
