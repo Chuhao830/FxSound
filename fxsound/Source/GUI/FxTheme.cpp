@@ -565,22 +565,32 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 		return alpha;
 	};
 
+	const float thumb_radius = (float)getSliderThumbRadius(slider);
+	const float thumb_x = centre_x + arc_radius * std::sin(to_angle);
+	const float thumb_y = centre_y - arc_radius * std::cos(to_angle);
+	const float dot_radius = jmax(1.8f, thumb_radius * 0.36f);
+	const float gap_radius = thumb_radius + 2.0f;
+
+	// The arc is knocked out around the thumb, the same way the original artwork
+	// had a light halo that separated the two shapes.
+	auto thumb_gap = [thumb_x, thumb_y, gap_radius](float px, float py)
+	{
+		const float d = std::sqrt((px - thumb_x) * (px - thumb_x) + (py - thumb_y) * (py - thumb_y));
+		return 1.0f - pixel_coverage(d - gap_radius);
+	};
+
 	for (int py = 0; py < height; ++py)
 	{
 		for (int px = 0; px < width; ++px)
 		{
 			const float sx = (float)px + 0.5f;
 			const float sy = (float)py + 0.5f;
+			const float clearance = thumb_gap(sx, sy);
 
-			blend_pixel(data, px, py, outline, arc_coverage(sx, sy, rotaryStartAngle, rotaryEndAngle));
-			blend_pixel(data, px, py, fill, arc_coverage(sx, sy, rotaryStartAngle, to_angle));
+			blend_pixel(data, px, py, outline, arc_coverage(sx, sy, rotaryStartAngle, rotaryEndAngle) * clearance);
+			blend_pixel(data, px, py, fill, arc_coverage(sx, sy, rotaryStartAngle, to_angle) * clearance);
 		}
 	}
-
-	const float thumb_radius = (float)getSliderThumbRadius(slider);
-	const float thumb_x = centre_x + arc_radius * std::sin(to_angle);
-	const float thumb_y = centre_y - arc_radius * std::cos(to_angle);
-	const float dot_radius = jmax(1.0f, thumb_radius * 0.4f);
 
 	for (int py = 0; py < height; ++py)
 	{
