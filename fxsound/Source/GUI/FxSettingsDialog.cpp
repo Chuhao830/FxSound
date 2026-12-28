@@ -452,6 +452,31 @@ FxSettingsDialog::GeneralSettingsPane::~GeneralSettingsPane()
 {
 }
 
+void FxSettingsDialog::GeneralSettingsPane::syncToggleStates()
+{
+	// The corner style can also be changed from outside this pane (command line,
+	// preview mode, a settings file edit), so re-read it every time the pane is
+	// shown instead of only once at construction.
+	square_corners_toggle_.setToggleState(FxController::getInstance().getCornerStyle() == FxCornerStyle::CornerSquare,
+		NotificationType::dontSendNotification);
+	launch_toggle_.setToggleState(FxController::getInstance().isLaunchOnStartup(), NotificationType::dontSendNotification);
+	hide_help_tips_toggle_.setToggleState(FxController::getInstance().isHelpTooltipsHidden(), NotificationType::dontSendNotification);
+	hide_notifications_toggle_.setToggleState(FxController::getInstance().isNotificationsHidden(), NotificationType::dontSendNotification);
+	gpu_render_toggle_.setToggleState(FxController::getInstance().isGpuRenderingEnabled(), NotificationType::dontSendNotification);
+	if (SysInfo::canSupportHotkeys())
+	{
+		hotkeys_toggle_.setToggleState(!FxModel::getModel().getHotkeySupport(), NotificationType::dontSendNotification);
+	}
+}
+
+void FxSettingsDialog::GeneralSettingsPane::visibilityChanged()
+{
+	if (isVisible())
+	{
+		syncToggleStates();
+	}
+}
+
 void FxSettingsDialog::GeneralSettingsPane::resized()
 {
 	auto bounds = getLocalBounds().withLeft(X_MARGIN).withTop(Y_MARGIN).withHeight(TITLE_HEIGHT);

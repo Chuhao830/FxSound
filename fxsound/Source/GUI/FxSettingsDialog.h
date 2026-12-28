@@ -135,8 +135,10 @@ private:
 
 		void resized() override;
 		void paint(Graphics& g) override;
+		void visibilityChanged() override;
 
 	private:
+		void syncToggleStates();
 		static constexpr int LANGUAGE_SWITCH_Y = 50;
 		static constexpr int TOGGLE_BUTTON_HEIGHT = 30;
 		static constexpr int HOTKEY_LABEL_X = X_MARGIN + 25;

@@ -175,9 +175,9 @@ void FxWindow::resized()
 
 void FxWindow::CloseButton::paintButton(Graphics& g, bool is_over, bool is_down)
 {
-	auto& theme = dynamic_cast<LookAndFeel_V4&>(getLookAndFeel());
-	g.fillAll(theme.getCurrentColourScheme().getUIColour(LookAndFeel_V4::ColourScheme::windowBackground));
-
+	// No window-background fill here: a square fill in the top-right corner of
+	// the window would eat into the rounded corner. The title bar behind the
+	// button already has the right shape.
 	FxTitleBarIcon::paintTitleBarButton(g, getLocalBounds().toFloat(), FxTitleBarIcon::Glyph::Close,
 		false, is_over, is_down, true, isEnabled());
 }
@@ -248,7 +248,16 @@ void FxWindow::TitleBar::addToolbarButton(Button* toolbarButton, bool right_alig
 void FxWindow::TitleBar::paint(Graphics& g)
 {
 	auto& theme = dynamic_cast<FxTheme&>(getLookAndFeel());
-	g.fillAll(theme.getCurrentColourScheme().getUIColour(LookAndFeel_V4::ColourScheme::windowBackground));
+
+	// The title bar covers the top of the window, so its own fill has to carry
+	// the window's top corners; a plain fillAll would square them off and leave
+	// the window with square top corners and rounded bottom ones.
+	const auto radius = FxTheme::cornerRadius(FxTheme::WINDOW_CORNER_RADIUS_DRAW);
+	Path background;
+	background.addRoundedRectangle(0.0f, 0.0f, (float)getWidth(), (float)getHeight(),
+		radius, radius, true, true, false, false);
+	g.setColour(theme.getCurrentColourScheme().getUIColour(LookAndFeel_V4::ColourScheme::windowBackground));
+	g.fillPath(background);
 
     title_.setText(TRANS(name_), NotificationType::dontSendNotification);
     auto font = theme.getNormalFont();
@@ -297,7 +306,7 @@ void FxWindow::TitleBar::resized()
 		auto width = (ICON_HEIGHT - 1)*icon_->getWidth() / icon_->getHeight();
 		auto bounds = juce::Rectangle<int>(0, 0, width, ICON_HEIGHT - 1);
 		icon_->setBounds(bounds);
-		title_.setBounds(left_placement.appliedTo(title_.getLocalBounds(), getLocalBounds().withTrimmedLeft(ICON_LEFT_INSET)).withX(width + 2 + ICON_LEFT_INSET));
+		title_.setBounds(left_placement.appliedTo(title_.getLocalBounds(), getLocalBounds().withTrimmedLeft(ICON_LEFT_INSET)).withX((int)LOGO_X_OFFSET + width + 10));
 	}
 
 	// Top-right cluster: one 28 px button grid, a uniform 16 px gap between
@@ -394,7 +403,7 @@ void FxWindow::TitleBar::updateLogo()
 	{
 		icon_.reset(Drawable::createFromImageData(FXIMAGE(IconLogo), FXIMAGESIZE(IconLogo)));
 		auto width = (ICON_HEIGHT - 1) * icon_->getWidth() / icon_->getHeight();
-		icon_->setTransformToFit(juce::Rectangle<float>(0, (float)(FxTheme::TITLE_BAR_HEIGHT - ICON_HEIGHT - 1) / 2, (float)width, (float)ICON_HEIGHT - 1),
+		icon_->setTransformToFit(juce::Rectangle<float>(LOGO_X_OFFSET, (float)(FxTheme::TITLE_BAR_HEIGHT - ICON_HEIGHT - 1) / 2, (float)width, (float)ICON_HEIGHT - 1),
 			{ RectanglePlacement::xLeft | RectanglePlacement::yMid });
 
 		auto& theme = dynamic_cast<FxTheme&>(LookAndFeel::getDefaultLookAndFeel());

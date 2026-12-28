@@ -288,6 +288,19 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height, float sliderPos,
                                 const float rotaryStartAngle, const float rotaryEndAngle, Slider& slider)
 {
+    if (width <= 0 || height <= 0)
+    {
+        return;
+    }
+
+    // The arcs and the round thumb are small vector shapes; drawing them straight
+    // into the window leaves visible stair steps on the circle. Render the knob
+    // at twice the size and scale it back down with a high quality filter.
+    constexpr int supersample = 2;
+    Image buffer(Image::ARGB, jmax(1, width * supersample), jmax(1, height * supersample), true);
+
+    auto paint_contents = [&](Graphics& gg)
+    {
     auto outline = slider.findColour(Slider::rotarySliderOutlineColourId);
     auto fill = slider.findColour(Slider::rotarySliderFillColourId);
 
@@ -314,8 +327,8 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
         rotaryEndAngle,
         true);
 
-    g.setColour(outline);
-    g.strokePath(backgroundArc, PathStrokeType(lineW, PathStrokeType::curved, PathStrokeType::rounded));
+    gg.setColour(outline);
+    gg.strokePath(backgroundArc, PathStrokeType(lineW, PathStrokeType::curved, PathStrokeType::rounded));
 
     Path valueArc;
     valueArc.addCentredArc(bounds.getCentreX(),
@@ -327,8 +340,8 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
         toAngle,
         true);
 
-    g.setColour(fill);
-    g.strokePath(valueArc, PathStrokeType(lineW, PathStrokeType::curved, PathStrokeType::rounded));
+    gg.setColour(fill);
+    gg.strokePath(valueArc, PathStrokeType(lineW, PathStrokeType::curved, PathStrokeType::rounded));
 	if (slider.hasKeyboardFocus(true))
 	{
 		DropShadow shadow;
@@ -346,6 +359,19 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
         slider_thumb_->drawWithin(g, Rectangle<float>(thumbX, thumbY, static_cast<float>(thumbRadius * 2), static_cast<float>(thumbRadius * 2)), { RectanglePlacement::centred }, 1.0f);
     else
         slider_thumb_grey_->drawWithin(g, Rectangle<float>(thumbX, thumbY, static_cast<float>(thumbRadius * 2), static_cast<float>(thumbRadius * 2)), { RectanglePlacement::centred }, 1.0f);
+
+    };
+
+    {
+        Graphics buffer_graphics(buffer);
+        buffer_graphics.addTransform(AffineTransform::scale(static_cast<float>(supersample))
+            .translated(-static_cast<float>(x) * supersample, -static_cast<float>(y) * supersample));
+        paint_contents(buffer_graphics);
+    }
+
+    g.setImageResamplingQuality(Graphics::highResamplingQuality);
+    g.drawImage(buffer, Rectangle<float>(static_cast<float>(x), static_cast<float>(y),
+        static_cast<float>(width), static_cast<float>(height)));
 }
 
 int FxTheme::getSliderThumbRadius(Slider& slider)
