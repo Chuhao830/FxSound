@@ -381,11 +381,13 @@ void FxWindow::TitleBar::updateLogo()
 	if (name_.isEmpty())
 	{
 		icon_.reset(Drawable::createFromImageData(FXIMAGE(DefaultLogo), FXIMAGESIZE(DefaultLogo)));
-		icon_->setTransformToFit(juce::Rectangle<float>(0, (float)(FxTheme::TITLE_BAR_HEIGHT - ICON_HEIGHT) / 2, (float)ICON_WIDTH, (float)ICON_HEIGHT),
+		// The drawable transform, not the component bounds, decides where the logo
+		// lands, so the visible inset is set here: 20 px from the window edge.
+		icon_->setTransformToFit(juce::Rectangle<float>(LOGO_X_OFFSET, (float)(FxTheme::TITLE_BAR_HEIGHT - ICON_HEIGHT) / 2, (float)ICON_WIDTH, (float)ICON_HEIGHT),
 			{ RectanglePlacement::xLeft | RectanglePlacement::yMid });
 
 		animation_icon_.reset(Drawable::createFromImageData(FXIMAGE(HighlightedLogo), FXIMAGESIZE(HighlightedLogo)));
-		animation_icon_->setTransformToFit(juce::Rectangle<float>(0, (float)(FxTheme::TITLE_BAR_HEIGHT - ICON_HEIGHT) / 2, (float)ICON_WIDTH, (float)ICON_HEIGHT),
+		animation_icon_->setTransformToFit(juce::Rectangle<float>(LOGO_X_OFFSET, (float)(FxTheme::TITLE_BAR_HEIGHT - ICON_HEIGHT) / 2, (float)ICON_WIDTH, (float)ICON_HEIGHT),
 			{ RectanglePlacement::xLeft | RectanglePlacement::yMid });
 	}
 	else

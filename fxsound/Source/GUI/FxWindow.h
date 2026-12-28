@@ -98,6 +98,9 @@ protected:
 		// The logo lines up with the content below it (20 px from the visible
 		// window edge) instead of sitting against the border.
 		static constexpr int ICON_LEFT_INSET = 20 - SHADOW_WIDTH;
+		// Where the logo drawable is translated to; the drawable ignores its
+		// component bounds, so the inset lives in the transform.
+		static constexpr float LOGO_X_OFFSET = 17.0f;
 
 		void paint(Graphics& g) override;
 		void resized() override;
