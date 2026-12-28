@@ -321,10 +321,10 @@ namespace
 					for (int sx = 0; sx < factor; ++sx)
 					{
 						const auto px = reinterpret_cast<const juce::PixelARGB*>(row)[sx];
-						a += px->getAlpha();
-						r += px->getRed();
-						g += px->getGreen();
-						b += px->getBlue();
+						a += px.getAlpha();
+						r += px.getRed();
+						g += px.getGreen();
+						b += px.getBlue();
 					}
 				}
 
