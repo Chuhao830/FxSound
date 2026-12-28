@@ -745,13 +745,6 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 				setCornerStyle(FxCornerStyle::CornerSquare);
 			}
 
-			// Lets the screenshot job capture the hardware rendering path as well,
-			// so the drawing can be compared on both back ends of a real machine.
-			if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_GPU", "0") == "1")
-			{
-				gpu_render_ = true;
-			}
-
 			auto preview_theme = SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_THEME", "");
 			if (preview_theme.equalsIgnoreCase("light"))
 			{
@@ -975,6 +968,34 @@ void FxController::deleteAutoSavedPreset(const String& preset_name)
 	auto_save_counter_ = 0;
 }
 
+namespace
+{
+	// The shipped presets have a fixed, readable order in the list; the file
+	// enumeration order is not reliable, so rank the names explicitly.
+	int appPresetRank(const String& name)
+	{
+		static const char* ordered[] =
+		{
+			"General", "General-Headphones", "General-Speakers",
+			"Movies", "TV", "Streaming Video", "Transcription",
+			"Music", "Voice", "Volume Boost", "Bass Boost",
+			"Gaming", "Classic Processing", "Light Processing",
+			"Classic Rock", "Alternative Rock", "Modern Rock", "Metal",
+			"Modern Country", "Pop", "R&B", "Trap", "Classical", "Jazz"
+		};
+
+		for (int i = 0; i < (int)numElementsInArray(ordered); ++i)
+		{
+			if (name == ordered[i])
+			{
+				return i;
+			}
+		}
+
+		return (int)numElementsInArray(ordered);
+	}
+}
+
 void FxController::initPresets()
 {
 	Array<FxModel::Preset> presets;
@@ -989,6 +1010,19 @@ void FxController::initPresets()
 			presets.add({ preset_info.name.c_str(), path.getFullPathName(), FxModel::PresetType::AppPreset });
 		}
 	}
+
+	std::stable_sort(presets.begin(), presets.end(), [] (const FxModel::Preset& a, const FxModel::Preset& b)
+	{
+		const auto rank_a = appPresetRank(a.name);
+		const auto rank_b = appPresetRank(b.name);
+
+		if (rank_a != rank_b)
+		{
+			return rank_a < rank_b;
+		}
+
+		return a.name.compareIgnoreCase(b.name) < 0;
+	});
 
 	auto data_dir = File::addTrailingSeparator(FxSound::getDataDirectory().getFullPathName());
 	FileSearchPath user_preset_search_path(data_dir + L"Presets");

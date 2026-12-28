@@ -53,7 +53,6 @@ jobs:
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-dark-rounded  -Corner rounded -Theme dark
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-light-square  -Corner square  -Theme light -Hover
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-light-rounded -Corner rounded -Theme light
-          ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix main-light-square-gpu -Corner square -Theme light -Gpu
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix titlebar-light-power   -Corner square  -Theme light -PowerOn -Hover
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix titlebar-light-lite    -Corner square  -Theme light -Lite
           ./tools/ci/capture-ui.ps1 -Exe $exe -OutDir $dir -Prefix settings-zh-dark-square   -Corner square  -Theme dark  -Lang zh-CN -Pane general -Settings

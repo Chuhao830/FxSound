@@ -10,8 +10,7 @@
     [switch]$Presets,
     [switch]$Hover,
     [switch]$PowerOn,
-    [switch]$Lite,
-    [switch]$Gpu
+    [switch]$Lite
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -65,7 +64,6 @@ $env:FXSOUND_UI_PREVIEW_LANG = $Lang
 $env:FXSOUND_UI_PREVIEW_PANE = $Pane
 if ($PowerOn) { $env:FXSOUND_UI_PREVIEW_POWER = "1" } else { $env:FXSOUND_UI_PREVIEW_POWER = "0" }
 if ($Lite) { $env:FXSOUND_UI_PREVIEW_VIEW = "lite" } else { $env:FXSOUND_UI_PREVIEW_VIEW = "" }
-if ($Gpu) { $env:FXSOUND_UI_PREVIEW_GPU = "1" } else { $env:FXSOUND_UI_PREVIEW_GPU = "0" }
 if ($Settings) { $env:FXSOUND_UI_PREVIEW_SETTINGS = "1" } else { $env:FXSOUND_UI_PREVIEW_SETTINGS = "0" }
 if ($Presets) {
     $env:FXSOUND_UI_PREVIEW_PRESETS = "1"
