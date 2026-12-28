@@ -880,10 +880,12 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 
 		showView();
 
-		auto theme_mode = settings_.getInt("theme_mode", 0);
+		// A fresh install starts in the light theme; the dark one is a choice, not
+		// the default.
+		auto theme_mode = settings_.getInt("theme_mode", static_cast<int>(FxThemeMode::Light));
 		if (theme_mode < 0 || theme_mode >= static_cast<int>(FxThemeMode::NumModes))
 		{
-			theme_mode = 0;
+			theme_mode = static_cast<int>(FxThemeMode::Light);
 		}
 		if (FxTheme::getThemeMode() != static_cast<FxThemeMode>(theme_mode))
 		{
@@ -1145,6 +1147,7 @@ String FxController::translatePresetName(const String& preset_name)
 	if (preset_name == "Metal")               return String::fromUTF8("\xe9\x87\x91\xe5\xb1\x9e\xe4\xb9\x90");
 	if (preset_name == "Modern Country")      return String::fromUTF8("\xe7\x8e\xb0\xe4\xbb\xa3\xe4\xb9\xa1\xe6\x9d\x91");
 	if (preset_name == "Modern Rock")         return String::fromUTF8("\xe7\x8e\xb0\xe4\xbb\xa3\xe6\x91\x87\xe6\xbb\x9a");
+	if (preset_name == "Alternative Rock")    return String::fromUTF8("\xe5\x8f\xa6\xe7\xb1\xbb\xe6\x91\x87\xe6\xbb\x9a");
 	if (preset_name == "Pop")                 return String::fromUTF8("\xe6\xb5\x81\xe8\xa1\x8c\xe9\x9f\xb3\xe4\xb9\x90");
 	if (preset_name == "R&B")                 return String::fromUTF8("\xe8\x8a\x82\xe5\xa5\x8f\xe8\x93\x9d\xe8\xb0\x83");
 	if (preset_name == "Trap")                return String::fromUTF8("\xe7\x87\x83\xe7\x88\x86");

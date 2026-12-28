@@ -60,7 +60,7 @@ const int FxTheme::theme_image_sizes_[FxThemeMode::NumModes][FxImage::NumImages]
 	BinaryData::arrow_next_blue_svgSize, BinaryData::arrow_next_bw_svgSize, BinaryData::arrow_prev_blue_svgSize, BinaryData::arrow_prev_bw_svgSize, BinaryData::arrow_up_blue_svgSize, BinaryData::arrow_up_black_svgSize, BinaryData::arrow_down_blue_svgSize, BinaryData::arrow_down_black_svgSize, BinaryData::dropdown_arrow_black_svgSize, BinaryData::dropdown_arrow_hover_blue_svgSize, BinaryData::dropdown_arrow_bw_svgSize,
 	BinaryData::Slider_Thumb_blue_svgSize, BinaryData::Slider_Thumb_bw_svgSize } };
 
-FxThemeMode FxTheme::theme_mode_ = FxThemeMode::Dark;
+FxThemeMode FxTheme::theme_mode_ = FxThemeMode::Light;
 FxCornerStyle FxTheme::corner_style_ = FxCornerStyle::CornerSquare;
 
 //==============================================================================
