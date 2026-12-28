@@ -92,9 +92,9 @@ void FxBalanceSlider::paint(Graphics& g)
 	g.fillRoundedRectangle(x, y + (height - 3.0f) / 2.0f, width, 3.0f, FxTheme::cornerRadius(FxTheme::CHIP_CORNER_RADIUS));
 
 	if (isEnabled())
-		slider_thumb_->drawWithin(g, juce::Rectangle<float>(pos - radius, y + height / 2.0f - radius, radius * 2.0f, radius * 2.0f), { RectanglePlacement::centred }, 1.0f);
+		FxTheme::drawSmoothDrawable(g, slider_thumb_.get(), juce::Rectangle<float>(pos - radius, y + height / 2.0f - radius, radius * 2.0f, radius * 2.0f));
 	else
-		slider_thumb_grey_->drawWithin(g, juce::Rectangle<float>(pos - radius, y + height / 2.0f - radius, radius * 2.0f, radius * 2.0f), { RectanglePlacement::centred }, 1.0f);
+		FxTheme::drawSmoothDrawable(g, slider_thumb_grey_.get(), juce::Rectangle<float>(pos - radius, y + height / 2.0f - radius, radius * 2.0f, radius * 2.0f));
 
 	if (hasKeyboardFocus(true))
 	{

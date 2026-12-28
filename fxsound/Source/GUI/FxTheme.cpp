@@ -234,9 +234,9 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		g.drawDashedLine(Line<float>(static_cast<float>(x+width/2), static_cast<float>(y), static_cast<float>(x+width/2), static_cast<float>(y+height)), dash_lengths, _countof(dash_lengths), 1.0f);
 
         if (slider.isEnabled())
-		    slider_thumb_->drawWithin(g, Rectangle<float>(static_cast<float>(x + width / 2) - radius, sliderPos - radius, radius * 2, radius * 2), {RectanglePlacement::centred}, 1.0f);
+		    drawSmoothDrawable(g, slider_thumb_.get(), Rectangle<float>(static_cast<float>(x + width / 2) - radius, sliderPos - radius, radius * 2, radius * 2));
         else
-            slider_thumb_grey_->drawWithin(g, Rectangle<float>(static_cast<float>(x + width / 2) - radius, sliderPos - radius, radius * 2, radius * 2), { RectanglePlacement::centred }, 1.0f);
+            drawSmoothDrawable(g, slider_thumb_grey_.get(), Rectangle<float>(static_cast<float>(x + width / 2) - radius, sliderPos - radius, radius * 2, radius * 2));
 
         if (slider.getThumbBeingDragged() >= 0 || slider.hasKeyboardFocus(true))
         {
@@ -268,9 +268,9 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), sliderPos, 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
 
         if (slider.isEnabled())
-		    slider_thumb_->drawWithin(g, Rectangle<float>(sliderPos - radius, static_cast<float>(y + height / 2) - radius, radius * 2.0f, radius * 2.0f), { RectanglePlacement::centred }, 1.0f);
+		    drawSmoothDrawable(g, slider_thumb_.get(), Rectangle<float>(sliderPos - radius, static_cast<float>(y + height / 2) - radius, radius * 2.0f, radius * 2.0f));
         else
-            slider_thumb_grey_->drawWithin(g, Rectangle<float>(sliderPos - radius, static_cast<float>(y + height / 2) - radius, radius * 2.0f, radius * 2.0f), { RectanglePlacement::centred }, 1.0f);
+            drawSmoothDrawable(g, slider_thumb_grey_.get(), Rectangle<float>(sliderPos - radius, static_cast<float>(y + height / 2) - radius, radius * 2.0f, radius * 2.0f));
 	
 		if (slider.hasKeyboardFocus(true))
 		{
@@ -285,6 +285,30 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 	}
 }
 
+
+void FxTheme::drawSmoothDrawable(juce::Graphics& g, juce::Drawable* drawable, juce::Rectangle<float> area)
+{
+    if (drawable == nullptr || area.getWidth() < 1.0f || area.getHeight() < 1.0f)
+    {
+        return;
+    }
+
+    constexpr int supersample = 4;
+    const int w = juce::jmax(1, juce::roundToInt(area.getWidth()));
+    const int h = juce::jmax(1, juce::roundToInt(area.getHeight()));
+
+    juce::Image buffer(juce::Image::ARGB, w * supersample, h * supersample, true);
+    {
+        juce::Graphics buffer_graphics(buffer);
+        drawable->drawWithin(buffer_graphics,
+            juce::Rectangle<float>(0.0f, 0.0f, (float)(w * supersample), (float)(h * supersample)),
+            juce::RectanglePlacement::centred, 1.0f);
+    }
+
+    g.drawImageAt(buffer.rescaled(w, h, juce::Graphics::highResamplingQuality),
+        juce::roundToInt(area.getX()), juce::roundToInt(area.getY()));
+}
+
 void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height, float sliderPos,
                                 const float rotaryStartAngle, const float rotaryEndAngle, Slider& slider)
 {
@@ -294,9 +318,9 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
     }
 
     // The arcs and the round thumb are small vector shapes; drawing them straight
-    // into the window leaves visible stair steps on the circle. Render the knob
-    // at twice the size and scale it back down with a high quality filter.
-    constexpr int supersample = 2;
+    // into the window leaves visible stair steps on the circle on some machines.
+    // Render the knob at four times the size and let the CPU resample it back.
+    constexpr int supersample = 4;
     Image buffer(Image::ARGB, jmax(1, width * supersample), jmax(1, height * supersample), true);
 
     auto paint_contents = [&](Graphics& gg)
@@ -355,10 +379,11 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
     auto thumbX = thumbPoint.getX() - thumbRadius;
     auto thumbY = thumbPoint.getY() - thumbRadius;
 
+    // Inside the supersampled buffer the thumb is still a vector shape.
     if (slider.isEnabled())
-        slider_thumb_->drawWithin(g, Rectangle<float>(thumbX, thumbY, static_cast<float>(thumbRadius * 2), static_cast<float>(thumbRadius * 2)), { RectanglePlacement::centred }, 1.0f);
+        slider_thumb_->drawWithin(gg, Rectangle<float>(thumbX, thumbY, static_cast<float>(thumbRadius * 2), static_cast<float>(thumbRadius * 2)), { RectanglePlacement::centred }, 1.0f);
     else
-        slider_thumb_grey_->drawWithin(g, Rectangle<float>(thumbX, thumbY, static_cast<float>(thumbRadius * 2), static_cast<float>(thumbRadius * 2)), { RectanglePlacement::centred }, 1.0f);
+        slider_thumb_grey_->drawWithin(gg, Rectangle<float>(thumbX, thumbY, static_cast<float>(thumbRadius * 2), static_cast<float>(thumbRadius * 2)), { RectanglePlacement::centred }, 1.0f);
 
     };
 
@@ -369,9 +394,9 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
         paint_contents(buffer_graphics);
     }
 
-    g.setImageResamplingQuality(Graphics::highResamplingQuality);
-    g.drawImage(buffer, Rectangle<float>(static_cast<float>(x), static_cast<float>(y),
-        static_cast<float>(width), static_cast<float>(height)));
+    // Downscale on the CPU and blit 1:1, so the result no longer depends on how
+    // the window back end filters images.
+    g.drawImageAt(buffer.rescaled(width, height, Graphics::highResamplingQuality), x, y);
 }
 
 int FxTheme::getSliderThumbRadius(Slider& slider)
