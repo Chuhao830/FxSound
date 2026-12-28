@@ -745,6 +745,13 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 				setCornerStyle(FxCornerStyle::CornerSquare);
 			}
 
+			// Lets the screenshot job capture the hardware rendering path as well,
+			// so the drawing can be compared on both back ends of a real machine.
+			if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_GPU", "0") == "1")
+			{
+				gpu_render_ = true;
+			}
+
 			auto preview_theme = SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_THEME", "");
 			if (preview_theme.equalsIgnoreCase("light"))
 			{

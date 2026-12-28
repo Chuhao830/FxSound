@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory=$true)][string]$Exe,
     [Parameter(Mandatory=$true)][string]$OutDir,
     [Parameter(Mandatory=$true)][string]$Prefix,
@@ -10,7 +10,8 @@ param(
     [switch]$Presets,
     [switch]$Hover,
     [switch]$PowerOn,
-    [switch]$Lite
+    [switch]$Lite,
+    [switch]$Gpu
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -64,6 +65,7 @@ $env:FXSOUND_UI_PREVIEW_LANG = $Lang
 $env:FXSOUND_UI_PREVIEW_PANE = $Pane
 if ($PowerOn) { $env:FXSOUND_UI_PREVIEW_POWER = "1" } else { $env:FXSOUND_UI_PREVIEW_POWER = "0" }
 if ($Lite) { $env:FXSOUND_UI_PREVIEW_VIEW = "lite" } else { $env:FXSOUND_UI_PREVIEW_VIEW = "" }
+if ($Gpu) { $env:FXSOUND_UI_PREVIEW_GPU = "1" } else { $env:FXSOUND_UI_PREVIEW_GPU = "0" }
 if ($Settings) { $env:FXSOUND_UI_PREVIEW_SETTINGS = "1" } else { $env:FXSOUND_UI_PREVIEW_SETTINGS = "0" }
 if ($Presets) {
     $env:FXSOUND_UI_PREVIEW_PRESETS = "1"
