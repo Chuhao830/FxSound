@@ -484,13 +484,16 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 		thumb_disc = thumb_disc.withSaturation(0.0f);
 	}
 
-	const auto bounds = Rectangle<int>(x, y, width, height).toFloat().reduced(1.0f);
-	const float radius = jmin(bounds.getWidth(), bounds.getHeight()) * 0.5f;
-	const float line_width = 6.0f;
+	// The knob keeps the original 36 px footprint; the component is a little
+	// larger only so the thumb that straddles the arc is not clipped. Everything
+	// inside is drawn analytically, which is where the crisper edge comes from.
+	constexpr float knob_size = 36.0f;
+	const auto bounds = Rectangle<int>(x, y, width, height).toFloat();
+	const float radius = knob_size * 0.5f - 2.0f;
+	const float line_width = 5.0f;
 	const float half_width = line_width * 0.5f;
 	const float thumb_size = (float)getSliderThumbRadius(slider);
-	// Leave room for the thumb, which straddles the arc, inside the component.
-	const float arc_radius = jmax(line_width, radius - thumb_size);
+	const float arc_radius = radius - half_width;
 	const float centre_x = bounds.getCentreX();
 	const float centre_y = bounds.getCentreY();
 

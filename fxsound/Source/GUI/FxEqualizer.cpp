@@ -271,7 +271,11 @@ void FxEqualizer::resized()
             labels_[i]->setFont(theme.getNormalFont().withHeight(LABEL_HEIGHT));
             band_boosts_[i]->setBounds(x + (width - FxTheme::SLIDER_THUMB_RADIUS * 4) / 2, Y_MARGIN, FxTheme::SLIDER_THUMB_RADIUS * 4, SLIDER_HEIGHT );
             labels_[i]->setBounds(x, band_boosts_[i]->getBottom() + 6, width, LABEL_HEIGHT);
-            center_frequencies_[i]->setBounds(x + (width - rotary_width) / 2, labels_[i]->getBottom() + 4, rotary_width, rotary_width);
+            // The extra height only gives the thumb room; keep the knob centred
+            // where it was with the original 36 px box.
+            center_frequencies_[i]->setBounds(x + (width - rotary_width) / 2,
+                                              labels_[i]->getBottom() + 4 - (ROTARY_SLIDER_HEIGHT - 36) / 2,
+                                              rotary_width, rotary_width);
         }
         else
         {
