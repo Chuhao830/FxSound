@@ -41,7 +41,7 @@ namespace
 		pixel->blend(colour.withMultipliedAlpha(juce::jlimit(0.0f, 1.0f, alpha)).getPixelARGB());
 	}
 
-// Handle colours per theme, taken from the original artwork: the light theme has
+	// Handle colours per theme, taken from the original artwork: the light theme has
 	// a black handle, the dark theme a bright red one, so it stays visible against
 	// the near-black background instead of disappearing.
 	juce::Colour handle_disc_colour(bool enabled)
