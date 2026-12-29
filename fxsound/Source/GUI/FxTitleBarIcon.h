@@ -94,52 +94,52 @@ namespace FxTitleBarIcon
 		switch (glyph)
 		{
 		case Glyph::Heart:
-			path.startNewSubPath(9.0f, 16.10f);
-			path.cubicTo(3.86f, 12.44f, 1.49f, 9.76f, 1.49f, 6.75f);
-			path.cubicTo(1.49f, 3.95f, 3.41f, 1.90f, 6.10f, 1.90f);
-			path.cubicTo(7.82f, 1.90f, 8.67f, 3.09f, 9.0f, 3.95f);
-			path.cubicTo(9.33f, 3.09f, 10.18f, 1.90f, 11.90f, 1.90f);
-			path.cubicTo(14.59f, 1.90f, 16.51f, 3.95f, 16.51f, 6.75f);
-			path.cubicTo(16.51f, 9.76f, 14.15f, 12.44f, 9.0f, 16.10f);
+			path.startNewSubPath(9.0f, 16.23f);
+			path.cubicTo(3.81f, 12.50f, 1.35f, 9.77f, 1.35f, 6.71f);
+			path.cubicTo(1.35f, 3.86f, 3.30f, 1.78f, 6.06f, 1.78f);
+			path.cubicTo(7.80f, 1.78f, 8.66f, 3.04f, 9.0f, 3.86f);
+			path.cubicTo(9.34f, 3.04f, 10.20f, 1.78f, 11.95f, 1.78f);
+			path.cubicTo(14.69f, 1.78f, 16.65f, 3.86f, 16.65f, 6.71f);
+			path.cubicTo(16.65f, 9.77f, 14.24f, 12.50f, 9.0f, 16.23f);
 			path.closeSubPath();
 			break;
 
 		case Glyph::Power:
-			// Open ring with a short stem. Every glyph in this cluster covers the same
-			// 16.8 px optical square, so the row reads as one size and one weight.
-			path.addCentredArc(9.0f, 9.2f, 7.51f, 7.51f, 0.0f,
+			// Open ring with a short stem, sized so that the painted ink (glyph plus the
+			// 1.5 px stroke) covers 16.8 px, the same as the rest of the cluster.
+			path.addCentredArc(9.0f, 9.2f, 7.65f, 7.65f, 0.0f,
 				MathConstants<float>::pi * 0.25f,
 				MathConstants<float>::pi * 1.75f,
 				true);
-			addLine(path, 9.0f, 1.55f, 9.0f, 6.10f);
+			addLine(path, 9.0f, 1.60f, 9.0f, 6.10f);
 			break;
 
 		case Glyph::Expand:
 			// Two arrows pointing away from each other.
-			addLine(path, 1.62f, 1.62f, 16.38f, 16.38f);
-			addLine(path, 16.38f, 16.38f, 16.38f, 10.19f);
-			addLine(path, 16.38f, 16.38f, 10.19f, 16.38f);
-			addLine(path, 1.62f, 1.62f, 1.62f, 7.81f);
-			addLine(path, 1.62f, 1.62f, 7.81f, 1.62f);
+			addLine(path, 1.35f, 1.35f, 16.65f, 16.65f);
+			addLine(path, 16.65f, 16.65f, 16.65f, 10.17f);
+			addLine(path, 16.65f, 16.65f, 10.17f, 16.65f);
+			addLine(path, 1.35f, 1.35f, 1.35f, 7.83f);
+			addLine(path, 1.35f, 1.35f, 7.83f, 1.35f);
 			break;
 
 		case Glyph::Shrink:
 			// Two arrows pointing towards each other.
-			addLine(path, 1.62f, 1.62f, 9.0f, 9.0f);
-			addLine(path, 9.0f, 9.0f, 9.0f, 4.13f);
-			addLine(path, 9.0f, 9.0f, 4.13f, 9.0f);
-			addLine(path, 16.38f, 16.38f, 9.0f, 9.0f);
-			addLine(path, 9.0f, 9.0f, 9.0f, 13.87f);
-			addLine(path, 9.0f, 9.0f, 13.87f, 9.0f);
+			addLine(path, 1.35f, 1.35f, 9.0f, 9.0f);
+			addLine(path, 9.0f, 9.0f, 9.0f, 4.19f);
+			addLine(path, 9.0f, 9.0f, 4.19f, 9.0f);
+			addLine(path, 16.65f, 16.65f, 9.0f, 9.0f);
+			addLine(path, 9.0f, 9.0f, 9.0f, 13.81f);
+			addLine(path, 9.0f, 9.0f, 13.81f, 9.0f);
 			break;
 
 		case Glyph::Minimize:
-			addLine(path, 1.62f, 9.0f, 16.38f, 9.0f);
+			addLine(path, 1.35f, 9.0f, 16.65f, 9.0f);
 			break;
 
 		case Glyph::Close:
-			addLine(path, 1.81f, 1.81f, 16.19f, 16.19f);
-			addLine(path, 16.19f, 1.81f, 1.81f, 16.19f);
+			addLine(path, 1.40f, 1.40f, 16.60f, 16.60f);
+			addLine(path, 16.60f, 1.40f, 1.40f, 16.60f);
 			break;
 		}
 
