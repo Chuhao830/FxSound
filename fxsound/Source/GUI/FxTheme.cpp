@@ -758,17 +758,15 @@ void FxTheme::loadFont(String language)
     font_family_ = "Microsoft YaHei";
     font_weight_ = weight;
 
-    if (Font(FontOptions(font_family_, font_height_, font_weight_)).getTypeface() == nullptr)
-    {
-        auto& language_info = FxLanguage::find(language);
-        font_family_ = language_info.font_400_file != nullptr ? language_info.font_400_file : "";
-        if (font_family_.isEmpty() || Font(FontOptions(font_family_, font_height_, font_weight_)).getTypeface() == nullptr)
-            font_family_ = Font(FontOptions(font_height_)).getTypefaceName();
-    }
+    if (Font(FontOptions(font_family_, font_height_, font_weight_)).getTypefacePtr() == nullptr)
+        font_family_ = "Segoe UI";
 
-    font_400_ = Font(FontOptions(font_family_, font_height_, Font::plain)).getTypeface();
-    font_600_ = Font(FontOptions(font_family_, font_height_, font_weight_)).getTypeface();
-    font_700_ = Font(FontOptions(font_family_, font_height_, Font::bold)).getTypeface();
+    if (Font(FontOptions(font_family_, font_height_, font_weight_)).getTypefacePtr() == nullptr)
+        font_family_ = FontOptions(font_height_).getTypefaceName();
+
+    font_400_ = Font(FontOptions(font_family_, font_height_, Font::plain)).getTypefacePtr();
+    font_600_ = Font(FontOptions(font_family_, font_height_, font_weight_)).getTypefacePtr();
+    font_700_ = Font(FontOptions(font_family_, font_height_, Font::bold)).getTypefacePtr();
 
     if (font_600_ != nullptr)
         setDefaultSansSerifTypeface(font_600_);
@@ -803,7 +801,7 @@ Font FxTheme::getTitleFont()
 
 Typeface::Ptr FxTheme::getDefaultTypeface()
 {
-    return Font(FontOptions(font_family_, font_height_, Font::plain)).getTypeface();
+    return font_400_ != nullptr ? font_400_ : font_600_;
 }
 
 FxThemeMode FxTheme::getThemeMode()
