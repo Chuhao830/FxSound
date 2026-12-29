@@ -90,8 +90,10 @@ void FxView::showPresetListForPreview()
 	// Width of the list the way PopupMenu lays it out: the widest item, but never less
 	// than the minimum width asked for by the look-and-feel, plus the menu border.
 	auto& look_and_feel = getLookAndFeel();
-	auto& label = *preset_list_.getChildComponent(0);
-	auto options = look_and_feel.getOptionsForComboBoxPopupMenu(preset_list_, label);
+	auto* label = dynamic_cast<Label*>(preset_list_.getChildComponent(0));
+	if (label == nullptr)
+		return;
+	auto options = look_and_feel.getOptionsForComboBoxPopupMenu(preset_list_, *label);
 
 	int list_width = 0;
 	for (int i = 0; i < preset_list_.getNumItems(); i++)
