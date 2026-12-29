@@ -49,6 +49,10 @@ public:
 
     void showSettings();
 
+	// UI preview only: opens the preset dropdown so the build pipeline can measure
+	// and screenshot the list width.
+	void showPresetListForPreview();
+
     bool keyPressed(const KeyPress& key) override;
     void visibilityChanged() override;
 

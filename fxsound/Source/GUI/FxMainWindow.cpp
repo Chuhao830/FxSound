@@ -432,6 +432,11 @@ void FxMainWindow::visibilityChanged()
 	}
 }
 
+void FxMainWindow::showPresetListForPreview()
+{
+	pro_view_.showPresetListForPreview();
+}
+
 void FxMainWindow::showSettings()
 {
 	auto* settings_dialog = new FxSettingsDialog();

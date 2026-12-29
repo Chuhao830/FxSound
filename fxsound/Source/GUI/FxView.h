@@ -35,6 +35,10 @@ public:
 	FxView();
 	~FxView();
 
+	// Opens the preset dropdown from code; only used by the UI preview so the build
+	// pipeline can screenshot the list without clicking.
+	void showPresetListForPreview() { preset_list_.showPopup(); }
+
 protected:
 	static constexpr int LIST_WIDTH = 225;
 	static constexpr int LIST_HEIGHT = 50;

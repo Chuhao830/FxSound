@@ -816,6 +816,17 @@ void FxController::init(FxMainWindow* main_window, FxSystemTrayView* system_tray
 				main_window_->showSettings();
 			}
 
+			// Opens the preset dropdown so a screenshot can show the list width.
+			if (SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_OPEN_PRESETS", "0") == "1")
+			{
+				Component::SafePointer<FxMainWindow> safe_window(main_window_);
+				Timer::callAfterDelay(1200, [safe_window]() mutable
+				{
+					if (safe_window != nullptr)
+						safe_window->showPresetListForPreview();
+				});
+			}
+
 			return;
 		}
 

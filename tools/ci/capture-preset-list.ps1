@@ -60,6 +60,8 @@ $env:FXSOUND_UI_PREVIEW_LANG = "zh-CN"
 $env:FXSOUND_UI_PREVIEW_SETTINGS = "0"
 $env:FXSOUND_UI_PREVIEW_PRESETS = "1"
 $env:FXSOUND_UI_PREVIEW_DUMP_PRESETS = ""
+# Opens the list from inside the app; clicking on the runner is not reliable.
+$env:FXSOUND_UI_PREVIEW_OPEN_PRESETS = "1"
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 
@@ -84,11 +86,9 @@ Start-Sleep -Milliseconds 700
 $cx = $mainRect.Left + 265
 $cy = $mainRect.Top + 112
 Write-Host "opening the preset list at $cx,$cy"
-[FxPop]::Click($cx, $cy)
-Start-Sleep -Milliseconds 600
-# A click on an unfocused window only activates it, so click once more to really open the list.
-[FxPop]::Click($cx, $cy)
-Start-Sleep -Seconds 2
+# The list is opened by FXSOUND_UI_PREVIEW_OPEN_PRESETS inside the app: synthetic clicks
+# did not reliably open it on the runner, and a second click would just close it again.
+Start-Sleep -Seconds 3
 
 $idx = 0
 foreach ($h in [FxPop]::Windows([uint32]$proc.Id)) {
