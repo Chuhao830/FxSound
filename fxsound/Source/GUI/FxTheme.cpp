@@ -18,7 +18,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <JuceHeader.h>
 #include "FxTheme.h"
-#include <cstdlib>
 #include "FxLanguage.h"
 #include "FxComboBox.h"
 
@@ -741,22 +740,10 @@ void FxTheme::preparePopupMenuWindow(Component& new_window)
 
 void FxTheme::loadFont(String language)
 {
-    // Follow the stock Windows UI font: Microsoft YaHei, 12 px.
-    float height = 12.0f;
-    int weight = Font::plain;
-
-    if (const char* experiment = std::getenv("FXSOUND_FONT_EXPERIMENT"))
-    {
-        String spec(experiment);
-        height = spec.upToFirstOccurrenceOf(":", false, false).getFloatValue();
-        weight = spec.fromFirstOccurrenceOf(":", false, false).getIntValue() >= 600 ? Font::bold : Font::plain;
-        if (height <= 0.0f)
-            height = 12.0f;
-    }
-
-    font_height_ = height;
+    // Follow the stock Windows UI font: Microsoft YaHei, 12 px, regular weight.
+    font_height_ = 12.0f;
     font_family_ = "Microsoft YaHei";
-    font_weight_ = weight;
+    font_weight_ = Font::plain;
 
     if (Font(FontOptions(font_family_, font_height_, font_weight_)).getTypefacePtr() == nullptr)
         font_family_ = "Segoe UI";
