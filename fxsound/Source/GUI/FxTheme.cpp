@@ -217,14 +217,14 @@ Font FxTheme::getComboBoxFont(ComboBox& box)
 {
 #if JUCE_MAJOR_VERSION >= 8
 	if (box.getHeight() <= 30)
-		return Font(FontOptions(font_600_).withHeight(12.0f));
+		return Font(FontOptions(font_600_).withHeight(16.0f));
     else
-		return Font(FontOptions(font_600_).withHeight(15.0f));
+		return Font(FontOptions(font_600_).withHeight(16.0f));
 #else
 	if (box.getHeight() <= 30)
-		return Font(font_600_).withHeight(14.0f);
+		return Font(font_600_).withHeight(16.0f);
 	else
-		return Font(font_600_).withHeight(17.0f);
+		return Font(font_600_).withHeight(16.0f);
 #endif
 }
 
@@ -730,9 +730,9 @@ void FxTheme::drawPopupMenuUpDownArrowWithOptions(Graphics& g, int width, int he
 Font FxTheme::getPopupMenuFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(15.0f));
+	return Font(FontOptions(font_600_).withHeight(16.0f));
 #else
-	return Font(font_600_).withHeight(17.0f);
+	return Font(font_600_).withHeight(16.0f);
 #endif
 }
 
@@ -781,36 +781,45 @@ void FxTheme::loadFont(String language)
 Font FxTheme::getTextButtonFont(TextButton&, int button_height)
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(jmin(14.0f, (float)button_height)));
+	return Font(FontOptions(font_600_).withHeight(jmin(16.0f, (float)button_height)));
 #else
-	return Font(font_600_.get()).withHeight(jmin(17.0f, (float)button_height));
+	return Font(font_600_.get()).withHeight(jmin(16.0f, (float)button_height));
 #endif
 }
 
 Font FxTheme::getNormalFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(15.0f));
+	return Font(FontOptions(font_600_).withHeight(16.0f));
 #else
-	return Font(font_600_).withHeight(17.0f);
+	return Font(font_600_).withHeight(16.0f);
 #endif
 }
 
 Font FxTheme::getSmallFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_400_).withHeight(14.0f));
+	return Font(FontOptions(font_600_).withHeight(16.0f));
 #else
-	return Font(font_400_).withHeight(14.0f);
+	return Font(font_600_).withHeight(16.0f);
+#endif
+}
+
+Font FxTheme::getLabelFont(Label&)
+{
+#if JUCE_MAJOR_VERSION >= 8
+	return Font(FontOptions(font_600_).withHeight(16.0f));
+#else
+	return Font(font_600_).withHeight(16.0f);
 #endif
 }
 
 Font FxTheme::getTitleFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_700_).withHeight(17.0f));
+	return Font(FontOptions(font_600_).withHeight(16.0f));
 #else
-	return Font(font_700_).withHeight(17.0f);
+	return Font(font_600_).withHeight(16.0f);
 #endif
 }
 
@@ -939,12 +948,12 @@ void FxTheme::drawDocumentWindowTitleBar(DocumentWindow& window, Graphics& g,
 	g.fillAll();
 
 #if JUCE_MAJOR_VERSION >= 8
-	Font font(FontOptions{}.withHeight(12.0f).withStyle("plain"));
+	Font font(FontOptions{}.withHeight(16.0f).withStyle("plain"));
 	g.setFont(font);
 
 	auto textW = static_cast<int>(GlyphArrangement::getStringWidth(font, window.getName()));
 #else
-	Font font(12.0f, Font::plain);
+	Font font(16.0f, Font::plain);
 	g.setFont(font);
 
 	auto textW = font.getStringWidth(window.getName());
@@ -1068,7 +1077,7 @@ Button* FxTheme::createDocumentWindowButton(int buttonType)
 
 TextLayout FxTheme::layoutTooltipText(const String& text, Colour colour) noexcept
 {
-    const float tooltipFontSize = 14.0f;
+    const float tooltipFontSize = 16.0f;
     const int maxToolTipWidth = 400;
 
     AttributedString s;

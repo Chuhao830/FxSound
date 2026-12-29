@@ -130,6 +130,7 @@ public:
 	Font getNormalFont();
 	Font getSmallFont();
 	Font getTitleFont();
+	Font getLabelFont(Label&) override;
     Typeface::Ptr getDefaultTypeface();
 
     // Loads a typeface from a font file in the app's working directory

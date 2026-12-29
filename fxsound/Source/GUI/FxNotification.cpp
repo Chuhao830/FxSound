@@ -82,9 +82,9 @@ void FxNotification::setMessage(const String& message, const std::pair<String, S
 	message_link_.setURL(URL(link.second));
 
 #if JUCE_MAJOR_VERSION >= 8
-    auto font = theme.getSmallFont().withHeight(15.0f);
+    auto font = theme.getSmallFont();
 #else
-    auto font = theme.getSmallFont().withHeight(17.0f);
+    auto font = theme.getSmallFont();
 #endif
 
 	for (int i=0; i<3; i++)
@@ -176,10 +176,10 @@ void FxNotification::showMessage(bool autohide)
 		{
             auto& theme = dynamic_cast<FxTheme&>(LookAndFeel::getDefaultLookAndFeel());
 #if JUCE_MAJOR_VERSION >= 8
-			auto font = theme.getSmallFont().withHeight(15.0f);
+			auto font = theme.getSmallFont();
 			x += static_cast<int>(GlyphArrangement::getStringWidth(font, message_lines_[last_line].getText()));
 #else
-			auto font = theme.getSmallFont().withHeight(17.0f);
+			auto font = theme.getSmallFont();
 			x += font.getStringWidth(message_lines_[last_line].getText());
 #endif
 		}

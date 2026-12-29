@@ -62,7 +62,7 @@ private:
         void showValue(bool show);
 
     private:
-        static constexpr int LABEL_HEIGHT = 12;
+        static constexpr int LABEL_HEIGHT = 20;
 
         void resized() override;
         void valueChanged() override;
@@ -98,8 +98,8 @@ private:
 	static constexpr int WIDTH = 776;
 	static constexpr int HEIGHT = 257;
 	static constexpr int SLIDER_HEIGHT = 180;
-	static constexpr int LABEL_HEIGHT = 12;
-	static constexpr int SMALL_FONT = 12;
+	static constexpr int LABEL_HEIGHT = 20;
+	static constexpr int SMALL_FONT = 16;
     static constexpr int ROTARY_SLIDER_HEIGHT = 46;
 	static constexpr int X_MARGIN = 16;
 	static constexpr int Y_MARGIN = 8;

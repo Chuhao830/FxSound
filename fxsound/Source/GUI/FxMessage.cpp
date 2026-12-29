@@ -57,7 +57,7 @@ FxMessage::MessageComponent::MessageComponent(String message, const std::pair<St
 	auto& theme = dynamic_cast<FxTheme&>(LookAndFeel::getDefaultLookAndFeel());
 
 	message_.setText(message, NotificationType::dontSendNotification);
-	message_.setFont(theme.getSmallFont().withHeight(17.0f));
+	message_.setFont(theme.getSmallFont());
 	message_.setJustificationType(Justification::centredTop);
 	addAndMakeVisible(message_);
 
