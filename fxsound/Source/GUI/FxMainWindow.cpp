@@ -377,7 +377,10 @@ void FxMainWindow::setIcon(bool power, bool processing)
 
 	if (icon != NULL)
 	{
+		// Both sizes: the small one is the title bar / tray button, the big one is
+		// what Task Manager, Alt-Tab and the taskbar show.
 		SendMessage(hWnd, WM_SETICON, ICON_SMALL, (LPARAM)icon);
+		SendMessage(hWnd, WM_SETICON, ICON_BIG, (LPARAM)icon);
 	}
 
 	if (curr_icon != NULL)

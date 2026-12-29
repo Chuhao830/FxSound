@@ -44,6 +44,24 @@ jobs:
           New-Item -ItemType Directory -Force out\shots | Out-Null
           Get-ChildItem out | Format-Table Name,Length
 
+      - name: Check the icons in the executables
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force out\shots | Out-Null
+          foreach ($exe in @("out\FxSound.exe")) {
+            $icon = [System.Drawing.Icon]::ExtractAssociatedIcon("$PWD\$exe")
+            if ($null -eq $icon) { throw "$exe has no icon" }
+            $bmp = $icon.ToBitmap()
+            $name = "icon-" + [System.IO.Path]::GetFileNameWithoutExtension($exe) + ".png"
+            $bmp.Save("$PWD\out\shots\$name")
+            $corner = $bmp.GetPixel(4, 4)
+            "  $exe icon " + $bmp.Width + "x" + $bmp.Height + " corner=(" + $corner.R + "," + $corner.G + "," + $corner.B + ")"
+            $bmp.Dispose()
+            $icon.Dispose()
+            if ($corner.B -lt 180 -or $corner.R -gt 120) { throw "$exe still carries the old dark icon" }
+          }
+
       - name: Capture UI
         shell: pwsh
         run: |

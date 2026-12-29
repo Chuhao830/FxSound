@@ -169,6 +169,8 @@ static int do_install(const std::wstring& inf, const std::wstring& hwid)
 
     say(L"driver installed (reboot %s)", reboot ? L"required" : L"not required");
 
+    set_device_icon(hwid);
+
     // Wait until the device is actually running so the caller can launch the
     // application right away.
     for (int i = 0; i < 40; ++i)
@@ -184,6 +186,72 @@ static int do_install(const std::wstring& inf, const std::wstring& hwid)
     say(L"warning: the device did not show up within 20 seconds");
     return 0;
 }
+
+
+// Points the device icon at our own executable instead of the logo baked into the
+// signed fxvad.sys, which we cannot change without breaking its signature. The
+// value lives in the device's "Device Parameters" key; Windows falls back to the
+// driver icon if the path disappears (package moved or deleted).
+static void set_device_icon(const std::wstring& hwid)
+{
+    wchar_t module[MAX_PATH] = { 0 };
+    if (GetModuleFileNameW(NULL, module, MAX_PATH) == 0)
+    {
+        return;
+    }
+
+    std::wstring exe(module);
+    const auto slash = exe.find_last_of(L"\\");
+    if (slash == std::wstring::npos)
+    {
+        return;
+    }
+
+    const std::wstring icon_path = exe.substr(0, slash) + L"\\FxSound.exe,-1";
+
+    HDEVINFO set = SetupDiGetClassDevsW(NULL, NULL, NULL, DIGCF_ALLCLASSES);
+    if (set == INVALID_HANDLE_VALUE)
+    {
+        return;
+    }
+
+    SP_DEVINFO_DATA did = { sizeof(SP_DEVINFO_DATA) };
+    for (DWORD i = 0; SetupDiEnumDeviceInfo(set, i, &did); ++i)
+    {
+        std::wstring ids;
+        if (!read_property(set, &did, SPDRP_HARDWAREID, ids) || ids.find(hwid) == std::wstring::npos)
+        {
+            continue;
+        }
+
+        wchar_t instance[MAX_PATH] = { 0 };
+        if (!SetupDiGetDeviceInstanceIdW(set, &did, instance, MAX_PATH, NULL))
+        {
+            continue;
+        }
+
+        const std::wstring key_path = std::wstring(L"SYSTEM\\CurrentControlSet\\Enum\\") + instance + L"\\Device Parameters";
+
+        HKEY key = NULL;
+        if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, key_path.c_str(), 0, NULL, 0, KEY_SET_VALUE, NULL, &key, NULL) != ERROR_SUCCESS)
+        {
+            say(L"warning: cannot open %s for the device icon", key_path.c_str());
+            continue;
+        }
+
+        if (RegSetValueExW(key, L"DeviceIcon", 0, REG_SZ, (const BYTE*)icon_path.c_str(),
+                           (DWORD)((icon_path.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS)
+        {
+            say(L"device icon set to %s", icon_path.c_str());
+        }
+
+        RegCloseKey(key);
+    }
+
+    SetupDiDestroyDeviceInfoList(set);
+}
+
+static void set_device_icon(const std::wstring& hwid);
 
 static int do_remove(const std::wstring& hwid)
 {

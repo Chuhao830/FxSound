@@ -33,6 +33,12 @@ END
 
 #endif
 
+// Numeric id 1 is what the device icon reference points at
+// (HKLM\...\Device Parameters\DeviceIcon = "<dir>\FxSound.exe,-1"), so the
+// FxSound Audio Enhancer entry in Sound settings / Device Manager stops showing
+// the logo baked into the signed driver.
+1 ICON DISCARDABLE "icon.ico"
+
 IDI_ICON1 ICON DISCARDABLE "icon.ico"
 IDI_ICON2 ICON DISCARDABLE "icon.ico"
 IDI_LOGO_WHITE ICON DISCARDABLE "white_logo.ico"

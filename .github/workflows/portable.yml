@@ -31,9 +31,18 @@ jobs:
       - name: Build DriverInstall.exe
         shell: pwsh
         run: |
-          cl /nologo /EHsc /O2 /W3 portable\DriverInstall\driver_install.cpp /Fe:DriverInstall.exe /link /SUBSYSTEM:CONSOLE
+          rc /nologo /fo driver_install.res portable\DriverInstall\app.rc
+          if (-not (Test-Path driver_install.res)) { throw "the icon resource was not compiled" }
+          cl /nologo /EHsc /O2 /W3 portable\DriverInstall\driver_install.cpp /Fe:DriverInstall.exe /link /SUBSYSTEM:CONSOLE driver_install.res
           if (-not (Test-Path DriverInstall.exe)) { throw "DriverInstall.exe was not produced" }
           (Get-Item DriverInstall.exe).Length
+          Add-Type -AssemblyName System.Drawing
+          $ico = [System.Drawing.Icon]::ExtractAssociatedIcon("$PWD\DriverInstall.exe")
+          if ($null -eq $ico) { throw "DriverInstall.exe has no icon" }
+          $bmp = $ico.ToBitmap()
+          $c = $bmp.GetPixel(4, 4)
+          "DriverInstall icon " + $bmp.Width + "x" + $bmp.Height + " corner=(" + $c.R + "," + $c.G + "," + $c.B + ")"
+          if ($c.B -lt 180 -or $c.R -gt 120) { throw "DriverInstall.exe still has no product icon" }
 
       - name: Assemble the Sound package
         shell: pwsh
@@ -46,7 +55,6 @@ jobs:
           Copy-Item -Recurse portable\Driver $sound\Driver
           Copy-Item DriverInstall.exe $sound\DriverInstall.exe
           Copy-Item portable\驱动安装卸载.bat $sound\
-          Copy-Item portable\诊断信息.bat $sound\
           Copy-Item portable\README.txt $sound\
           Get-ChildItem $sound | Format-Table Name, Length
           "total MB: " + [math]::Round(((Get-ChildItem $sound -Recurse | Measure-Object Length -Sum).Sum / 1MB), 1)
@@ -62,18 +70,6 @@ jobs:
           if ($out -match 'not recognized') { throw "the menu line was parsed as a command" }
           if ($out -notmatch 'FxSound') { throw "the menu did not print" }
 
-
-      - name: The diagnostic script writes its report
-        shell: pwsh
-        run: |
-          $env:FX_NOPAUSE = "1"
-          $bat = "$PWD\out\Sound\诊断信息.bat"
-          $o = ("`r`n" | cmd /c "`"$bat`" noapp" 2>&1 | Out-String)
-          $o | Set-Content "$PWD\out\shots\diag-run.txt" -Encoding utf8
-          $o
-          if (-not (Test-Path "$PWD\out\Sound\诊断日志.txt")) { throw "the diagnostic script did not write 诊断日志.txt" }
-          (Get-Item "$PWD\out\Sound\诊断日志.txt").Length
-          Get-Content "$PWD\out\Sound\诊断日志.txt" -Encoding oem -TotalCount 40
 
       - name: Baseline - the runner must not have the device yet
         shell: pwsh

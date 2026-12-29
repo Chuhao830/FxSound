@@ -29,7 +29,8 @@ jobs:
       - name: Build DriverInstall.exe
         shell: pwsh
         run: |
-          cl /nologo /EHsc /O2 /W3 portable\DriverInstall\driver_install.cpp /Fe:DriverInstall.exe /link /SUBSYSTEM:CONSOLE
+          rc /nologo /fo driver_install.res portable\DriverInstall\app.rc
+          cl /nologo /EHsc /O2 /W3 portable\DriverInstall\driver_install.cpp /Fe:DriverInstall.exe /link /SUBSYSTEM:CONSOLE driver_install.res
           if (-not (Test-Path DriverInstall.exe)) { throw "DriverInstall.exe was not produced" }
 
       - name: Assemble the Sound package
@@ -92,22 +93,6 @@ jobs:
           $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
           New-Item -ItemType Directory -Force out\shots | Out-Null
           $bmp.Save("$PWD\out\shots\desktop.png")
-
-      - name: Run the diagnostic script and keep its report
-        if: always()
-        shell: pwsh
-        run: |
-          $env:FX_NOPAUSE = "1"
-          $bat = "$PWD\out\Sound\诊断信息.bat"
-          if (Test-Path $bat) {
-            $o = ("`r`n" | cmd /c "`"$bat`" noapp" 2>&1 | Out-String)
-            $o | Set-Content "$PWD\out\diag-run.txt" -Encoding utf8
-            $o
-            if (Test-Path "$PWD\out\Sound\诊断日志.txt") {
-              Copy-Item "$PWD\out\Sound\诊断日志.txt" "$PWD\out\diagnostic.txt" -Force
-              Get-Content "$PWD\out\diagnostic.txt" -Tail 60
-            } else { throw "the diagnostic script did not write 诊断日志.txt" }
-          }
 
       - name: Show the logs
         if: always()
