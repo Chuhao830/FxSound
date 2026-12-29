@@ -217,7 +217,7 @@ Font FxTheme::getComboBoxFont(ComboBox& box)
 {
 #if JUCE_MAJOR_VERSION >= 8
 	if (box.getHeight() <= 30)
-		return Font(FontOptions(font_600_).withHeight(12.5f));
+		return Font(FontOptions(font_600_).withHeight(12.0f));
     else
 		return Font(FontOptions(font_600_).withHeight(15.0f));
 #else

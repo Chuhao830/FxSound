@@ -185,7 +185,7 @@ FxEffects::FxEffectSlider::FxEffectSlider(EffectType effect)
 
 	auto& theme = dynamic_cast<FxTheme&>(getLookAndFeel());
 
-	value_label_.setFont(theme.getSmallFont().withHeight(11.0f));
+	value_label_.setFont(theme.getSmallFont().withHeight(12.0f));
 	value_label_.setJustificationType(Justification::centredLeft);
 	value_label_.setInterceptsMouseClicks(false, false);
 	addChildComponent(value_label_);
@@ -377,14 +377,14 @@ FxEqualizerControl::FxEqualizerControl() :
 	border.setLeft(0);
 	balance_title_.setBorderSize(border);
 
-	left_label_.setFont(theme.getSmallFont().withHeight(11.0f));
+	left_label_.setFont(theme.getSmallFont().withHeight(12.0f));
 	left_label_.setJustificationType(Justification::centredLeft);
 	border = left_label_.getBorderSize();
 	border.setLeft(0);
 	border.setTop(0);
 	left_label_.setBorderSize(border);
 
-	right_label_.setFont(theme.getSmallFont().withHeight(11.0f));
+	right_label_.setFont(theme.getSmallFont().withHeight(12.0f));
 	right_label_.setJustificationType(Justification::centredRight);
     border = right_label_.getBorderSize();
     border.setRight(0);
@@ -497,10 +497,10 @@ void FxEqualizerControl::setText()
 	balance_title_.setFont(font);
 	balance_title_.setText(TRANS("Balance"), NotificationType::dontSendNotification);
 
-	left_label_.setFont(theme.getSmallFont().withHeight(11.0f));
+	left_label_.setFont(theme.getSmallFont().withHeight(12.0f));
 	left_label_.setText(TRANS("Left"), NotificationType::dontSendNotification);
 
-	right_label_.setFont(theme.getSmallFont().withHeight(11.0f));
+	right_label_.setFont(theme.getSmallFont().withHeight(12.0f));
 	right_label_.setText(TRANS("Right"), NotificationType::dontSendNotification);
 
 	restore_defaults_button_.setTooltip(TRANS("Restore Defaults"));

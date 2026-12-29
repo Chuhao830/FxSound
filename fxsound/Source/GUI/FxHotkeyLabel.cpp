@@ -63,7 +63,7 @@ FxHotkeyEditor::FxHotkeyEditor(const String& command)
 	setMouseClickGrabsKeyboardFocus(true);
 
 	auto& theme = dynamic_cast<FxTheme&>(getLookAndFeel());
-	setFont(theme.getSmallFont().withHeight(12.5f));
+	setFont(theme.getSmallFont().withHeight(12.0f));
 	setJustificationType(Justification::centred);
 	setKeyText();
 
