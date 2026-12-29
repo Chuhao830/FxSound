@@ -299,7 +299,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
             thumb_colour = thumb_colour.withSaturation(0.0f);
         }
 
-        draw_round_thumb(g, static_cast<float>(x + width / 2), sliderPos, radius, thumb_colour,
+        draw_round_thumb(g, static_cast<float>(x + width / 2), sliderPos, 6.5f, thumb_colour,
                          slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff5a5a5a));
 
         if (slider.getThumbBeingDragged() >= 0 || slider.hasKeyboardFocus(true))
@@ -311,36 +311,34 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 	}
 	else if (style == Slider::LinearHorizontal)
 	{
-		auto radius = static_cast<float>(getSliderThumbRadius(slider));
+        const float thumb_radius = 6.5f;
+        const float bar_top = (float)y + (float)(height - 3) / 2.0f;
 
-        Colour colour = Colour(FXCOLOR(SliderTrack)).withAlpha(0.2f);
+        Colour track_colour = Colour(FXCOLOR(SliderTrack)).withAlpha(0.2f);
         if (!slider.isEnabled())
         {
-            colour = colour.withSaturation(0.0);
+            track_colour = track_colour.withSaturation(0.0f);
         }
 
-		g.setFillType(colour);
-		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), static_cast<float>(width), 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
-
-        colour = Colour(FXCOLOR(SliderTrack)).withAlpha(1.0f);
+        Colour fill_colour = Colour(FXCOLOR(SliderTrack));
         if (!slider.isEnabled())
         {
-            colour = colour.withSaturation(0.0);
+            fill_colour = fill_colour.withSaturation(0.0f);
         }
 
-		g.setFillType(colour);
-		g.fillRoundedRectangle(static_cast<float>(x), static_cast<float>(y+(height-3)/2), sliderPos, 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
+        // Rail first, then the filled part up to the handle. A gap the size of the
+        // handle is left around it so it reads as a separate round shape, which is
+        // what the light halo in the original artwork was doing.
+		g.setFillType(track_colour);
+		g.fillRoundedRectangle((float)x, bar_top, (float)width, 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
 
-        auto thumb_colour = Colour(FXCOLOR(SliderTrack));
+		g.setFillType(fill_colour);
+		g.fillRoundedRectangle((float)x, bar_top,
+            jmax(0.0f, sliderPos - (float)x - (thumb_radius + 1.0f)), 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
 
-        if (!slider.isEnabled())
-        {
-            thumb_colour = thumb_colour.withSaturation(0.0f);
-        }
-
-        draw_round_thumb(g, sliderPos, static_cast<float>(y + height / 2), radius, thumb_colour,
+        draw_round_thumb(g, sliderPos, (float)y + (float)height / 2.0f, thumb_radius, fill_colour,
                          slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff5a5a5a));
-	
+
 		if (slider.hasKeyboardFocus(true))
 		{
 			Colour fill_colour = Colour(FXCOLOR(SliderHighlight)).withAlpha(0.1f);
