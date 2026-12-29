@@ -762,7 +762,10 @@ void FxTheme::loadFont(String language)
         font_family_ = "Segoe UI";
 
     if (Font(FontOptions(font_family_, font_height_, font_weight_)).getTypefacePtr() == nullptr)
-        font_family_ = FontOptions(font_height_).getTypefaceName();
+    {
+        if (auto fallback = Font(FontOptions(font_height_)).getTypefacePtr())
+            font_family_ = fallback->getName();
+    }
 
     font_400_ = Font(FontOptions(font_family_, font_height_, Font::plain)).getTypefacePtr();
     font_600_ = Font(FontOptions(font_family_, font_height_, font_weight_)).getTypefacePtr();
