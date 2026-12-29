@@ -24,6 +24,7 @@
 
 #pragma comment(lib, "setupapi.lib")
 #pragma comment(lib, "newdev.lib")
+#pragma comment(lib, "advapi32.lib")
 
 static void say(const wchar_t* fmt, ...)
 {
@@ -56,6 +57,8 @@ static bool read_property(HDEVINFO set, SP_DEVINFO_DATA* did, DWORD prop, std::w
 }
 
 // Multi string helper: the property must end with two nulls.
+static void set_device_icon(const std::wstring& hwid);
+
 static bool write_hardware_ids(HDEVINFO set, SP_DEVINFO_DATA* did, const std::wstring& hwid)
 {
     std::vector<wchar_t> ids(hwid.begin(), hwid.end());
@@ -250,8 +253,6 @@ static void set_device_icon(const std::wstring& hwid)
 
     SetupDiDestroyDeviceInfoList(set);
 }
-
-static void set_device_icon(const std::wstring& hwid);
 
 static int do_remove(const std::wstring& hwid)
 {
