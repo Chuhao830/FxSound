@@ -85,6 +85,9 @@ $cx = $mainRect.Left + 265
 $cy = $mainRect.Top + 112
 Write-Host "opening the preset list at $cx,$cy"
 [FxPop]::Click($cx, $cy)
+Start-Sleep -Milliseconds 600
+# A click on an unfocused window only activates it, so click once more to really open the list.
+[FxPop]::Click($cx, $cy)
 Start-Sleep -Seconds 2
 
 $idx = 0
@@ -117,5 +120,17 @@ foreach ($h in [FxPop]::Windows([uint32]$proc.Id)) {
 }
 
 Write-Host "extra windows captured: $idx"
+
+# Screen copy of the window area, so the open list is visible even when the popup is
+# not enumerable as a separate window on this runner.
+$w2 = 620
+$h2 = $mainRect.Bottom - $mainRect.Top
+$screen = New-Object System.Drawing.Bitmap $w2, $h2
+$g3 = [System.Drawing.Graphics]::FromImage($screen)
+$g3.CopyFromScreen($mainRect.Left, $mainRect.Top, 0, 0, (New-Object System.Drawing.Size($w2, $h2)))
+$g3.Dispose()
+$screen.Save((Join-Path $OutDir ("{0}-screen.png" -f $Prefix)), [System.Drawing.Imaging.ImageFormat]::Png)
+$screen.Dispose()
+Write-Host "screen copy saved"
 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 2
