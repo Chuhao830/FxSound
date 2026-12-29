@@ -156,6 +156,9 @@ private:
     std::unique_ptr<Drawable> slider_thumb_grey_;
 
 	float font_height_ = 12.0f;
+	String font_family_ = "Microsoft YaHei";
+	int font_weight_ = 400;
+	Font uiFont(float height);
 	Typeface::Ptr font_400_;
 	Typeface::Ptr font_600_;
 	Typeface::Ptr font_700_;
