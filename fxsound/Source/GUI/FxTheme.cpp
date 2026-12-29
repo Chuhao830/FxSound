@@ -41,6 +41,24 @@ namespace
 		pixel->blend(colour.withMultipliedAlpha(juce::jlimit(0.0f, 1.0f, alpha)).getPixelARGB());
 	}
 
+// Handle colours per theme, taken from the original artwork: the light theme has
+	// a black handle, the dark theme a bright red one, so it stays visible against
+	// the near-black background instead of disappearing.
+	juce::Colour handle_disc_colour(bool enabled)
+	{
+		if (!enabled)
+		{
+			return juce::Colour(0xff8a8a8a);
+		}
+
+		return FxTheme::getThemeMode() == FxThemeMode::Dark ? juce::Colour(0xffd9304f) : juce::Colour(0xff0f0f0f);
+	}
+
+	juce::Colour handle_dot_colour(bool enabled)
+	{
+		return enabled ? juce::Colour(0xff0f0f0f) : juce::Colour(0xff8a8a8a);
+	}
+
 	// Round thumb: a filled disc with a small dark centre, both anti-aliased
 	// analytically so the outline is clean instead of stepped.
 	void draw_round_thumb(juce::Graphics& g, float centre_x, float centre_y, float radius,
@@ -300,8 +318,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
         }
 
         draw_round_thumb(g, static_cast<float>(x + width / 2), sliderPos, 6.5f,
-                         slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff8a8a8a),
-                         slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff8a8a8a));
+                         handle_disc_colour(slider.isEnabled()), handle_dot_colour(slider.isEnabled()));
 
         if (slider.getThumbBeingDragged() >= 0 || slider.hasKeyboardFocus(true))
         {
@@ -327,7 +344,8 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
             fill_colour = fill_colour.withSaturation(0.0f);
         }
 
-        const Colour handle_colour = slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff8a8a8a);
+        const Colour handle_colour = handle_disc_colour(slider.isEnabled());
+        const Colour handle_dot = handle_dot_colour(slider.isEnabled());
 
         // Rail first, then the filled part up to the handle. A gap the size of the
         // handle is left around it so it reads as a separate round shape, which is
@@ -339,7 +357,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		g.fillRoundedRectangle((float)x, bar_top,
             jmax(0.0f, sliderPos - (float)x - (thumb_radius + 1.0f)), 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
 
-        draw_round_thumb(g, sliderPos, (float)y + (float)height / 2.0f, thumb_radius, handle_colour, handle_colour);
+        draw_round_thumb(g, sliderPos, (float)y + (float)height / 2.0f, thumb_radius, handle_colour, handle_dot);
 
 		if (slider.hasKeyboardFocus(true))
 		{
@@ -474,7 +492,8 @@ void FxTheme::drawRotarySlider(Graphics& g, int x, int y, int width, int height,
 
 	auto outline = slider.findColour(Slider::rotarySliderOutlineColourId);
 	auto fill = slider.findColour(Slider::rotarySliderFillColourId);
-	auto thumb_disc = fill;
+	auto thumb_disc = FxTheme::getThemeMode() == FxThemeMode::Dark && slider.isEnabled()
+        ? juce::Colour(0xffd9304f) : fill;
 	auto thumb_dot = Colour(0xff0f0f0f);
 
 	if (!slider.isEnabled())
