@@ -198,6 +198,21 @@ Label* FxTheme::createComboBoxTextBox(ComboBox& box)
 	return label;
 }
 
+#if JUCE_MAJOR_VERSION >= 7
+PopupMenu::Options FxTheme::getOptionsForComboBoxPopupMenu(ComboBox& box, Label& label)
+{
+	// The stock implementation asks for "at least as wide as the combo box", which
+	// stretched the preset list across the whole window. Keep the same anchoring and
+	// item height, but let the menu hug its longest entry past a sensible minimum.
+	return PopupMenu::Options().withTargetComponent(&box)
+		.withItemThatMustBeVisible(box.getSelectedId())
+		.withInitiallySelectedItem(box.getSelectedId())
+		.withMinimumWidth(jmin(box.getWidth(), COMBOBOX_POPUP_MIN_WIDTH))
+		.withMaximumNumColumns(1)
+		.withStandardItemHeight(label.getHeight());
+}
+#endif
+
 Font FxTheme::getComboBoxFont(ComboBox& box)
 {
 #if JUCE_MAJOR_VERSION >= 8

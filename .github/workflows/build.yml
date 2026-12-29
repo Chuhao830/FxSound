@@ -61,6 +61,19 @@ jobs:
             $icon.Dispose()
             if ($corner.B -lt 180 -or $corner.R -gt 120) { throw "$exe still carries the old dark icon" }
           }
+          # The dark-theme tray icon must stay red so the two themes are told apart at a glance.
+          foreach ($spec in @(@("fxsound\Project\red_logo.ico", "red"), @("fxsound\ProjectWin7\red_logo.ico", "red"), @("fxsound\Project\blue_logo.ico", "blue"), @("fxsound\ProjectWin7\blue_logo.ico", "blue"))) {
+            $ico = $spec[0]
+            $want = $spec[1]
+            $icon = [System.Drawing.Icon]::new("$PWD\$ico")
+            $bmp = $icon.ToBitmap()
+            $corner = $bmp.GetPixel(4, 4)
+            "  $ico corner=(" + $corner.R + "," + $corner.G + "," + $corner.B + ") want=$want"
+            if ($want -eq "red" -and $corner.R -lt 180) { throw "$ico is not red any more" }
+            if ($want -eq "blue" -and $corner.B -lt 180) { throw "$ico lost its blue background" }
+            $bmp.Dispose()
+            $icon.Dispose()
+          }
 
       - name: Capture UI
         shell: pwsh

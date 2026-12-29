@@ -111,9 +111,11 @@ def build(out_dir):
     variants = {
         # app icon, taskbar button, window icon
         "icon.ico": dict(),
-        # tray: processing (light theme) and processing (dark theme)
+        # tray: processing (light theme) and processing (dark theme). The dark one
+        # keeps the original FxSound red (#E63462) so the two themes stay apart at a
+        # glance, exactly like the title bar logo.
         "blue_logo.ico": dict(),
-        "red_logo.ico": dict(),
+        "red_logo.ico": dict(background_top=(230, 52, 98), background_bottom=(199, 34, 78)),
         # tray: power on, nothing playing
         "white_logo.ico": dict(bar_colour=(255, 255, 255, 215)),
         # tray: power off

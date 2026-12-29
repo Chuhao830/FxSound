@@ -79,6 +79,15 @@ public:
 
 	Label* createComboBoxTextBox(ComboBox& box) override;
 	Font getComboBoxFont(ComboBox& box) override;
+
+	// The preset list sits in a wide combo box, but the menu itself only needs the
+	// room of its longest entry; the stock look-and-feel stretches it to the full
+	// width of the box.
+#if JUCE_MAJOR_VERSION >= 7
+	PopupMenu::Options getOptionsForComboBoxPopupMenu(ComboBox& box, Label& label) override;
+#endif
+
+	static constexpr int COMBOBOX_POPUP_MIN_WIDTH = 210;
 	void positionComboBoxText(ComboBox& box, Label& label) override;
 	void drawComboBox(Graphics& g, int width, int height, bool,
 						int, int, int, int, ComboBox& box) override;
