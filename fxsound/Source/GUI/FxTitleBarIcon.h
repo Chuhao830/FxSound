@@ -105,12 +105,13 @@ namespace FxTitleBarIcon
 			break;
 
 		case Glyph::Power:
-			// Open ring with a short stem, the usual power symbol.
-			path.addCentredArc(9.0f, 10.2f, 5.0f, 5.0f, 0.0f,
+			// Open ring with a short stem, the usual power symbol: the stem only
+			// pokes a little way out of the ring instead of standing on top of it.
+			path.addCentredArc(9.0f, 10.4f, 5.2f, 5.2f, 0.0f,
 				MathConstants<float>::pi * 0.25f,
 				MathConstants<float>::pi * 1.75f,
 				true);
-			addLine(path, 9.0f, 2.0f, 9.0f, 8.0f);
+			addLine(path, 9.0f, 4.4f, 9.0f, 8.2f);
 			break;
 
 		case Glyph::Expand:
