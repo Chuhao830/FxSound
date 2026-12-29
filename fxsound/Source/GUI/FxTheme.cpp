@@ -18,6 +18,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #include <JuceHeader.h>
 #include "FxTheme.h"
+#include <cstdlib>
 #include "FxLanguage.h"
 #include "FxComboBox.h"
 
@@ -217,14 +218,14 @@ Font FxTheme::getComboBoxFont(ComboBox& box)
 {
 #if JUCE_MAJOR_VERSION >= 8
 	if (box.getHeight() <= 30)
-		return Font(FontOptions(font_600_).withHeight(12.0f));
+		return Font(FontOptions(font_600_).withHeight(font_height_));
     else
-		return Font(FontOptions(font_600_).withHeight(12.0f));
+		return Font(FontOptions(font_600_).withHeight(font_height_));
 #else
 	if (box.getHeight() <= 30)
-		return Font(font_600_).withHeight(12.0f);
+		return Font(font_600_).withHeight(font_height_);
 	else
-		return Font(font_600_).withHeight(12.0f);
+		return Font(font_600_).withHeight(font_height_);
 #endif
 }
 
@@ -730,9 +731,9 @@ void FxTheme::drawPopupMenuUpDownArrowWithOptions(Graphics& g, int width, int he
 Font FxTheme::getPopupMenuFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(font_height_));
 #else
-	return Font(font_600_).withHeight(12.0f);
+	return Font(font_600_).withHeight(font_height_);
 #endif
 }
 
@@ -748,9 +749,23 @@ void FxTheme::preparePopupMenuWindow(Component& new_window)
 
 void FxTheme::loadFont(String language)
 {
-    // Follow the stock Windows UI font: Microsoft YaHei, 12 px, regular weight.
-    Typeface::Ptr yahei = Typeface::createSystemTypefaceFor(FontOptions("Microsoft YaHei", 12.0f, Font::plain));
-    Typeface::Ptr yahei_bold = Typeface::createSystemTypefaceFor(FontOptions("Microsoft YaHei", 12.0f, Font::bold));
+    // Follow the stock Windows UI font: Microsoft YaHei, 12 px.
+    float height = 12.0f;
+    bool bold = false;
+
+    if (const char* experiment = std::getenv("FXSOUND_FONT_EXPERIMENT"))
+    {
+        String spec(experiment);
+        height = spec.upToFirstOccurrenceOf(":", false, false).getFloatValue();
+        bold = spec.fromFirstOccurrenceOf(":", false, false).getIntValue() >= 600;
+        if (height <= 0.0f)
+            height = 12.0f;
+    }
+
+    font_height_ = height;
+
+    Typeface::Ptr yahei = Typeface::createSystemTypefaceFor(FontOptions("Microsoft YaHei", height, Font::plain));
+    Typeface::Ptr yahei_bold = Typeface::createSystemTypefaceFor(FontOptions("Microsoft YaHei", height, Font::bold));
 
     if (yahei == nullptr)
     {
@@ -769,7 +784,7 @@ void FxTheme::loadFont(String language)
         yahei_bold = yahei;
 
     font_400_ = yahei;
-    font_600_ = yahei_bold;
+    font_600_ = bold ? yahei_bold : yahei;
     font_700_ = yahei_bold;
 
     setDefaultSansSerifTypeface(font_600_);
@@ -778,45 +793,45 @@ void FxTheme::loadFont(String language)
 Font FxTheme::getTextButtonFont(TextButton&, int button_height)
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(jmin(12.0f, (float)button_height)));
+	return Font(FontOptions(font_600_).withHeight(jmin(font_height_, (float)button_height)));
 #else
-	return Font(font_600_.get()).withHeight(jmin(12.0f, (float)button_height));
+	return Font(font_600_.get()).withHeight(jmin(font_height_, (float)button_height));
 #endif
 }
 
 Font FxTheme::getNormalFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(font_height_));
 #else
-	return Font(font_600_).withHeight(12.0f);
+	return Font(font_600_).withHeight(font_height_);
 #endif
 }
 
 Font FxTheme::getSmallFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(font_height_));
 #else
-	return Font(font_600_).withHeight(12.0f);
+	return Font(font_600_).withHeight(font_height_);
 #endif
 }
 
 Font FxTheme::getLabelFont(Label&)
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(font_height_));
 #else
-	return Font(font_600_).withHeight(12.0f);
+	return Font(font_600_).withHeight(font_height_);
 #endif
 }
 
 Font FxTheme::getTitleFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(font_height_));
 #else
-	return Font(font_600_).withHeight(12.0f);
+	return Font(font_600_).withHeight(font_height_);
 #endif
 }
 
@@ -945,12 +960,12 @@ void FxTheme::drawDocumentWindowTitleBar(DocumentWindow& window, Graphics& g,
 	g.fillAll();
 
 #if JUCE_MAJOR_VERSION >= 8
-	Font font(FontOptions{}.withHeight(12.0f).withStyle("plain"));
+	Font font(FontOptions{}.withHeight(font_height_).withStyle("plain"));
 	g.setFont(font);
 
 	auto textW = static_cast<int>(GlyphArrangement::getStringWidth(font, window.getName()));
 #else
-	Font font(12.0f, Font::plain);
+	Font font(font_height_, Font::plain);
 	g.setFont(font);
 
 	auto textW = font.getStringWidth(window.getName());
@@ -1074,7 +1089,7 @@ Button* FxTheme::createDocumentWindowButton(int buttonType)
 
 TextLayout FxTheme::layoutTooltipText(const String& text, Colour colour) noexcept
 {
-    const float tooltipFontSize = 12.0f;
+    const float tooltipFontSize = font_height_;
     const int maxToolTipWidth = 400;
 
     AttributedString s;

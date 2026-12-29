@@ -1,0 +1,67 @@
+name: font-lab
+
+on: workflow_dispatch
+
+jobs:
+  font-lab:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download JUCE
+        shell: pwsh
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git C:\JUCE
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build x64 Release
+        shell: pwsh
+        run: |
+          msbuild fxsound\Project\FxSound.sln /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143 /m /v:m /nodeReuse:false
+
+      - name: Stage
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item bin\x64\FxSound.exe out\FxSound.exe
+          Copy-Item -Recurse bin\x64\Factsoft out\Factsoft
+          Copy-Item -Recurse fxsound\Fonts out\Fonts
+
+      - name: Native ClearType reference
+        shell: pwsh
+        run: ./tools/ci/font-lab-native.ps1 -OutDir "$PWD\out\fontlab"
+
+      - name: Capture the app with every candidate font spec
+        shell: pwsh
+        run: |
+          $variants = @(
+            @{ spec = "12:400"; tag = "v12r" },
+            @{ spec = "12:700"; tag = "v12b" },
+            @{ spec = "13:700"; tag = "v13b" },
+            @{ spec = "14:400"; tag = "v14r" },
+            @{ spec = "14:700"; tag = "v14b" },
+            @{ spec = "16:700"; tag = "v16b" }
+          )
+          foreach ($v in $variants) {
+            $env:FXSOUND_FONT_EXPERIMENT = $v.spec
+            Write-Host ("=== capturing " + $v.tag + " (" + $v.spec + ") ===")
+            ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\fontlab" -Prefix $v.tag -Corner square -Theme light -Lang zh-CN
+          }
+          $env:FXSOUND_FONT_EXPERIMENT = ""
+
+      - name: Compose comparison sheets
+        shell: pwsh
+        run: ./tools/ci/font-lab-compose.ps1 -OutDir "$PWD\out\fontlab"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: font-lab
+          path: out/fontlab

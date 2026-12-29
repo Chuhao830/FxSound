@@ -155,6 +155,7 @@ private:
     std::unique_ptr<Drawable> drop_down_arrow_grey_;
     std::unique_ptr<Drawable> slider_thumb_grey_;
 
+	float font_height_ = 12.0f;
 	Typeface::Ptr font_400_;
 	Typeface::Ptr font_600_;
 	Typeface::Ptr font_700_;
