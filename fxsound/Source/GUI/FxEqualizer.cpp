@@ -268,7 +268,7 @@ void FxEqualizer::resized()
         center_frequencies_[i]->setVisible(show_center_frequencies);
         if (show_center_frequencies)
         {
-            labels_[i]->setFont(theme.getNormalFont().withHeight(16.0f));
+            labels_[i]->setFont(theme.getNormalFont());
             band_boosts_[i]->setBounds(x + (width - FxTheme::SLIDER_THUMB_RADIUS * 4) / 2, Y_MARGIN, FxTheme::SLIDER_THUMB_RADIUS * 4, SLIDER_HEIGHT );
             labels_[i]->setBounds(x, band_boosts_[i]->getBottom() + 6, width, LABEL_HEIGHT);
             // The extra height only gives the thumb room; keep the knob centred
@@ -279,7 +279,7 @@ void FxEqualizer::resized()
         }
         else
         {
-            labels_[i]->setFont(theme.getNormalFont().withHeight(16.0f));
+            labels_[i]->setFont(theme.getNormalFont());
             band_boosts_[i]->setBounds(x + (width - FxTheme::SLIDER_THUMB_RADIUS * 4) / 2, Y_MARGIN, FxTheme::SLIDER_THUMB_RADIUS * 4, SLIDER_HEIGHT + ROTARY_SLIDER_HEIGHT);
             labels_[i]->setBounds(x, band_boosts_[i]->getBottom() + 6, width, LABEL_HEIGHT*2);
         }

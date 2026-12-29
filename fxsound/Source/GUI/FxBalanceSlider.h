@@ -32,8 +32,8 @@ public:
 
 private:
 	static constexpr int X_MARGIN = 15;
-	static constexpr int LABEL_HEIGHT = 20;
-	static constexpr int LABEL_WIDTH = 48;
+	static constexpr int LABEL_HEIGHT = 14;
+	static constexpr int LABEL_WIDTH = 40;
 
 	void valueChanged() override;
 	void resized() override;

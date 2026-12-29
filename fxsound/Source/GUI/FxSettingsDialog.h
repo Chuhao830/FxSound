@@ -105,7 +105,7 @@ private:
 		static constexpr int ENDPOINT_Y = 50;
 		static constexpr int LABEL_WIDTH = 220;
 		static constexpr int OUTPUT_PREFERENCE_HEIGHT = 260;
-		static constexpr int LABEL_HEIGHT = 20;
+		static constexpr int LABEL_HEIGHT = 14;
 		static constexpr int TOGGLE_BUTTON_HEIGHT = 30;
 		static constexpr int RESET_PRESETS_BUTTON_WIDTH = 220;
 		static constexpr int BUTTON_HEIGHT = 24;
@@ -142,8 +142,8 @@ private:
 		static constexpr int LANGUAGE_SWITCH_Y = 50;
 		static constexpr int TOGGLE_BUTTON_HEIGHT = 30;
 		static constexpr int HOTKEY_LABEL_X = X_MARGIN + 25;
-		static constexpr int HOTKEY_LABEL_HEIGHT = 24;
-		static constexpr int LANGUAGE_LABEL_HEIGHT = 28;
+		static constexpr int HOTKEY_LABEL_HEIGHT = 20;
+		static constexpr int LANGUAGE_LABEL_HEIGHT = 24;
 		static constexpr int LANGUAGE_LIST_WIDTH = 120;
 		static constexpr int LANGUAGE_LIST_HEIGHT = 30;
 
@@ -172,7 +172,7 @@ private:
 	private:
 		static constexpr int TEXT_Y = 50;
 		static constexpr int TITLE_HEIGHT = 24;
-		static constexpr int TEXT_HEIGHT = 24;
+		static constexpr int TEXT_HEIGHT = 20;
 		static constexpr int HYPERLINK_HEIGHT = 24;
 		static constexpr int TOGGLE_BUTTON_HEIGHT = 24;
 		static constexpr int BUTTON_WIDTH = 220;

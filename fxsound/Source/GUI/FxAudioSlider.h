@@ -31,8 +31,8 @@ public:
 	~FxAudioSlider() = default;
 
 private:
-	static constexpr int LABEL_HEIGHT = 20;
-	static constexpr int LABEL_WIDTH = 48;
+	static constexpr int LABEL_HEIGHT = 14;
+	static constexpr int LABEL_WIDTH = 40;
 
 	void resized() override;
 	void valueChanged() override;

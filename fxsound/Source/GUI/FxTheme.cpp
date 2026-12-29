@@ -217,14 +217,14 @@ Font FxTheme::getComboBoxFont(ComboBox& box)
 {
 #if JUCE_MAJOR_VERSION >= 8
 	if (box.getHeight() <= 30)
-		return Font(FontOptions(font_600_).withHeight(16.0f));
+		return Font(FontOptions(font_400_).withHeight(12.0f));
     else
-		return Font(FontOptions(font_600_).withHeight(16.0f));
+		return Font(FontOptions(font_400_).withHeight(12.0f));
 #else
 	if (box.getHeight() <= 30)
-		return Font(font_600_).withHeight(16.0f);
+		return Font(font_400_).withHeight(12.0f);
 	else
-		return Font(font_600_).withHeight(16.0f);
+		return Font(font_400_).withHeight(12.0f);
 #endif
 }
 
@@ -730,9 +730,9 @@ void FxTheme::drawPopupMenuUpDownArrowWithOptions(Graphics& g, int width, int he
 Font FxTheme::getPopupMenuFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(16.0f));
+	return Font(FontOptions(font_400_).withHeight(12.0f));
 #else
-	return Font(font_600_).withHeight(16.0f);
+	return Font(font_400_).withHeight(12.0f);
 #endif
 }
 
@@ -748,78 +748,71 @@ void FxTheme::preparePopupMenuWindow(Component& new_window)
 
 void FxTheme::loadFont(String language)
 {
-    auto& language_info = FxLanguage::find(language);
+    // Follow the stock Windows UI font: Microsoft YaHei, 12 px, regular weight.
+    Typeface::Ptr yahei = Typeface::createSystemTypefaceFor(FontOptions("Microsoft YaHei", 12.0f, Font::plain));
 
-    font_400_ = language_info.font_400_file != nullptr
-        ? loadTypeface(language_info.font_400_file)
-        : Typeface::createSystemTypefaceFor(BinaryData::GilroyRegular_ttf, BinaryData::GilroyRegular_ttfSize);
-
-    font_600_ = language_info.font_600_file != nullptr
-        ? loadTypeface(language_info.font_600_file)
-        : Typeface::createSystemTypefaceFor(BinaryData::GilroySemibold_ttf, BinaryData::GilroySemibold_ttfSize);
-
-    font_700_ = language_info.font_700_file != nullptr
-        ? loadTypeface(language_info.font_700_file)
-        : Typeface::createSystemTypefaceFor(BinaryData::GilroyBold_ttf, BinaryData::GilroyBold_ttfSize);
-
-    if (font_400_ == nullptr)
+    if (yahei == nullptr)
     {
-        font_400_ = Typeface::createSystemTypefaceFor(BinaryData::GilroyRegular_ttf, BinaryData::GilroyRegular_ttfSize);
-    }
-    if (font_600_ == nullptr)
-    {
-        font_600_ = Typeface::createSystemTypefaceFor(BinaryData::GilroySemibold_ttf, BinaryData::GilroySemibold_ttfSize);
-    }
-    if (font_700_ == nullptr)
-    {
-        font_700_ = Typeface::createSystemTypefaceFor(BinaryData::GilroyBold_ttf, BinaryData::GilroyBold_ttfSize);
+        auto& language_info = FxLanguage::find(language);
+        yahei = language_info.font_400_file != nullptr
+            ? loadTypeface(language_info.font_400_file)
+            : Typeface::createSystemTypefaceFor(BinaryData::GilroyRegular_ttf, BinaryData::GilroyRegular_ttfSize);
     }
 
-    setDefaultSansSerifTypeface(font_600_);
+    if (yahei == nullptr)
+    {
+        yahei = Typeface::createSystemTypefaceFor(BinaryData::GilroyRegular_ttf, BinaryData::GilroyRegular_ttfSize);
+    }
+
+    font_400_ = yahei;
+    font_600_ = yahei;
+    font_700_ = yahei;
+
+    setDefaultSansSerifTypeface(font_400_);
 }
 
 Font FxTheme::getTextButtonFont(TextButton&, int button_height)
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(jmin(16.0f, (float)button_height)));
+	return Font(FontOptions(font_400_).withHeight(jmin(12.0f, (float)button_height)));
 #else
-	return Font(font_600_.get()).withHeight(jmin(16.0f, (float)button_height));
+	return Font(font_400_.get()).withHeight(jmin(12.0f, (float)button_height));
 #endif
 }
 
 Font FxTheme::getNormalFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(16.0f));
+	return Font(FontOptions(font_400_).withHeight(12.0f));
 #else
-	return Font(font_600_).withHeight(16.0f);
+	return Font(font_400_).withHeight(12.0f);
 #endif
 }
 
 Font FxTheme::getSmallFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(16.0f));
+	return Font(FontOptions(font_400_).withHeight(12.0f));
 #else
-	return Font(font_600_).withHeight(16.0f);
+	return Font(font_400_).withHeight(12.0f);
 #endif
 }
 
 Font FxTheme::getLabelFont(Label&)
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(16.0f));
+	return Font(FontOptions(font_400_).withHeight(12.0f));
 #else
-	return Font(font_600_).withHeight(16.0f);
+	return Font(font_400_).withHeight(12.0f);
 #endif
 }
 
 Font FxTheme::getTitleFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_600_).withHeight(16.0f));
+	return Font(FontOptions(font_400_).withHeight(12.0f));
 #else
-	return Font(font_600_).withHeight(16.0f);
+	return Font(font_400_).withHeight(12.0f);
 #endif
 }
 
@@ -948,12 +941,12 @@ void FxTheme::drawDocumentWindowTitleBar(DocumentWindow& window, Graphics& g,
 	g.fillAll();
 
 #if JUCE_MAJOR_VERSION >= 8
-	Font font(FontOptions{}.withHeight(16.0f).withStyle("plain"));
+	Font font(FontOptions{}.withHeight(12.0f).withStyle("plain"));
 	g.setFont(font);
 
 	auto textW = static_cast<int>(GlyphArrangement::getStringWidth(font, window.getName()));
 #else
-	Font font(16.0f, Font::plain);
+	Font font(12.0f, Font::plain);
 	g.setFont(font);
 
 	auto textW = font.getStringWidth(window.getName());
@@ -1077,7 +1070,7 @@ Button* FxTheme::createDocumentWindowButton(int buttonType)
 
 TextLayout FxTheme::layoutTooltipText(const String& text, Colour colour) noexcept
 {
-    const float tooltipFontSize = 16.0f;
+    const float tooltipFontSize = 12.0f;
     const int maxToolTipWidth = 400;
 
     AttributedString s;
