@@ -97,6 +97,10 @@ jobs:
           ./tools/ci/test-close.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\shots" -Tag plain
           ./tools/ci/test-close.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\shots" -Tag with-settings -WithSettings
 
+      - name: Windows self-check
+        shell: pwsh
+        run: ./tools/ci/self-check.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\shots"
+
       - name: Zip portable
         shell: pwsh
         run: |

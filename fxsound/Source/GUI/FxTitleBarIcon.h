@@ -94,43 +94,43 @@ namespace FxTitleBarIcon
 		switch (glyph)
 		{
 		case Glyph::Heart:
-			path.startNewSubPath(9.0f, 15.6f);
-			path.cubicTo(4.2f, 12.2f, 2.0f, 9.7f, 2.0f, 6.9f);
-			path.cubicTo(2.0f, 4.3f, 3.8f, 2.4f, 6.3f, 2.4f);
-			path.cubicTo(7.9f, 2.4f, 8.7f, 3.5f, 9.0f, 4.3f);
-			path.cubicTo(9.3f, 3.5f, 10.1f, 2.4f, 11.7f, 2.4f);
-			path.cubicTo(14.2f, 2.4f, 16.0f, 4.3f, 16.0f, 6.9f);
-			path.cubicTo(16.0f, 9.7f, 13.8f, 12.2f, 9.0f, 15.6f);
+			path.startNewSubPath(9.0f, 14.2f);
+			path.cubicTo(5.23f, 11.52f, 3.5f, 9.55f, 3.5f, 7.35f);
+			path.cubicTo(3.5f, 5.30f, 4.91f, 3.8f, 6.88f, 3.8f);
+			path.cubicTo(8.14f, 3.8f, 8.76f, 4.67f, 9.0f, 5.30f);
+			path.cubicTo(9.24f, 4.67f, 9.86f, 3.8f, 11.12f, 3.8f);
+			path.cubicTo(13.09f, 3.8f, 14.5f, 5.30f, 14.5f, 7.35f);
+			path.cubicTo(14.5f, 9.55f, 12.77f, 11.52f, 9.0f, 14.2f);
 			path.closeSubPath();
 			break;
 
 		case Glyph::Power:
-			// Open ring with a short stem, the usual power symbol: the stem only
-			// pokes a little way out of the ring instead of standing on top of it.
-			path.addCentredArc(9.0f, 10.4f, 5.2f, 5.2f, 0.0f,
+			// Open ring with a short stem. Every glyph in this cluster covers the
+			// same 11 x 11 optical square so the row reads as one weight.
+			path.addCentredArc(9.0f, 9.7f, 5.5f, 5.5f, 0.0f,
 				MathConstants<float>::pi * 0.25f,
 				MathConstants<float>::pi * 1.75f,
 				true);
-			addLine(path, 9.0f, 4.4f, 9.0f, 8.2f);
+			addLine(path, 9.0f, 3.8f, 9.0f, 7.4f);
 			break;
 
 		case Glyph::Expand:
 			// Two arrows pointing away from each other.
-			addLine(path, 4.0f, 4.0f, 14.0f, 14.0f);
-			addLine(path, 14.0f, 14.0f, 14.0f, 9.4f);
-			addLine(path, 14.0f, 14.0f, 9.4f, 14.0f);
-			addLine(path, 4.0f, 4.0f, 4.0f, 8.6f);
-			addLine(path, 4.0f, 4.0f, 8.6f, 4.0f);
+			addLine(path, 3.4f, 3.4f, 14.6f, 14.6f);
+			addLine(path, 14.6f, 14.6f, 14.6f, 9.9f);
+			addLine(path, 14.6f, 14.6f, 9.9f, 14.6f);
+			addLine(path, 3.4f, 3.4f, 3.4f, 8.1f);
+			addLine(path, 3.4f, 3.4f, 8.1f, 3.4f);
 			break;
 
 		case Glyph::Shrink:
 			// Two arrows pointing towards each other.
-			addLine(path, 2.2f, 2.2f, 8.4f, 8.4f);
-			addLine(path, 8.4f, 8.4f, 8.4f, 4.6f);
-			addLine(path, 8.4f, 8.4f, 4.6f, 8.4f);
-			addLine(path, 15.8f, 15.8f, 9.6f, 9.6f);
-			addLine(path, 9.6f, 9.6f, 9.6f, 13.4f);
-			addLine(path, 9.6f, 9.6f, 13.4f, 9.6f);
+			addLine(path, 3.4f, 3.4f, 9.0f, 9.0f);
+			addLine(path, 9.0f, 9.0f, 9.0f, 5.3f);
+			addLine(path, 9.0f, 9.0f, 5.3f, 9.0f);
+			addLine(path, 14.6f, 14.6f, 9.0f, 9.0f);
+			addLine(path, 9.0f, 9.0f, 9.0f, 12.7f);
+			addLine(path, 9.0f, 9.0f, 12.7f, 9.0f);
 			break;
 
 		case Glyph::Minimize:
@@ -138,8 +138,8 @@ namespace FxTitleBarIcon
 			break;
 
 		case Glyph::Close:
-			addLine(path, 4.6f, 4.6f, 13.4f, 13.4f);
-			addLine(path, 13.4f, 4.6f, 4.6f, 13.4f);
+			addLine(path, 4.0f, 4.0f, 14.0f, 14.0f);
+			addLine(path, 14.0f, 4.0f, 4.0f, 14.0f);
 			break;
 		}
 
