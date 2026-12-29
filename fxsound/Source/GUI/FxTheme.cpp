@@ -99,11 +99,11 @@ namespace
 
 
 const uint32 FxTheme::theme_colors_[FxThemeMode::NumModes][FxColor::NumColors] =
-{ { 0x181818, 0x181818, 0x383838, 0x2b2b2b, 0xb1b1b1, 0x000000, 0xffffff, 0x0c0c0c, 0xffffff,
+{ { 0x181818, 0x181818, 0x383838, 0x2b2b2b, 0xe6e6e6, 0x000000, 0xffffff, 0x0c0c0c, 0xffffff,
 	0x000000, 0xd51535, 0xe63462, 0x7f7f7f, 0x009cdd, 0xd51535, 0x0f0f0f, 0xe33250, 0xf7546f,
 	0xd51535, 0xfe566a, 0xef4b65, 0x742834, 0xf3f3f3, 0x414141, 0x000000, 0xb1b1b1, 0xe63462 },
 
-  { 0xf5f5f5, 0xf5f5f5, 0xc7c7c7, 0xfafafa, 0x4e4e4e, 0xffffff, 0x000000, 0xe0e0e0, 0x000000,
+  { 0xf5f5f5, 0xf5f5f5, 0xc7c7c7, 0xfafafa, 0x111111, 0xffffff, 0x000000, 0xe0e0e0, 0x000000,
 	0xd7d7d7, 0x1ac1ff, 0x23b6eb, 0x7f7f7f, 0x009cdd, 0xd51535, 0xe0e0e0, 0x0a4d66, 0x53ccff,
 	0x1ac1ff, 0x72d8ff, 0x33c8ff, 0x063244, 0x1c1c1c, 0xb9b9b9, 0xc0c0c0, 0x4e4e4e, 0x23b6eb} };
 
@@ -217,14 +217,14 @@ Font FxTheme::getComboBoxFont(ComboBox& box)
 {
 #if JUCE_MAJOR_VERSION >= 8
 	if (box.getHeight() <= 30)
-		return Font(FontOptions(font_400_).withHeight(12.0f));
+		return Font(FontOptions(font_600_).withHeight(12.0f));
     else
-		return Font(FontOptions(font_400_).withHeight(12.0f));
+		return Font(FontOptions(font_600_).withHeight(12.0f));
 #else
 	if (box.getHeight() <= 30)
-		return Font(font_400_).withHeight(12.0f);
+		return Font(font_600_).withHeight(12.0f);
 	else
-		return Font(font_400_).withHeight(12.0f);
+		return Font(font_600_).withHeight(12.0f);
 #endif
 }
 
@@ -730,9 +730,9 @@ void FxTheme::drawPopupMenuUpDownArrowWithOptions(Graphics& g, int width, int he
 Font FxTheme::getPopupMenuFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_400_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(12.0f));
 #else
-	return Font(font_400_).withHeight(12.0f);
+	return Font(font_600_).withHeight(12.0f);
 #endif
 }
 
@@ -750,6 +750,7 @@ void FxTheme::loadFont(String language)
 {
     // Follow the stock Windows UI font: Microsoft YaHei, 12 px, regular weight.
     Typeface::Ptr yahei = Typeface::createSystemTypefaceFor(FontOptions("Microsoft YaHei", 12.0f, Font::plain));
+    Typeface::Ptr yahei_bold = Typeface::createSystemTypefaceFor(FontOptions("Microsoft YaHei", 12.0f, Font::bold));
 
     if (yahei == nullptr)
     {
@@ -764,61 +765,64 @@ void FxTheme::loadFont(String language)
         yahei = Typeface::createSystemTypefaceFor(BinaryData::GilroyRegular_ttf, BinaryData::GilroyRegular_ttfSize);
     }
 
-    font_400_ = yahei;
-    font_600_ = yahei;
-    font_700_ = yahei;
+    if (yahei_bold == nullptr)
+        yahei_bold = yahei;
 
-    setDefaultSansSerifTypeface(font_400_);
+    font_400_ = yahei;
+    font_600_ = yahei_bold;
+    font_700_ = yahei_bold;
+
+    setDefaultSansSerifTypeface(font_600_);
 }
 
 Font FxTheme::getTextButtonFont(TextButton&, int button_height)
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_400_).withHeight(jmin(12.0f, (float)button_height)));
+	return Font(FontOptions(font_600_).withHeight(jmin(12.0f, (float)button_height)));
 #else
-	return Font(font_400_.get()).withHeight(jmin(12.0f, (float)button_height));
+	return Font(font_600_.get()).withHeight(jmin(12.0f, (float)button_height));
 #endif
 }
 
 Font FxTheme::getNormalFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_400_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(12.0f));
 #else
-	return Font(font_400_).withHeight(12.0f);
+	return Font(font_600_).withHeight(12.0f);
 #endif
 }
 
 Font FxTheme::getSmallFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_400_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(12.0f));
 #else
-	return Font(font_400_).withHeight(12.0f);
+	return Font(font_600_).withHeight(12.0f);
 #endif
 }
 
 Font FxTheme::getLabelFont(Label&)
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_400_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(12.0f));
 #else
-	return Font(font_400_).withHeight(12.0f);
+	return Font(font_600_).withHeight(12.0f);
 #endif
 }
 
 Font FxTheme::getTitleFont()
 {
 #if JUCE_MAJOR_VERSION >= 8
-	return Font(FontOptions(font_400_).withHeight(12.0f));
+	return Font(FontOptions(font_600_).withHeight(12.0f));
 #else
-	return Font(font_400_).withHeight(12.0f);
+	return Font(font_600_).withHeight(12.0f);
 #endif
 }
 
 Typeface::Ptr FxTheme::getDefaultTypeface()
 {
-    return font_400_;
+    return font_600_;
 }
 
 FxThemeMode FxTheme::getThemeMode()
