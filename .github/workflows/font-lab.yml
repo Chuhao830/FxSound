@@ -52,7 +52,7 @@ jobs:
           foreach ($v in $variants) {
             $env:FXSOUND_FONT_EXPERIMENT = $v.spec
             Write-Host ("=== capturing " + $v.tag + " (" + $v.spec + ") ===")
-            ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\fontlab" -Prefix $v.tag -Corner square -Theme light -Lang zh-CN
+            ./tools/ci/capture-ui.ps1 -Exe "$PWD\out\FxSound.exe" -OutDir "$PWD\out\fontlab" -Prefix $v.tag -Corner square -Theme light -Lang zh-CN -PowerOn
           }
           $env:FXSOUND_FONT_EXPERIMENT = ""
 
