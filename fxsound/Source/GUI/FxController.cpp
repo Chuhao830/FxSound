@@ -2857,7 +2857,13 @@ void FxController::setAutoUpdates(bool enable)
 
 void FxController::checkUpdates()
 {
-	if (!isAudioProcessing())
+	// The portable build ships no updater.exe, so starting one there would only fail
+	// quietly; look for it beside the exe first.
+	auto updater = File::getSpecialLocation(File::currentExecutableFile)
+		.getParentDirectory()
+		.getChildFile("updater.exe");
+
+	if (!isAudioProcessing() && updater.existsAsFile())
 	{
 		auto current_time = std::time(nullptr);
 		uint32_t last_update_time = settings_.getInt("last_update_time", 0);
@@ -2867,7 +2873,12 @@ void FxController::checkUpdates()
 			settings_.setInt("last_update_time", static_cast<uint32_t>(current_time));
 
 			ChildProcess child_process;
-			child_process.start("updater.exe /silent");
+			const auto command = String("\"") + updater.getFullPathName() + String("\" /silent");
+
+			if (!child_process.start(command))
+			{
+				logMessage("Update check: the updater could not be started\n");
+			}
 		}
 	}
 }
