@@ -215,6 +215,20 @@ FxController::FxController() : message_window_(L"FxSoundHotkeys", (WNDPROC)event
 		corner_style = static_cast<int>(FxCornerStyle::CornerSquare);
 	}
 	FxTheme::setCornerStyle(static_cast<FxCornerStyle>(corner_style));
+
+	// The theme has to be in place before any window exists. The "device missing"
+	// path below returns early, and it used to leave the saved dark theme unapplied,
+	// so a user without the driver always got the light UI back.
+	auto saved_theme = settings_.getInt("theme_mode", static_cast<int>(FxThemeMode::Light));
+	if (saved_theme < 0 || saved_theme >= static_cast<int>(FxThemeMode::NumModes))
+	{
+		saved_theme = static_cast<int>(FxThemeMode::Light);
+	}
+	if (FxTheme::getThemeMode() != static_cast<FxThemeMode>(saved_theme))
+	{
+		FxTheme::setThemeMode(static_cast<FxThemeMode>(saved_theme));
+	}
+
 	max_user_presets_ = settings_.getInt("max_user_presets");
 	if (max_user_presets_ < 10 || max_user_presets_ > 120)
 	{
