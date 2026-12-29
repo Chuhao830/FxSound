@@ -37,6 +37,9 @@ public:
     void setButton(DrawableButton* button);
     DrawableButton* getButton() const;
 
+	// ComboBox keeps showPopup() out of reach, so expose it for the UI preview job.
+	void showPopupForPreview() { showPopup(); }
+
 private:
     bool error_;
     DrawableButton* button_;
