@@ -88,6 +88,10 @@ public:
 #endif
 
 	static constexpr int COMBOBOX_POPUP_MIN_WIDTH = 210;
+	static constexpr int COMBOBOX_POPUP_ITEM_HEIGHT = 26;
+
+	void drawPopupMenuUpDownArrowWithOptions(Graphics& g, int width, int height,
+		bool is_scroll_up_arrow, const PopupMenu::Options& options) override;
 	void positionComboBoxText(ComboBox& box, Label& label) override;
 	void drawComboBox(Graphics& g, int width, int height, bool,
 						int, int, int, int, ComboBox& box) override;

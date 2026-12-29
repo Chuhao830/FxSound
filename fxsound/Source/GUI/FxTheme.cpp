@@ -209,7 +209,7 @@ PopupMenu::Options FxTheme::getOptionsForComboBoxPopupMenu(ComboBox& box, Label&
 		.withInitiallySelectedItem(box.getSelectedId())
 		.withMinimumWidth(jmin(box.getWidth(), COMBOBOX_POPUP_MIN_WIDTH))
 		.withMaximumNumColumns(1)
-		.withStandardItemHeight(label.getHeight());
+		.withStandardItemHeight(COMBOBOX_POPUP_ITEM_HEIGHT);
 }
 #endif
 
@@ -692,6 +692,39 @@ void FxTheme::drawPopupMenuItem(Graphics& g, const juce::Rectangle<int>& area, b
 		g.setColour(findColour(PopupMenu::textColourId).withAlpha(1.0f));
 		g.drawRect(area.toFloat());
 	}
+}
+
+void FxTheme::drawPopupMenuUpDownArrowWithOptions(Graphics& g, int width, int height,
+	bool is_scroll_up_arrow, const PopupMenu::Options&)
+{
+	// The stock drawing smears a gradient over the first / last item, which reads as a
+	// broken row. Fill the strip opaquely and put a small chevron in it instead.
+	g.setColour(findColour(PopupMenu::backgroundColourId));
+	g.fillRect(0, 0, width, height);
+
+	const float centre_x = (float) width * 0.5f;
+	const float centre_y = (float) height * 0.5f;
+	const float half_width = 5.0f;
+	const float half_height = 2.6f;
+
+	Path chevron;
+
+	if (is_scroll_up_arrow)
+	{
+		chevron.startNewSubPath(centre_x, centre_y - half_height);
+		chevron.lineTo(centre_x + half_width, centre_y + half_height);
+		chevron.lineTo(centre_x - half_width, centre_y + half_height);
+	}
+	else
+	{
+		chevron.startNewSubPath(centre_x, centre_y + half_height);
+		chevron.lineTo(centre_x + half_width, centre_y - half_height);
+		chevron.lineTo(centre_x - half_width, centre_y - half_height);
+	}
+
+	chevron.closeSubPath();
+	g.setColour(findColour(PopupMenu::textColourId).withAlpha(0.55f));
+	g.fillPath(chevron);
 }
 
 Font FxTheme::getPopupMenuFont()

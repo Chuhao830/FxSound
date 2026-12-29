@@ -112,6 +112,21 @@ void FxView::showPresetListForPreview()
 	lines.add("list minimum width: " + String(options.getMinimumWidth()));
 	lines.add("list width now: " + String(list_width)
 		+ " (with the stock look-and-feel: " + String(preset_list_.getWidth()) + ")");
+	const int list_height = preset_list_.getNumItems() * options.getStandardItemHeight()
+		+ look_and_feel.getPopupMenuBorderSizeWithOptions(options) * 2;
+	auto* display = Desktop::getInstance().getDisplays().getPrimaryDisplay();
+	const int screen_height = display != nullptr ? display->userArea.getHeight() : 0;
+	lines.add("list height now: " + String(list_height) + " (screen " + String(screen_height)
+		+ "), needs scrolling: " + (list_height > screen_height ? "yes" : "no"));
+
+	// Wheel over the closed box walks the list; check the stepping itself here.
+	const int before_index = preset_list_.getSelectedItemIndex();
+	preset_list_.previewStepSelection(1);
+	const int after_index = preset_list_.getSelectedItemIndex();
+	preset_list_.previewStepSelection(-1);
+	lines.add("wheel step: " + String(before_index) + " -> " + String(after_index)
+		+ " -> " + String(preset_list_.getSelectedItemIndex()));
+
 	lines.add("desktop components right after opening:");
 	auto append_desktop = [&lines]()
 	{

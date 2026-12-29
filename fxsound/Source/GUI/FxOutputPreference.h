@@ -22,6 +22,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #pragma once
 
 #include <JuceHeader.h>
+#include "FxComboBox.h"
 
 class FxOutputPreferenceListModel;
 
@@ -49,7 +50,7 @@ private:
     DrawableButton down_button_;
     DrawableButton remove_button_;
     Label device_name_;
-    ComboBox preset_list_;
+    FxComboBox preset_list_;
 
     int row_index_;
     bool is_row_selected_;

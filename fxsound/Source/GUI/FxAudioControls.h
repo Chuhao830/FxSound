@@ -22,6 +22,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "FxAudioSlider.h"
 #include "FxBalanceSlider.h"
 #include "FxTheme.h"
+#include "FxComboBox.h"
 
 //==============================================================================
 /*
@@ -120,7 +121,7 @@ private:
 	Label left_label_;
 	Label right_label_;
 
-	ComboBox equalizer_;
+	FxComboBox equalizer_;
 	FxAudioSlider master_gain_slider_;
 	FxAudioSlider volume_leveling_slider_;
 	FxAudioSlider filter_q_slider_;

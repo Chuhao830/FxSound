@@ -40,9 +40,19 @@ public:
 	// ComboBox keeps showPopup() out of reach, so expose it for the UI preview job.
 	void showPopupForPreview() { showPopup(); }
 
+	// Wheel over the closed box steps through the items; ComboBox only reacts when the
+	// wheel arrives on itself, and the label in front of it swallows it first.
+	void mouseWheelMove(const MouseEvent& event, const MouseWheelDetails& wheel) override;
+
+	// UI preview only: steps the selection so the build log can prove the wheel path.
+	void previewStepSelection(int direction) { stepSelection(direction); }
+
 private:
     bool error_;
     DrawableButton* button_;
+	float wheel_accumulator_ = 0.0f;
+
+	void stepSelection(int direction);
 
     void showPopup() override;
 

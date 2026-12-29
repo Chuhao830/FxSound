@@ -103,6 +103,68 @@ void FxComboBox::setError(bool enable)
     }
 }
 
+void FxComboBox::stepSelection(int direction)
+{
+	const int count = getNumItems();
+
+	if (count < 2 || direction == 0)
+	{
+		return;
+	}
+
+	int index = getSelectedItemIndex();
+
+	if (index < 0)
+	{
+		index = direction > 0 ? -1 : count;
+	}
+
+	// Cycle through the enabled items, wrapping at both ends.
+	for (int i = 0; i < count; i++)
+	{
+		index += direction;
+
+		if (index >= count)
+		{
+			index = 0;
+		}
+		else if (index < 0)
+		{
+			index = count - 1;
+		}
+
+		if (isItemEnabled(index))
+		{
+			setSelectedItemIndex(index, sendNotificationSync);
+			break;
+		}
+	}
+}
+
+void FxComboBox::mouseWheelMove(const MouseEvent& event, const MouseWheelDetails& wheel)
+{
+	if (!isEnabled() || isPopupActive() || getNumItems() < 2)
+	{
+		ComboBox::mouseWheelMove(event, wheel);
+		return;
+	}
+
+	// One notch of a typical Windows wheel is about 0.125, so x8 makes a notch a step.
+	wheel_accumulator_ += wheel.deltaY * 8.0f;
+
+	while (wheel_accumulator_ >= 1.0f)
+	{
+		wheel_accumulator_ -= 1.0f;
+		stepSelection(-1);
+	}
+
+	while (wheel_accumulator_ <= -1.0f)
+	{
+		wheel_accumulator_ += 1.0f;
+		stepSelection(1);
+	}
+}
+
 void FxComboBox::showPopup()
 {
     if (onShowPopup)
