@@ -141,9 +141,11 @@ Check (Test-Path $log_file) "log written to Data\fxsound.log" "no log beside the
 if (Test-Path $settings) {
     Add-Line "--- FxSound.settings ---"
     Get-Content $settings | ForEach-Object { Add-Line "  $_" }
+    # The file is a JUCE properties XML; untouched keys simply stay absent and the
+    # code falls back to its own defaults, so "absent or 1" both mean light.
     $text = Get-Content $settings -Raw
-    Check ($text -match 'theme_mode\s*=\s*1') "theme_mode defaults to 1 (light)" "theme_mode is not 1 by default"
-    Check ($text -match 'corner_style\s*=\s*0') "corner_style defaults to 0 (square)" "corner_style is not 0 by default"
+    Check (($text -notmatch 'name="theme_mode"') -or ($text -match 'name="theme_mode"\s+val="1"')) "theme_mode defaults to light" "theme_mode is not light by default"
+    Check (($text -notmatch 'name="corner_style"') -or ($text -match 'name="corner_style"\s+val="0"')) "corner_style defaults to square" "corner_style is not square by default"
 }
 
 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
@@ -152,18 +154,16 @@ Start-Sleep -Seconds 3
 #--------------------------------------------------------------- 2. settings round trip
 Add-Line "=== launch 2: dark theme + rounded corners written by hand ==="
 New-Item -ItemType Directory -Force $data_dir | Out-Null
-if (Test-Path $settings) {
-    $text = Get-Content $settings -Raw
-    $text = $text -replace 'theme_mode\s*=\s*\d+', 'theme_mode=0'
-    $text = $text -replace 'corner_style\s*=\s*\d+', 'corner_style=1'
-    if ($text -notmatch 'theme_mode') { $text += "`r`ntheme_mode=0" }
-    if ($text -notmatch 'corner_style') { $text += "`r`ncorner_style=1" }
-    Set-Content -Path $settings -Value $text -NoNewline
-}
-else {
-    Set-Content -Path $settings -Value "theme_mode=0`r`ncorner_style=1`r`nlanguage=zh-CN`r`n"
-}
-Add-Line "  settings prepared: theme_mode=0, corner_style=1"
+$text = '<?xml version="1.0" encoding="UTF-8"?>' + "`r`n<PROPERTIES>`r`n</PROPERTIES>`r`n"
+if (Test-Path $settings) { $text = Get-Content $settings -Raw }
+$text = $text -replace '<VALUE name="theme_mode"[^/]*/>', ''
+$text = $text -replace '<VALUE name="corner_style"[^/]*/>', ''
+$extra = '<VALUE name="theme_mode" val="0"/><VALUE name="corner_style" val="1"/>'
+if ($text -match '</PROPERTIES>') { $text = $text -replace '</PROPERTIES>', ($extra + '</PROPERTIES>') }
+else { $text = '<?xml version="1.0" encoding="UTF-8"?>' + "`r`n<PROPERTIES>" + $extra + '</PROPERTIES>' + "`r`n" }
+Set-Content -Path $settings -Value $text -NoNewline
+Add-Line "  settings prepared: theme_mode val=0, corner_style val=1"
+Add-Line ("  file now reads: " + ((Get-Content $settings -Raw) -replace "`r`n", ' '))
 
 $proc = Start-App
 Check (-not $proc.HasExited) "app stays up with hand written settings" "app exited with hand written settings"
@@ -179,6 +179,14 @@ if ($null -ne $win2) {
     $c2 = $bmp2.GetPixel(2, 2)
     Add-Line ("  dark top-left pixel = ({0},{1},{2})" -f $c2.R, $c2.G, $c2.B)
     $bmp2.Dispose()
+}
+
+Add-Line "=== settings must survive a relaunch that changed nothing ==="
+if (Test-Path $settings) {
+    $text = Get-Content $settings -Raw
+    Add-Line ("  theme_mode kept at 0: " + ($text -match 'name="theme_mode"\s+val="0"'))
+    Add-Line ("  corner_style kept at 1: " + ($text -match 'name="corner_style"\s+val="1"'))
+    Check (($text -match 'name="theme_mode"\s+val="0"') -and ($text -match 'name="corner_style"\s+val="1"')) "the app does not drop the saved theme / corner style" "the saved theme / corner style was lost"
 }
 
 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
