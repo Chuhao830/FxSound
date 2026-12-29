@@ -83,24 +83,67 @@ void FxView::showPresetListForPreview()
 {
 	preset_list_.showPopupForPreview();
 
-	// Optionally writes the bounds of every desktop window, so the build log carries
-	// the real width of the popup list instead of an estimate.
 	auto dump_path = SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_DUMP_POPUP", "");
 	if (dump_path.isEmpty())
 		return;
 
-	StringArray lines;
-	lines.add("preset box bounds: " + preset_list_.getBounds().toString());
-	auto& desktop = Desktop::getInstance();
-	for (int i = 0; i < desktop.getNumComponents(); i++)
+	// Width of the list the way PopupMenu lays it out: the widest item, but never less
+	// than the minimum width asked for by the look-and-feel, plus the menu border.
+	auto& look_and_feel = getLookAndFeel();
+	auto& label = *preset_list_.getChildComponent(0);
+	auto options = look_and_feel.getOptionsForComboBoxPopupMenu(preset_list_, label);
+
+	int list_width = 0;
+	for (int i = 0; i < preset_list_.getNumItems(); i++)
 	{
-		auto* component = desktop.getComponent(i);
-		if (component == nullptr)
-			continue;
-		lines.add(String(i) + ": " + component->getBounds().toString()
-			+ (component->isVisible() ? " visible" : " hidden"));
+		int item_width = 0, item_height = 0;
+		look_and_feel.getIdealPopupMenuItemSizeWithOptions(preset_list_.getItemText(i),
+			false, options.getStandardItemHeight(), item_width, item_height, options);
+		list_width = jmax(list_width, item_width);
 	}
+	list_width = jmax(list_width, options.getMinimumWidth());
+	list_width += look_and_feel.getPopupMenuBorderSizeWithOptions(options) * 2;
+
+	StringArray lines;
+	lines.add("preset items: " + String(preset_list_.getNumItems()));
+	lines.add("preset box width: " + String(preset_list_.getWidth()));
+	lines.add("list minimum width: " + String(options.getMinimumWidth()));
+	lines.add("list width now: " + String(list_width)
+		+ " (with the stock look-and-feel: " + String(preset_list_.getWidth()) + ")");
+	lines.add("desktop components right after opening:");
+	auto append_desktop = [&lines]()
+	{
+		auto& desktop = Desktop::getInstance();
+		for (int i = 0; i < desktop.getNumComponents(); i++)
+		{
+			auto* component = desktop.getComponent(i);
+			if (component == nullptr)
+				continue;
+			lines.add("  " + String(i) + ": " + component->getBounds().toString()
+				+ (component->isVisible() ? " visible" : " hidden"));
+		}
+	};
+	append_desktop();
+
 	File(dump_path).replaceWithText(lines.joinIntoString("\n"));
+
+	// Look again a little later: the menu window may only be added to the desktop after
+	// the current message has been handled.
+	auto late_path = File(dump_path).getSiblingFile(File(dump_path).getFileNameWithoutExtension() + "-late.txt");
+	Timer::callAfterDelay(400, [late_path]() mutable
+	{
+		StringArray late_lines;
+		auto& desktop = Desktop::getInstance();
+		for (int i = 0; i < desktop.getNumComponents(); i++)
+		{
+			auto* component = desktop.getComponent(i);
+			if (component == nullptr)
+				continue;
+			late_lines.add(String(i) + ": " + component->getBounds().toString()
+				+ (component->isVisible() ? " visible" : " hidden"));
+		}
+		late_path.replaceWithText(late_lines.joinIntoString("\n"));
+	});
 }
 
 void FxView::updatePresetButton()

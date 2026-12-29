@@ -136,6 +136,9 @@ Write-Host "screen copy saved"
 if (Test-Path $env:FXSOUND_UI_PREVIEW_DUMP_POPUP) {
     Write-Host "--- popup bounds ---"
     Get-Content $env:FXSOUND_UI_PREVIEW_DUMP_POPUP | ForEach-Object { Write-Host $_ }
+    $late = [System.IO.Path]::ChangeExtension($env:FXSOUND_UI_PREVIEW_DUMP_POPUP, ".late.txt")
+    $late = [System.IO.Path]::Combine([System.IO.Path]::GetDirectoryName($env:FXSOUND_UI_PREVIEW_DUMP_POPUP), [System.IO.Path]::GetFileNameWithoutExtension($env:FXSOUND_UI_PREVIEW_DUMP_POPUP) + "-late.txt")
+    if (Test-Path $late) { Write-Host "--- desktop 400ms later ---"; Get-Content $late | ForEach-Object { Write-Host $_ } }
 }
 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 2
