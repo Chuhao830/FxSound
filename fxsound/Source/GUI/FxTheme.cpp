@@ -299,8 +299,9 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
             thumb_colour = thumb_colour.withSaturation(0.0f);
         }
 
-        draw_round_thumb(g, static_cast<float>(x + width / 2), sliderPos, 6.5f, thumb_colour,
-                         slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff5a5a5a));
+        draw_round_thumb(g, static_cast<float>(x + width / 2), sliderPos, 6.5f,
+                         slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff8a8a8a),
+                         slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff8a8a8a));
 
         if (slider.getThumbBeingDragged() >= 0 || slider.hasKeyboardFocus(true))
         {
@@ -320,11 +321,13 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
             track_colour = track_colour.withSaturation(0.0f);
         }
 
-        Colour fill_colour = Colour(FXCOLOR(SliderTrack));
+        Colour fill_colour = Colour(FXCOLOR(SliderTrack)).withAlpha(1.0f);
         if (!slider.isEnabled())
         {
             fill_colour = fill_colour.withSaturation(0.0f);
         }
+
+        const Colour handle_colour = slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff8a8a8a);
 
         // Rail first, then the filled part up to the handle. A gap the size of the
         // handle is left around it so it reads as a separate round shape, which is
@@ -336,8 +339,7 @@ void FxTheme::drawLinearSlider(Graphics& g, int x, int y, int width, int height,
 		g.fillRoundedRectangle((float)x, bar_top,
             jmax(0.0f, sliderPos - (float)x - (thumb_radius + 1.0f)), 3.0f, cornerRadius(CHIP_CORNER_RADIUS));
 
-        draw_round_thumb(g, sliderPos, (float)y + (float)height / 2.0f, thumb_radius, fill_colour,
-                         slider.isEnabled() ? Colour(0xff0f0f0f) : Colour(0xff5a5a5a));
+        draw_round_thumb(g, sliderPos, (float)y + (float)height / 2.0f, thumb_radius, handle_colour, handle_colour);
 
 		if (slider.hasKeyboardFocus(true))
 		{
