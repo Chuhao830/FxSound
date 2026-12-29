@@ -2819,6 +2819,10 @@ void FxController::setLanguage(String language_code)
 		theme->loadFont(language_);
 	}
 
+	// The preset list keeps its item texts, so rebuilding it is the only way the
+	// dropdown and the button pick up the new language without a restart.
+	FxModel::getModel().notifyListeners(FxModel::Event::PresetListUpdated);
+
 	// Other top-level windows (e.g. the Settings dialog) aren't children of
 	// main_window_, so they don't hear about a language change unless we
 	// tell them directly. Scoped to FxWindow-derived windows (dialogs) only,

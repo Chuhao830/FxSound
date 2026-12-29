@@ -207,20 +207,25 @@ void FxView::modelChanged(FxModel::Event model_event)
 
 		updatePresetButton();
 
+		// Display names are translated, so the "modified" refresh has to go through
+		// the same translation the list build uses - otherwise the Chinese UI falls
+		// back to the English preset name as soon as a knob is moved.
+		auto display_name = FxController::getInstance().translatePresetName(preset.name);
+
 		if (model.isPresetModified(selected))
 		{
-			preset_list_.changeItemText(selected + 1, preset.name + L" *");
+			preset_list_.changeItemText(selected + 1, display_name + L" *");
 			if (!preset_list_.isPopupActive())
 			{
-				preset_list_.setText(preset.name + L" *", NotificationType::dontSendNotification);
+				preset_list_.setText(display_name + L" *", NotificationType::dontSendNotification);
 			}
 		}
 		else
 		{
-			preset_list_.changeItemText(selected + 1, preset.name);
+			preset_list_.changeItemText(selected + 1, display_name);
 			if (!preset_list_.isPopupActive())
 			{
-				preset_list_.setText(preset.name, NotificationType::dontSendNotification);
+				preset_list_.setText(display_name, NotificationType::dontSendNotification);
 			}
 		}
 		
