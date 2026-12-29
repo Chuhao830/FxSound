@@ -79,6 +79,30 @@ void FxView::showErrorNotification(bool show)
     }
 }
 
+void FxView::showPresetListForPreview()
+{
+	preset_list_.showPopupForPreview();
+
+	// Optionally writes the bounds of every desktop window, so the build log carries
+	// the real width of the popup list instead of an estimate.
+	auto dump_path = SystemStats::getEnvironmentVariable("FXSOUND_UI_PREVIEW_DUMP_POPUP", "");
+	if (dump_path.isEmpty())
+		return;
+
+	StringArray lines;
+	lines.add("preset box bounds: " + preset_list_.getBounds().toString());
+	auto& desktop = Desktop::getInstance();
+	for (int i = 0; i < desktop.getNumComponents(); i++)
+	{
+		auto* component = desktop.getComponent(i);
+		if (component == nullptr)
+			continue;
+		lines.add(String(i) + ": " + component->getBounds().toString()
+			+ (component->isVisible() ? " visible" : " hidden"));
+	}
+	File(dump_path).replaceWithText(lines.joinIntoString("\n"));
+}
+
 void FxView::updatePresetButton()
 {
 	preset_list_.setButton(FxModel::getModel().isPresetModified() ? &undo_button_ : nullptr);

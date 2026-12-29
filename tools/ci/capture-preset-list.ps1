@@ -62,6 +62,7 @@ $env:FXSOUND_UI_PREVIEW_PRESETS = "1"
 $env:FXSOUND_UI_PREVIEW_DUMP_PRESETS = ""
 # Opens the list from inside the app; clicking on the runner is not reliable.
 $env:FXSOUND_UI_PREVIEW_OPEN_PRESETS = "1"
+$env:FXSOUND_UI_PREVIEW_DUMP_POPUP = Join-Path $OutDir "presets-open-zh-bounds.txt"
 
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 
@@ -132,5 +133,9 @@ $g3.Dispose()
 $screen.Save((Join-Path $OutDir ("{0}-screen.png" -f $Prefix)), [System.Drawing.Imaging.ImageFormat]::Png)
 $screen.Dispose()
 Write-Host "screen copy saved"
+if (Test-Path $env:FXSOUND_UI_PREVIEW_DUMP_POPUP) {
+    Write-Host "--- popup bounds ---"
+    Get-Content $env:FXSOUND_UI_PREVIEW_DUMP_POPUP | ForEach-Object { Write-Host $_ }
+}
 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 2
