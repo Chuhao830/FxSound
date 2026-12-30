@@ -173,9 +173,13 @@ void FxTheme::init()
 	setColour(Slider::ColourIds::rotarySliderFillColourId, Colour(FXCOLOR(SliderTrack)).withAlpha(1.0f));
 	setColour(ScrollBar::thumbColourId, Colour(FXCOLOR(SliderTrack)).withAlpha(1.0f));
 
-	font_400_ = Typeface::createSystemTypefaceFor(BinaryData::GilroyRegular_ttf, BinaryData::GilroyRegular_ttfSize);
-	font_600_ = Typeface::createSystemTypefaceFor(BinaryData::GilroySemibold_ttf, BinaryData::GilroySemibold_ttfSize);
-	font_700_ = Typeface::createSystemTypefaceFor(BinaryData::GilroyBold_ttf, BinaryData::GilroyBold_ttfSize);
+	// Use the Windows system UI typeface from the very first paint; never the bundled fonts.
+	font_family_ = "Microsoft YaHei";
+	font_height_ = 16.0f;
+	font_weight_ = Font::plain;
+	font_400_ = Font(FontOptions(font_family_, font_height_, font_weight_)).getTypefacePtr();
+	font_600_ = font_400_;
+	font_700_ = Font(FontOptions(font_family_, font_height_, Font::bold)).getTypefacePtr();
 
 	drop_down_arrow_ = Drawable::createFromImageData(FXIMAGE(DropDownArrow), FXIMAGESIZE(DropDownArrow));
     drop_down_arrow_hover_ = Drawable::createFromImageData(FXIMAGE(DropDownArrowHover), FXIMAGESIZE(DropDownArrowHover));

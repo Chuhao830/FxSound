@@ -51,34 +51,6 @@ namespace
         Font font_;
     };
 
-    Typeface::Ptr getTypefaceForLanguage(const String& language_code, FxTheme& theme)
-    {
-        static StringArray cached_keys;
-        static Array<Typeface::Ptr> cached_typefaces;
-
-        auto& language_info = FxLanguage::find(language_code);
-        String key = language_info.font_600_file != nullptr ? String(language_info.font_600_file) : String();
-
-        int cached_index = cached_keys.indexOf(key);
-        if (cached_index >= 0)
-        {
-            return cached_typefaces[cached_index];
-        }
-
-        Typeface::Ptr typeface = language_info.font_600_file != nullptr
-            ? theme.loadTypeface(language_info.font_600_file)
-            : nullptr;
-
-        if (typeface == nullptr)
-        {
-            typeface = Typeface::createSystemTypefaceFor(BinaryData::GilroySemibold_ttf, BinaryData::GilroySemibold_ttfSize);
-        }
-
-        cached_keys.add(key);
-        cached_typefaces.add(typeface);
-        return typeface;
-    }
-
     const std::vector<FxLanguageInfo> kLanguages = {
         { "en", L"English", nullptr, 0, nullptr, nullptr, nullptr },
         { "ar", L"\u0627\u0644\u0639\u0631\u0628\u064a\u0629", BinaryData::FxSound_ar_txt, BinaryData::FxSound_ar_txtSize, "IBMPlexSansArabic-Regular.ttf", "IBMPlexSansArabic-Medium.ttf", "IBMPlexSansArabic-Bold.ttf" },
@@ -146,7 +118,6 @@ FxLanguage::FxLanguage()
     language_box_.setSize(WIDTH, HEIGHT);
 
     auto& theme = dynamic_cast<FxTheme&>(LookAndFeel::getDefaultLookAndFeel());
-    float item_font_height = theme.getComboBoxFont(language_box_).getHeight();
 
     int id = 1;
     for (auto& entry : kLanguages)
@@ -166,7 +137,7 @@ FxLanguage::FxLanguage()
         }
 
         auto& entry = kLanguages[(size_t) index];
-        Font font = Font(getTypefaceForLanguage(entry.code, theme)).withHeight(item_font_height);
+        Font font = theme.getComboBoxFont(language_box_);
         item.customComponent = new FxLanguageMenuItem(String(entry.display_name), font);
     }
 
