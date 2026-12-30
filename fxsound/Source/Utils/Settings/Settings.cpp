@@ -99,9 +99,9 @@ FxSound::Settings::Settings()
 	// machine-wide fallback file must not turn on "hide notifications" or
 	// "hide help tips" before the user ever chooses. Only a value explicitly
 	// saved in the user's own settings file counts.
-	default_settings_.removeValue("hide_notifications", nullptr);
-	default_settings_.removeValue("hide_help_tooltips", nullptr);
-	default_settings_.removeValue("automatic_updates", nullptr);
+	default_settings_.removeValue("hide_notifications");
+	default_settings_.removeValue("hide_help_tooltips");
+	default_settings_.removeValue("automatic_updates");
 }
 
 FxSound::Settings::~Settings()
