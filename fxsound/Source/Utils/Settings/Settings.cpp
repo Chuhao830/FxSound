@@ -101,6 +101,7 @@ FxSound::Settings::Settings()
 	// saved in the user's own settings file counts.
 	default_settings_.removeValue("hide_notifications", nullptr);
 	default_settings_.removeValue("hide_help_tooltips", nullptr);
+	default_settings_.removeValue("automatic_updates", nullptr);
 }
 
 FxSound::Settings::~Settings()

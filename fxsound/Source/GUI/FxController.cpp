@@ -207,7 +207,7 @@ FxController::FxController() : message_window_(L"FxSoundHotkeys", (WNDPROC)event
 	always_on_top_ = settings_.getBool("always_on_top");
 	hide_help_tooltips_ = settings_.getBool("hide_help_tooltips");
 	hide_notifications_ = settings_.getBool("hide_notifications");
-	auto_updates_ = settings_.getBool("automatic_updates", true);
+	auto_updates_ = settings_.getBool("automatic_updates", false);
 
 	auto corner_style = settings_.getInt("corner_style", static_cast<int>(FxCornerStyle::CornerSquare));
 	if (corner_style < 0 || corner_style >= static_cast<int>(FxCornerStyle::NumCornerStyles))
