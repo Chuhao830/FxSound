@@ -680,7 +680,7 @@ void FxTheme::drawPopupMenuItem(Graphics& g, const juce::Rectangle<int>& area, b
 								bool is_highlighted, bool is_ticked, bool has_submenu, const String& text,
 								const String& shortcut_key_text, const Drawable* icon, const Colour* text_colour)
 {
-	if (!is_active && !is_separator && text_colour == nullptr)
+	if (!is_active && !is_separator)
 	{
 		// Grey disabled entries at half alpha read as "smaller text" on a 16 px menu;
 		// mute them against the menu background instead of fading them out.

@@ -550,7 +550,7 @@ void FxMainWindow::showMenu()
 	popup_menu.addSeparator();
 	popup_menu.addItem(TRANS("Donate"), donateClicked);
 
-	popup_menu.showMenuAsync (PopupMenu::Options().withTargetComponent (&menu_button_));
+	popup_menu.showMenuAsync (PopupMenu::Options().withTargetComponent (&menu_button_).withStandardItemHeight (FxTheme::COMBOBOX_POPUP_ITEM_HEIGHT));
 }
 
 void FxMainWindow::buttonClicked(Button* button)
