@@ -741,7 +741,7 @@ void FxTheme::preparePopupMenuWindow(Component& new_window)
 void FxTheme::loadFont(String language)
 {
     // Follow the stock Windows UI font: Microsoft YaHei, 12 px, regular weight.
-    font_height_ = 12.0f;
+    font_height_ = 14.0f;
     font_family_ = "Microsoft YaHei";
     font_weight_ = Font::plain;
 

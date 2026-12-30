@@ -51,7 +51,7 @@ private:
         void enablementChanged() override;
 
 	private:
-		static constexpr int LABEL_HEIGHT = 12;
+		static constexpr int LABEL_HEIGHT = 20;
 
 		void resized() override;
 		void valueChanged() override;
@@ -63,11 +63,11 @@ private:
 		EffectType effect_;
 	};
 
-	static constexpr int LABEL_HEIGHT = 14;
+	static constexpr int LABEL_HEIGHT = 20;
 	static constexpr int SLIDER_WIDTH = 160;
 	static constexpr int SLIDER_HEIGHT = 18;
 	static constexpr int X_MARGIN = 8;
-	static constexpr int Y_MARGIN = 21;
+	static constexpr int Y_MARGIN = 12;
 
 	void resized() override;
 	void paint(Graphics& g) override;
@@ -95,13 +95,13 @@ private:
 	static constexpr int X_MARGIN = 8;
 	static constexpr int Y_MARGIN = 28;
 	static constexpr int ROW_GAP = 8;
-	static constexpr int LABEL_WIDTH = 52;
+	static constexpr int LABEL_WIDTH = 62;
 	static constexpr int CONTROL_GAP = 4;
 	static constexpr int CONTROL_WIDTH = 100;
-	static constexpr int COMBOBOX_HEIGHT = 20;
+	static constexpr int COMBOBOX_HEIGHT = 26;
 	static constexpr int SLIDER_WIDTH = 160;
 	static constexpr int SLIDER_HEIGHT = 18;
-	static constexpr int LABEL_HEIGHT = 14;
+	static constexpr int LABEL_HEIGHT = 20;
     static constexpr int BUTTON_WIDTH = 18;
 	static constexpr int BUTTON_HEIGHT = 18;
 	

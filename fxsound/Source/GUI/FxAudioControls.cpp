@@ -147,7 +147,7 @@ void FxEffects::resized()
 	{
 		labels_[i]->setBounds(X_MARGIN+FxTheme::SLIDER_THUMB_RADIUS, y, SLIDER_WIDTH, LABEL_HEIGHT);
 		effects_[i]->setBounds(X_MARGIN, labels_[i]->getBottom() + 1, SLIDER_WIDTH, SLIDER_HEIGHT);
-		y = effects_[i]->getBottom() + 10;
+		y = effects_[i]->getBottom() + 6;
 	}
 }
 
