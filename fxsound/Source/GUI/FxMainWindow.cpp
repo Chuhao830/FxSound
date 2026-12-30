@@ -541,7 +541,10 @@ void FxMainWindow::showMenu()
 	popup_menu.addItem(TRANS("Export Presets"), !model.isPresetModified() && power_state, false, exportClicked);
 	popup_menu.addItem(TRANS("Import Presets"), !model.isPresetModified() && power_state, false, importClicked);
 	popup_menu.addSeparator();
-	popup_menu.addItem(TRANS("Download Bonus Presets"), downloadClicked);
+	auto download_presets_text = TRANS("Download Bonus Presets");
+	if (FxController::getInstance().getLanguage().startsWithIgnoreCase("zh"))
+		download_presets_text = String::fromUTF8("下载更多预设");
+	popup_menu.addItem(download_presets_text, downloadClicked);
 	popup_menu.addSeparator();
 	popup_menu.addItem(TRANS("Check for updates"), checkForUpdatesClicked);
 	popup_menu.addSeparator();
