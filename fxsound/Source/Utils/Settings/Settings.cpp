@@ -94,6 +94,13 @@ FxSound::Settings::Settings()
 		default_settings_ = *common_settings;
 		user_settings_->setFallbackPropertySet(&default_settings_);
 	}
+
+	// These two switches must start off on a fresh configuration; an old
+	// machine-wide fallback file must not turn on "hide notifications" or
+	// "hide help tips" before the user ever chooses. Only a value explicitly
+	// saved in the user's own settings file counts.
+	default_settings_.removeValue("hide_notifications", nullptr);
+	default_settings_.removeValue("hide_help_tooltips", nullptr);
 }
 
 FxSound::Settings::~Settings()
