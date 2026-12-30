@@ -680,8 +680,19 @@ void FxTheme::drawPopupMenuItem(Graphics& g, const juce::Rectangle<int>& area, b
 								bool is_highlighted, bool is_ticked, bool has_submenu, const String& text,
 								const String& shortcut_key_text, const Drawable* icon, const Colour* text_colour)
 {
-	LookAndFeel_V4::drawPopupMenuItem(g, area, is_separator, is_active, is_highlighted||is_ticked, is_ticked,
-										has_submenu, text, shortcut_key_text, icon, text_colour);
+	if (!is_active && !is_separator && text_colour == nullptr)
+	{
+		// Grey disabled entries at half alpha read as "smaller text" on a 16 px menu;
+		// mute them against the menu background instead of fading them out.
+		auto muted = findColour(PopupMenu::textColourId).interpolatedWith(findColour(PopupMenu::backgroundColourId), 0.45f);
+		LookAndFeel_V4::drawPopupMenuItem(g, area, is_separator, true, false, is_ticked,
+											has_submenu, text, shortcut_key_text, icon, &muted);
+	}
+	else
+	{
+		LookAndFeel_V4::drawPopupMenuItem(g, area, is_separator, is_active, is_highlighted||is_ticked, is_ticked,
+											has_submenu, text, shortcut_key_text, icon, text_colour);
+	}
 	
 	if (is_ticked)
 	{
