@@ -27,6 +27,9 @@ FxSettingsDialog::FxSettingsDialog() : FxWindow("Settings"), tooltip_window_(thi
 	setContent(&settings_content_);
 	centreWithSize(getWidth(), getHeight());
 	addToDesktop(0);
+	// Follow the main window's topmost state so this dialog never ends up hidden
+	// behind an always-on-top main window (opened from the menu or from the tray).
+	setAlwaysOnTop(FxController::getInstance().isAlwaysOnTop());
 	toFront(true);
 
 	// UI preview mode: open on the General pane so the appearance options are visible.

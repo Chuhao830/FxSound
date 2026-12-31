@@ -2132,6 +2132,8 @@ void FxController::sortByDeviceConfigPriority(std::vector<SoundDevice>& devices)
 
 void FxController::ensurePowerOnOutput()
 {
+	ScopedLock auto_lock(lock_);
+
 	auto devices = audio_passthru_->getSoundDevices(true);
 	active_output_devices_.clear();
 
