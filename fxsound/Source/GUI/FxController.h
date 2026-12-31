@@ -267,6 +267,7 @@ private:
 	void sortByDeviceConfigPriority(std::vector<SoundDevice>& devices);
 
 	void powerOn(bool on);
+	void ensurePowerOnOutput();
 
 	String getAutoSavePath() const;
     String getAutoSavePresetPath(const String& preset_name) const;

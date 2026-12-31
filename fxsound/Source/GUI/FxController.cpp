@@ -1283,6 +1283,14 @@ void FxController::setPowerState(bool power_state)
 
 	FxModel::getModel().setPowerState(power_state);	
 	powerOn(power_state);
+	if (power_state)
+	{
+		// At logon the audio endpoints can still be starting up when initOutputs() runs,
+		// so setOutput() fails and the passthru stays muted. Turning the power state on
+		// (including every click on the power switch) must repair the routing itself,
+		// otherwise the switch reads "on" while nothing is processed.
+		ensurePowerOnOutput();
+	}
 	settings_.setBool("power", power_state);
 
 	system_tray_view_->setStatus(power_state, audio_process_on_);
@@ -1836,6 +1844,7 @@ void FxController::initOutputs(std::vector<SoundDevice>& sound_devices)
 
 	FxModel::getModel().initOutputs(active_output_devices_);
 	setOutput(default_output.pwszID.c_str());
+	device_count_ = (uint32_t)audio_passthru_->getSoundDevices(true).size();
 }
 
 void FxController::updateOutputs(std::vector<SoundDevice>& sound_devices)
@@ -2119,6 +2128,64 @@ void FxController::sortByDeviceConfigPriority(std::vector<SoundDevice>& devices)
 				String(b.deviceFriendlyName.c_str()),
 				device_configs) < 0;
 		});
+}
+
+void FxController::ensurePowerOnOutput()
+{
+	auto devices = audio_passthru_->getSoundDevices(true);
+	active_output_devices_.clear();
+
+	auto selected_output = FxModel::getModel().getSelectedOutput();
+	String selected_id = selected_output.pwszID.c_str();
+
+	bool selected_targeted = false;
+	for (auto& device : devices)
+	{
+		if (!device.isRealDevice || !device.isActive || device.deviceNumChannel < 2)
+		{
+			continue;
+		}
+		active_output_devices_.push_back(device);
+		if (device.isTargetedRealPlaybackDevice &&
+			(selected_id.isEmpty() || selected_id == device.pwszID.c_str()))
+		{
+			selected_targeted = true;
+		}
+	}
+
+	if (active_output_devices_.empty())
+	{
+		// Still no playback endpoint (audio service not ready yet). The device-change
+		// callback will run selectProcessingOutput() and route audio once it appears.
+		return;
+	}
+
+	sortByDeviceConfigPriority(active_output_devices_);
+
+	if (!selected_targeted)
+	{
+		String target_id;
+		for (auto& device : active_output_devices_)
+		{
+			if (selected_id.isNotEmpty() && selected_id == device.pwszID.c_str())
+			{
+				target_id = selected_id;
+				break;
+			}
+		}
+		if (target_id.isEmpty())
+		{
+			target_id = getPreferredOutput().pwszID.c_str();
+		}
+
+		if (target_id.isNotEmpty())
+		{
+			FxModel::getModel().initOutputs(active_output_devices_);
+			setOutput(target_id, false);
+		}
+	}
+
+	audio_passthru_->mute(false);
 }
 
 void FxController::powerOn(bool on)
