@@ -440,6 +440,10 @@ void FxMainWindow::showPresetListForPreview()
 void FxMainWindow::showSettings()
 {
 	auto* settings_dialog = new FxSettingsDialog();
+	// A topmost main window would otherwise cover the non-topmost settings dialog,
+	// leaving it hidden behind FxSound and impossible to use.
+	settings_dialog->setAlwaysOnTop(FxController::getInstance().isAlwaysOnTop());
+	settings_dialog->toFront(true);
 	settings_dialog->enterModalState(true, ModalCallbackFunction::create([](int)
 	{
 		FxController::getInstance().refreshOutputList();
@@ -467,11 +471,15 @@ void FxMainWindow::showMenu()
 
 	auto exportClicked = [this]() {
 		auto*  preset_export_dialog = new FxPresetExportDialog();
+		preset_export_dialog->setAlwaysOnTop(FxController::getInstance().isAlwaysOnTop());
+		preset_export_dialog->toFront(true);
 		preset_export_dialog->enterModalState(true, nullptr, true);
 	};
 
 	auto importClicked = [this]() {
 		auto* preset_import_dialog = new FxPresetImportDialog();
+		preset_import_dialog->setAlwaysOnTop(FxController::getInstance().isAlwaysOnTop());
+		preset_import_dialog->toFront(true);
 		preset_import_dialog->enterModalState(true, nullptr, true);
 	};
 
